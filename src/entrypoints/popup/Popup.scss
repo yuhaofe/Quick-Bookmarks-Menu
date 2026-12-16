@@ -83,10 +83,3 @@ body {
 body.startup {
     height: var(--startup-height)!important;
 }
-
-body > :nth-child(3), body > :nth-child(3):hover,  body > :nth-child(3):focus, body > :nth-child(3):active {
-    box-sizing: content-box;
-    border-top-width: 1px!important;
-    border-top-color: var(--line-color);
-    border-top-style: solid;
-}

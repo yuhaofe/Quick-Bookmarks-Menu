@@ -1,5 +1,9 @@
 .popup-footer {
     display: flex;
+    box-sizing: content-box;
+    border-top-width: 1px !important;
+    border-top-color: var(--line-color);
+    border-top-style: solid;
 
     & > *:first-child {
         flex: auto;

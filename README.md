@@ -2,7 +2,7 @@
 [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/fkemipdcgbeknabedhecepcebhlnlhbf)](https://chrome.google.com/webstore/detail/quick-bookmarks-menu/fkemipdcgbeknabedhecepcebhlnlhbf)
 [![Chrome Web Store](https://img.shields.io/chrome-web-store/rating/fkemipdcgbeknabedhecepcebhlnlhbf)](https://chrome.google.com/webstore/detail/quick-bookmarks-menu/fkemipdcgbeknabedhecepcebhlnlhbf)
 [![Chrome Web Store](https://img.shields.io/chrome-web-store/users/fkemipdcgbeknabedhecepcebhlnlhbf)](https://chrome.google.com/webstore/detail/quick-bookmarks-menu/fkemipdcgbeknabedhecepcebhlnlhbf)
-[![Github Actions](https://github.com/yuhaofe/Quick-Bookmarks-Menu/actions/workflows/build-and-pack.yml/badge.svg)](https://github.com/yuhaofe/Quick-Bookmarks-Menu/actions)
+[![CI](https://github.com/yuhaofe/Quick-Bookmarks-Menu/actions/workflows/ci.yml/badge.svg)](https://github.com/yuhaofe/Quick-Bookmarks-Menu/actions/workflows/ci.yml)
 [![GitHub](https://img.shields.io/github/license/yuhaofe/Quick-Bookmarks-Menu)](https://github.com/yuhaofe/Quick-Bookmarks-Menu/blob/master/LICENSE)  
 [![](https://img.shields.io/badge/dynamic/json?label=edge%20add-on&prefix=v&query=%24.version&url=https%3A%2F%2Fmicrosoftedge.microsoft.com%2Faddons%2Fgetproductdetailsbycrxid%2Fnipmnpfdiiloiegpkodghkbgnhedgmhj)](https://microsoftedge.microsoft.com/addons/detail/quick-bookmarks-menu/nipmnpfdiiloiegpkodghkbgnhedgmhj)
 [![](https://img.shields.io/badge/dynamic/json?label=rating&suffix=/5&query=%24.averageRating&url=https%3A%2F%2Fmicrosoftedge.microsoft.com%2Faddons%2Fgetproductdetailsbycrxid%2Fnipmnpfdiiloiegpkodghkbgnhedgmhj)](https://microsoftedge.microsoft.com/addons/detail/quick-bookmarks-menu/nipmnpfdiiloiegpkodghkbgnhedgmhj)
@@ -20,7 +20,18 @@ A chrome extension gives you quick access to your bookmarks.
 ## Built with
 - [preact](https://github.com/preactjs/preact) - Fast 3kB React alternative with the same modern API.
 - [sass](https://github.com/sass/sass) - Sass makes CSS fun!
-- [esbuild](https://github.com/evanw/esbuild) - An extremely fast JavaScript bundler and minifier.
+- [wxt](https://wxt.dev) - Next-gen Vite-powered Web Extension framework.
+
+## Development
+```bash
+pnpm install
+pnpm dev       # Start dev mode with HMR in Chrome
+pnpm build     # Production build (.output/chrome-mv3)
+pnpm zip       # Package store-ready zip (.output/*.zip)
+pnpm lint      # Biome lint & format check
+pnpm typecheck # TypeScript check
+pnpm test      # Run Vitest unit tests
+```
 
 ## License
 Codes in this repository are licensed under MIT license.

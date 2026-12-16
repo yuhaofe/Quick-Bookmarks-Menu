@@ -8,22 +8,22 @@ export function applyTheme(theme: 'auto' | 'light' | 'dark') {
     rootElm.classList.remove('theme-light');
     chrome.action.setIcon({
       path: {
-        "16": "/icons/qbm16-dark.png",
-        "32": "/icons/qbm32-dark.png"
-      }
+        '16': '/icons/qbm16-dark.png',
+        '32': '/icons/qbm32-dark.png',
+      },
     });
-  }
+  };
 
   const applyLightTheme = () => {
     rootElm.classList.add('theme-light');
     rootElm.classList.remove('theme-dark');
     chrome.action.setIcon({
       path: {
-        "16": "/icons/qbm16.png",
-        "32": "/icons/qbm32.png"
-      }
+        '16': '/icons/qbm16.png',
+        '32': '/icons/qbm32.png',
+      },
     });
-  }
+  };
 
   switch (theme) {
     case 'light':
@@ -33,7 +33,7 @@ export function applyTheme(theme: 'auto' | 'light' | 'dark') {
       applyDarkTheme();
       break;
     case 'auto':
-    default:
+    default: {
       const colorSchemeTest = (e: MediaQueryListEvent | MediaQueryList) => {
         if (e.matches) {
           applyDarkTheme();
@@ -41,11 +41,12 @@ export function applyTheme(theme: 'auto' | 'light' | 'dark') {
           applyLightTheme();
         }
       };
-      if(!mql) {
+      if (!mql) {
         mql = window.matchMedia('(prefers-color-scheme: dark)');
-        mql.addEventListener("change", colorSchemeTest);
+        mql.addEventListener('change', colorSchemeTest);
       }
       colorSchemeTest(mql);
       break;
+    }
   }
 }
