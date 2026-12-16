@@ -1,28 +1,20 @@
+import { setToolbarIcon, type ThemePreference } from './colorScheme';
+
 let mql: MediaQueryList | null = null;
 
-export function applyTheme(theme: 'auto' | 'light' | 'dark') {
+export function applyTheme(theme: ThemePreference) {
   const rootElm = document.documentElement;
 
   const applyDarkTheme = () => {
     rootElm.classList.add('theme-dark');
     rootElm.classList.remove('theme-light');
-    chrome.action.setIcon({
-      path: {
-        '16': '/icons/qbm16-dark.png',
-        '32': '/icons/qbm32-dark.png',
-      },
-    });
+    setToolbarIcon('dark');
   };
 
   const applyLightTheme = () => {
     rootElm.classList.add('theme-light');
     rootElm.classList.remove('theme-dark');
-    chrome.action.setIcon({
-      path: {
-        '16': '/icons/qbm16.png',
-        '32': '/icons/qbm32.png',
-      },
-    });
+    setToolbarIcon('light');
   };
 
   switch (theme) {
@@ -32,7 +24,6 @@ export function applyTheme(theme: 'auto' | 'light' | 'dark') {
     case 'dark':
       applyDarkTheme();
       break;
-    case 'auto':
     default: {
       const colorSchemeTest = (e: MediaQueryListEvent | MediaQueryList) => {
         if (e.matches) {
