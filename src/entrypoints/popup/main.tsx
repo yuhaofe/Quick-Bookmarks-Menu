@@ -57,6 +57,11 @@ function Popup(props: PopupProps) {
   );
 }
 
+const localizedTitle = chrome.i18n.getMessage('tooltip');
+if (localizedTitle) {
+  document.title = localizedTitle;
+}
+
 // load config and render popup
 loadConfig()
   .catch((error) => {

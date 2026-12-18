@@ -57,6 +57,8 @@ describe('normalizeConfig', () => {
       startup: ['5', 18],
       root: '0',
     });
+    expect(normalizeConfig({ root: '   ' }).root).toBe('0');
+    expect(normalizeConfig({ root: ' 2 ' }).root).toBe('2');
     expect(normalizeConfig({ startup: ['', 10] }).startup).toEqual(['1', 18]);
   });
 
