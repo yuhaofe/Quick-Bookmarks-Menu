@@ -6,7 +6,6 @@ import {
   countVisibleItems,
   FOOTER_HEIGHT,
   HEADER_HEIGHT,
-  ITEM_HEIGHT,
   MAX_ROWS_PER_COLUMN,
   POPUP_MAX_HEIGHT,
   POPUP_MAX_WIDTH,
@@ -14,10 +13,9 @@ import {
 } from './layout';
 
 describe('layout constants', () => {
-  it('fits max rows cleanly within Chrome popup height limit', () => {
+  it('preserves 18 rows per column while capping popup height at 600px', () => {
     expect(HEADER_HEIGHT + CONTAINER_MAX_HEIGHT + FOOTER_HEIGHT).toBe(POPUP_MAX_HEIGHT);
-    expect(MAX_ROWS_PER_COLUMN).toBe(17);
-    expect(MAX_ROWS_PER_COLUMN * ITEM_HEIGHT).toBeLessThanOrEqual(CONTAINER_MAX_HEIGHT);
+    expect(MAX_ROWS_PER_COLUMN).toBe(18);
   });
 });
 
@@ -40,6 +38,7 @@ describe('calcPopupLayout', () => {
       width: POPUP_MIN_WIDTH,
       contentWidth: POPUP_MIN_WIDTH,
       listHeight: null,
+      gridHeight: null,
       rows: 0,
       columns: 1,
       columnWidth: POPUP_MIN_WIDTH,
@@ -52,6 +51,7 @@ describe('calcPopupLayout', () => {
       width: 300,
       contentWidth: 300,
       listHeight: 150,
+      gridHeight: null,
       rows: 5,
       columns: 1,
       columnWidth: 300,
@@ -61,6 +61,7 @@ describe('calcPopupLayout', () => {
       width: 300,
       contentWidth: 300,
       listHeight: CONTAINER_MAX_HEIGHT,
+      gridHeight: null,
       rows: 40,
       columns: 1,
       columnWidth: 300,
@@ -68,11 +69,12 @@ describe('calcPopupLayout', () => {
     });
   });
 
-  it('computes definite horizontal grid dimensions across column boundaries', () => {
+  it('computes definite horizontal grid dimensions preserving 18 rows per column', () => {
     expect(calcPopupLayout({ pageType: 'folder', scroll: 'x', itemCount: 0 })).toEqual({
       width: 300,
       contentWidth: 300,
       listHeight: 0,
+      gridHeight: 0,
       rows: 0,
       columns: 1,
       columnWidth: 300,
@@ -82,34 +84,58 @@ describe('calcPopupLayout', () => {
       width: 300,
       contentWidth: 300,
       listHeight: 90,
+      gridHeight: 90,
       rows: 3,
       columns: 1,
       columnWidth: 300,
       horiz: true,
     });
-    expect(calcPopupLayout({ pageType: 'folder', scroll: 'x', itemCount: 17 })).toEqual({
+    expect(calcPopupLayout({ pageType: 'folder', scroll: 'x', itemCount: 18 })).toEqual({
       width: 300,
       contentWidth: 300,
-      listHeight: 510,
-      rows: 17,
+      listHeight: CONTAINER_MAX_HEIGHT,
+      gridHeight: 540,
+      rows: 18,
       columns: 1,
       columnWidth: 300,
       horiz: true,
     });
-    expect(calcPopupLayout({ pageType: 'folder', scroll: 'x', itemCount: 18 })).toEqual({
+    expect(calcPopupLayout({ pageType: 'folder', scroll: 'x', itemCount: 19 })).toEqual({
       width: 400,
       contentWidth: 400,
-      listHeight: 510,
-      rows: 17,
+      listHeight: CONTAINER_MAX_HEIGHT,
+      gridHeight: 540,
+      rows: 18,
       columns: 2,
       columnWidth: 200,
       horiz: true,
     });
-    expect(calcPopupLayout({ pageType: 'folder', scroll: 'x', itemCount: 52 })).toEqual({
+    expect(calcPopupLayout({ pageType: 'folder', scroll: 'x', itemCount: 36 })).toEqual({
+      width: 400,
+      contentWidth: 400,
+      listHeight: CONTAINER_MAX_HEIGHT,
+      gridHeight: 540,
+      rows: 18,
+      columns: 2,
+      columnWidth: 200,
+      horiz: true,
+    });
+    expect(calcPopupLayout({ pageType: 'folder', scroll: 'x', itemCount: 54 })).toEqual({
+      width: 600,
+      contentWidth: 600,
+      listHeight: CONTAINER_MAX_HEIGHT,
+      gridHeight: 540,
+      rows: 18,
+      columns: 3,
+      columnWidth: 200,
+      horiz: true,
+    });
+    expect(calcPopupLayout({ pageType: 'folder', scroll: 'x', itemCount: 55 })).toEqual({
       width: POPUP_MAX_WIDTH,
       contentWidth: 800,
-      listHeight: 510,
-      rows: 17,
+      listHeight: CONTAINER_MAX_HEIGHT,
+      gridHeight: 540,
+      rows: 18,
       columns: 4,
       columnWidth: 200,
       horiz: true,
@@ -117,8 +143,9 @@ describe('calcPopupLayout', () => {
     expect(calcPopupLayout({ pageType: 'folder', scroll: 'x', itemCount: 100 })).toEqual({
       width: POPUP_MAX_WIDTH,
       contentWidth: 1200,
-      listHeight: 510,
-      rows: 17,
+      listHeight: CONTAINER_MAX_HEIGHT,
+      gridHeight: 540,
+      rows: 18,
       columns: 6,
       columnWidth: 200,
       horiz: true,
