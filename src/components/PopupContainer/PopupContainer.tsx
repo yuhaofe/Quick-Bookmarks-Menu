@@ -119,6 +119,10 @@ const useBookmarks = (
       }
 
       case 'search': {
+        if (page.key.trim().length === 0) {
+          setLists((prev) => upsertList(prev, 'search', page.key, []));
+          break;
+        }
         chrome.bookmarks
           .search(page.key)
           .then((results) => {
