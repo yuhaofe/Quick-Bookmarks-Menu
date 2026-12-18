@@ -49,7 +49,7 @@ export default function PopupFooter(props: PopupFooterProps) {
     type: 'manage',
     title: chrome.i18n.getMessage('manage'),
     url: 'chrome://bookmarks',
-    active: !(props.hidden && props.hidden.includes('manage')),
+    active: !props.hidden?.includes('manage'),
   };
 
   return (
