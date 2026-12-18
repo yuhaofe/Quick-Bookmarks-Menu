@@ -209,7 +209,10 @@ export default function PopupHeader(props: PopupHeaderProps) {
     <header className={`popup-header popup-header-${props.horiz ? 'horiz' : 'vert'}`}>
       {props.page.type === 'folder' && (
         <>
-          <nav className="popup-header-path" aria-label="Breadcrumb">
+          <nav
+            className="popup-header-path"
+            aria-label={chrome.i18n.getMessage('breadcrumb_label')}
+          >
             {paths.map((path) => (
               <BookmarkPath key={path.id} {...path} />
             ))}

@@ -9,7 +9,7 @@
     "message": "Quick书签菜单"
   },
   "home": {
-    "message": "根"
+    "message": "根目录"
   },
   "manage": {
     "message": "书签管理器"
@@ -18,7 +18,7 @@
     "message": "设为起始目录"
   },
   "set_startup_done": {
-    "message": "已被设为起始目录"
+    "message": "已设为起始目录"
   },
   "options": {
     "message": "选项"
@@ -27,13 +27,13 @@
     "message": "打开方式"
   },
   "options_group_navigation": {
-    "message": "导航与目录"
+    "message": "导航"
   },
   "options_group_appearance": {
-    "message": "外观与布局"
+    "message": "外观"
   },
   "options_group_visibility": {
-    "message": "可见性"
+    "message": "隐藏项"
   },
   "open_in": {
     "message": "左键打开"
@@ -51,7 +51,7 @@
     "message": "后台"
   },
   "do_not_close": {
-    "message": "保持显示"
+    "message": "保持打开"
   },
   "do_not_close_none": {
     "message": "从不"
@@ -63,10 +63,10 @@
     "message": "后台"
   },
   "do_not_close_both": {
-    "message": "两者"
+    "message": "全部"
   },
   "hover_enter": {
-    "message": "悬停进目录"
+    "message": "悬停展开"
   },
   "hover_enter_off": {
     "message": "关闭"
@@ -87,7 +87,7 @@
     "message": "起始目录"
   },
   "startup_folder_hint": {
-    "message": "点击顶部面包屑中的当前目录可更改"
+    "message": "点击顶部的当前目录名称即可更改"
   },
   "color_theme": {
     "message": "主题"
@@ -111,37 +111,37 @@
     "message": "横向"
   },
   "show_hidden": {
-    "message": "显示隐藏项目"
+    "message": "显示隐藏项"
   },
   "manage_hidden_items": {
-    "message": "管理已隐藏项目"
+    "message": "管理隐藏项"
   },
   "hidden_list": {
-    "message": "已隐藏的项目"
+    "message": "隐藏项"
   },
   "set_hidden": {
-    "message": "已被隐藏"
+    "message": "已隐藏"
   },
   "set_hidden_off": {
     "message": "已取消隐藏"
   },
   "menu_open_in_new": {
-    "message": "在新标签中打开"
+    "message": "在新标签页打开"
   },
   "menu_open_in_current": {
-    "message": "在当前页中打开"
+    "message": "在当前页打开"
   },
   "menu_open_in_background": {
     "message": "在后台打开"
   },
   "menu_hide": {
-    "message": "隐藏书签"
+    "message": "隐藏"
   },
   "menu_show": {
-    "message": "显示书签"
+    "message": "取消隐藏"
   },
   "search_placeholder": {
-    "message": "搜索书签..."
+    "message": "搜索书签…"
   },
   "esc_hint": {
     "message": "Esc"
@@ -158,16 +158,19 @@
   "toggle_search": {
     "message": "搜索书签"
   },
+  "breadcrumb_label": {
+    "message": "路径导航"
+  },
   "empty_folder": {
-    "message": "此文件夹为空。"
+    "message": "此文件夹为空"
   },
   "empty_search_prompt": {
-    "message": "输入至少 2 个字符或 1 个汉字开始搜索。"
+    "message": "输入至少 2 个字符或 1 个中日韩字符"
   },
   "empty_search": {
-    "message": "没有匹配的书签。"
+    "message": "没有匹配的书签"
   },
   "empty_hidden": {
-    "message": "暂无已隐藏的项目。"
+    "message": "暂无隐藏项"
   }
 }

@@ -12,13 +12,13 @@
     "message": "Root"
   },
   "manage": {
-    "message": "Bookmarks manager"
+    "message": "Bookmark manager"
   },
   "set_startup": {
     "message": "Set as startup folder"
   },
   "set_startup_done": {
-    "message": "has been set as startup folder"
+    "message": "set as startup folder"
   },
   "options": {
     "message": "Options"
@@ -48,19 +48,19 @@
     "message": "Current"
   },
   "open_in_background": {
-    "message": "Bg"
+    "message": "Background"
   },
   "do_not_close": {
     "message": "Keep open"
   },
   "do_not_close_none": {
-    "message": "Never"
+    "message": "Off"
   },
   "do_not_close_current": {
     "message": "Current"
   },
   "do_not_close_background": {
-    "message": "Bg"
+    "message": "Background"
   },
   "do_not_close_both": {
     "message": "Both"
@@ -75,7 +75,7 @@
     "message": "Slow"
   },
   "hover_enter_medium": {
-    "message": "Med"
+    "message": "Medium"
   },
   "hover_enter_fast": {
     "message": "Fast"
@@ -87,7 +87,7 @@
     "message": "Startup folder"
   },
   "startup_folder_hint": {
-    "message": "Click the current folder in the breadcrumb bar to change"
+    "message": "Click the current folder name at the top to change"
   },
   "color_theme": {
     "message": "Theme"
@@ -111,19 +111,19 @@
     "message": "Horizontal"
   },
   "show_hidden": {
-    "message": "Show hidden items"
+    "message": "Show hidden"
   },
   "manage_hidden_items": {
-    "message": "Manage hidden items"
+    "message": "Manage hidden"
   },
   "hidden_list": {
-    "message": "Hidden Items"
+    "message": "Hidden items"
   },
   "set_hidden": {
-    "message": "has been hidden."
+    "message": "hidden"
   },
   "set_hidden_off": {
-    "message": "is visible again."
+    "message": "visible again"
   },
   "menu_open_in_new": {
     "message": "Open in new tab"
@@ -135,13 +135,13 @@
     "message": "Open in background"
   },
   "menu_hide": {
-    "message": "Hide bookmark"
+    "message": "Hide"
   },
   "menu_show": {
-    "message": "Show bookmark"
+    "message": "Unhide"
   },
   "search_placeholder": {
-    "message": "Search bookmarks..."
+    "message": "Search bookmarks…"
   },
   "esc_hint": {
     "message": "Esc"
@@ -158,16 +158,19 @@
   "toggle_search": {
     "message": "Search bookmarks"
   },
+  "breadcrumb_label": {
+    "message": "Breadcrumb"
+  },
   "empty_folder": {
-    "message": "This folder is empty."
+    "message": "This folder is empty"
   },
   "empty_search_prompt": {
-    "message": "Type at least 2 letters or 1 CJK character."
+    "message": "Enter 2+ characters or 1 CJK character"
   },
   "empty_search": {
-    "message": "No matching bookmarks."
+    "message": "No matching bookmarks"
   },
   "empty_hidden": {
-    "message": "No hidden items."
+    "message": "No hidden items"
   }
 }
