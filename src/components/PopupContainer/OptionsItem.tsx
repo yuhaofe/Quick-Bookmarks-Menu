@@ -58,7 +58,14 @@ export default function OptionsItem({
   useEffect(() => {
     (async () => {
       const keys = await chrome.storage.local.get(storage);
-      setValue(keys[storage]);
+      const stored = keys[storage];
+      if (
+        type === 'checkbox'
+          ? typeof stored === 'boolean'
+          : typeof stored === 'string' && stored.length > 0
+      ) {
+        setValue(stored);
+      }
     })();
   }, []);
 
