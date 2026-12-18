@@ -8,13 +8,16 @@ export interface BookmarkListProps {
   horiz: boolean;
   active: boolean;
   layout: PopupLayout;
+  viewType: 'folder' | 'search' | 'hidden';
+  query?: string;
 }
 
 export default function BookmarkList(props: BookmarkListProps) {
+  const isEmpty = props.list.length === 0;
   const gridStyle = props.horiz
     ? {
         width: `${props.layout.contentWidth}px`,
-        height: `${props.layout.gridHeight ?? 0}px`,
+        height: isEmpty ? undefined : `${props.layout.gridHeight ?? 0}px`,
         ...(props.layout.rows > 0
           ? {
               gridTemplateColumns: `repeat(${props.layout.columns}, ${props.layout.columnWidth}px)`,
@@ -26,9 +29,29 @@ export default function BookmarkList(props: BookmarkListProps) {
         width: `${props.layout.contentWidth}px`,
       };
 
+  const emptyMessage =
+    props.viewType === 'search'
+      ? props.query && props.query.trim().length > 0
+        ? chrome.i18n.getMessage('empty_search')
+        : chrome.i18n.getMessage('empty_search_prompt')
+      : props.viewType === 'hidden'
+        ? chrome.i18n.getMessage('empty_hidden')
+        : chrome.i18n.getMessage('empty_folder');
+
+  if (isEmpty) {
+    return (
+      <div
+        className={`bookmark-list-empty ${props.active ? 'show-flex' : 'hide'}`}
+        style={props.active ? { width: `${props.layout.width}px` } : undefined}
+      >
+        <span>{emptyMessage}</span>
+      </div>
+    );
+  }
+
   return (
     <div
-      className={`bookmark-list bookmark-list-${props.horiz ? 'horiz' : 'vert'} ${props.active ? 'show-grid' : 'hide'}`}
+      className={`bookmark-list bookmark-list-${props.horiz ? 'horiz' : 'vert'}${props.horiz && props.layout.columns > 1 ? ' has-dividers' : ''} ${props.active ? 'show-grid' : 'hide'}`}
       style={props.active ? gridStyle : undefined}
     >
       {props.list.map((item) => (
@@ -39,6 +62,8 @@ export default function BookmarkList(props: BookmarkListProps) {
           key={item.id}
           type={item.url ? 'link' : 'folder'}
           active={!props.hidden.includes(item.id)}
+          viewType={props.viewType}
+          highlight={props.viewType === 'search' ? props.query : undefined}
         />
       ))}
     </div>

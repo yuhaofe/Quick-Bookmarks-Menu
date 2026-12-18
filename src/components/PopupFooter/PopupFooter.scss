@@ -1,62 +1,55 @@
 .popup-footer {
-    display: flex;
-    box-sizing: content-box;
-    border-top-width: 1px !important;
-    border-top-color: var(--line-color);
-    border-top-style: solid;
-
-    & > *:first-child {
-        flex: auto;
-    }
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--footer-height);
+  padding: 0 8px;
+  background-color: var(--surface-chrome);
+  border-top: 1px solid var(--border-hairline);
 }
 
-%button-shared {
-    flex: none;
-    height: 30px;
-    width: 30px;
-    border: none;
-    border-left: 1px solid var(--line-color);
-    background-color: var(--bg-color);
-    background-size: 18px 18px;
-    background-position: center;
-    background-repeat: no-repeat;
-
-    &:hover {
-        background-color: var(--hover-color);
-    }
-
-    &:focus {
-        outline: none;
-        background-color: var(--hover-color);
-    }
-
-    &:active {
-        background-color: var(--active-color);
-    }
+.popup-footer-manage {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
-.hidden-button {
-    @extend %button-shared;
-    background-image: var(--eye-icon);
-
-    &-show {
-        display: inline;
-    }
-
-    &-hide {
-        display: none;
-    }
+.popup-footer-actions {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
-.options-button {
-    @extend %button-shared;
-    background-image: var(--options-icon);
+.footer-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--icon-color);
+  cursor: pointer;
+  transition: background-color var(--motion-hover), color var(--motion-hover);
 
-    &-show {
-        display: inline;
-    }
+  &:hover {
+    background-color: var(--surface-hover);
+    color: var(--text-primary);
+  }
 
-    &-hide {
-        display: none;
-    }
+  &:focus-visible {
+    outline: none;
+    background-color: var(--surface-hover);
+    box-shadow: 0 0 0 2px var(--accent-ring);
+  }
+
+  &:active {
+    background-color: var(--surface-active);
+  }
+
+  &.is-active {
+    background-color: var(--surface-active);
+    color: var(--accent);
+  }
 }

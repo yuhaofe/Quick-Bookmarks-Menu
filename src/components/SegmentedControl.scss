@@ -1,0 +1,57 @@
+.segmented-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-track);
+  flex-shrink: 0;
+}
+
+.segmented-control-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--motion-slide), color var(--motion-hover),
+    border-color var(--motion-slide), box-shadow var(--motion-slide);
+
+  &:hover:not(.is-active) {
+    color: var(--text-primary);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--accent-ring);
+  }
+
+  &.is-active {
+    background-color: var(--surface-segment-active);
+    border-color: var(--border-segment);
+    color: var(--text-primary);
+    box-shadow: var(--segment-shadow);
+  }
+}
+
+.segmented-control-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--icon-color);
+}
+
+.segmented-control-item.is-active .segmented-control-icon {
+  color: var(--text-primary);
+}

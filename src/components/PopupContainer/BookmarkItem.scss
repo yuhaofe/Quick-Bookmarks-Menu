@@ -1,76 +1,158 @@
 .bookmark-item {
-    flex-direction: row;
-    height: 30px;
-    line-height: 30px;
-    background-color: inherit;
+  position: relative;
+  align-items: center;
+  height: var(--row-height);
+  padding: 0 var(--list-padding-x);
+  min-width: 0;
 
-    &-hide {
-        background-color: var(--active-color);
+  &.is-manage {
+    padding: 0;
+    height: 24px;
+
+    .bookmark-item-button {
+      height: 24px;
+      padding: 0 6px;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+
+      &:hover {
+        color: var(--text-primary);
+      }
     }
 
-    &-button {
-        flex: auto;
-
-        border: none;
-        box-sizing: border-box;
-        display: flex;
-        align-items: center;
-        cursor: pointer;
-        height: 100%;
-        line-height: 100%;
-        padding-left: 10px;
-        background-color: inherit;
-        min-width: 0px;
-    
-        &:hover {
-            border: none;
-            background-color: var(--hover-color);
-        }
-    
-        &:focus {
-            border: none;
-            outline: none;
-            background-color: var(--hover-color);
-        } 
-    
-        &:active {
-            border: none;
-            background-color: var(--active-color);
-        }
+    .bookmark-item-text {
+      color: inherit;
     }
+  }
+}
 
-    &-icon {
-        flex: 0 0 auto;
-        height: 16px;
-        width: 16px;
-        filter: var(--icon-filter);
-    
-        background-color: inherit;
-        background-size: 16px 16px;
-        background-position: center;
-        background-repeat: no-repeat;
+.bookmark-item-button {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: calc(100% - 2px);
+  padding: 0 8px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  cursor: pointer;
+  transition: background-color var(--motion-hover), color var(--motion-hover);
 
-        &-link {
-            background-image: none;
-        }
+  &:hover {
+    background-color: var(--surface-hover);
 
-        &-folder {
-            background-image: var(--folder-icon);
-        }
-
-        &-manage {
-            background-image: var(--manage-icon);
-        }
+    .bookmark-item-chevron {
+      opacity: 1;
     }
+  }
 
-    &-text {
-        flex: 1 1 auto;
-        color: var(--text-color);
-        width: 100%;
-        margin-left: 5px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        text-align: left !important;
-    }
+  &:focus-visible {
+    outline: none;
+    background-color: var(--surface-hover);
+    box-shadow: 0 0 0 2px var(--accent-ring);
+  }
+
+  &:active {
+    background-color: var(--surface-active);
+  }
+}
+
+.bookmark-item-hide {
+  .bookmark-item-icon-wrap,
+  .bookmark-item-text {
+    opacity: 0.5;
+  }
+
+  &:hover .bookmark-item-unhide,
+  &:focus-within .bookmark-item-unhide {
+    opacity: 1;
+  }
+}
+
+.bookmark-item-icon-wrap {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+
+.bookmark-item-favicon {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  object-fit: contain;
+}
+
+.bookmark-item-svg {
+  color: var(--icon-color);
+}
+
+.bookmark-item-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+.bookmark-item-mark {
+  background-color: var(--highlight-bg);
+  color: var(--highlight-text);
+  font-weight: 500;
+  border-radius: var(--radius-xs);
+  padding: 0 1px;
+}
+
+.bookmark-item-hidden-mark {
+  flex: 0 0 auto;
+  color: var(--icon-color);
+}
+
+.bookmark-item-chevron {
+  flex: 0 0 auto;
+  color: var(--icon-color);
+  opacity: 0;
+  transition: opacity var(--motion-hover);
+}
+
+.bookmark-item-unhide {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 2px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--icon-color);
+  opacity: 0.72;
+  cursor: pointer;
+  transition: opacity var(--motion-hover), background-color var(--motion-hover),
+    color var(--motion-hover);
+
+  &:hover {
+    opacity: 1;
+    background-color: var(--surface-active);
+    color: var(--accent);
+  }
+
+  &:focus-visible {
+    opacity: 1;
+    outline: none;
+    box-shadow: 0 0 0 2px var(--accent-ring);
+  }
 }

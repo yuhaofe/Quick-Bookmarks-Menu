@@ -1,51 +1,59 @@
 .context-menu {
-    // reset
-    list-style: none;
-    margin-block: 0px;
-    margin-inline: 0px;
-    padding-inline: 0px;
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  position: fixed;
+  width: max-content;
+  min-width: 196px;
+  flex-direction: column;
+  white-space: nowrap;
+  color: var(--text-primary);
+  background-color: var(--surface-menu);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-menu);
+  box-shadow: var(--menu-shadow);
+  z-index: var(--z-index-menu);
 
-    position: absolute;
-    width: max-content;
-    height: auto;
-    white-space: nowrap;
-    color: var(--text-color);
-    background-color: var(--bg-color);
-    border: 1px solid var(--shadow-color);
-    box-shadow: 1px 2px 2px var(--shadow-color);
-    z-index: 1;
+  .divider {
+    height: 1px;
+    margin: 4px 0;
+    background-color: var(--border-hairline);
+  }
+}
 
-    display: flex;
-    flex-direction: column;
+.context-menu-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% - 8px);
+  height: 28px;
+  margin: 0 4px;
+  padding: 0 8px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--motion-hover);
 
-    li {
-        box-sizing: border-box;
-        font-size: 14px;
-        height: 30px;
-        width: 100%;
-        padding: 5px;
-        white-space: nowrap;
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    background-color: var(--surface-hover);
+  }
 
-        &:hover {
-            border: none;
-            background-color: var(--hover-color);
-        }
-    
-        &:focus {
-            border: none;
-            outline: none;
-            background-color: var(--hover-color);
-        } 
-    
-        &:active {
-            border: none;
-            background-color: var(--active-color);
-        }
+  &:active {
+    background-color: var(--surface-active);
+  }
+}
 
-        &.divider {
-            height: 1px;
-            padding: 0px;
-            border-bottom: 1px solid var(--shadow-color);
-        }
-    }
+.context-menu-icon {
+  flex: 0 0 auto;
+  color: var(--icon-color);
 }

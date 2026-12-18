@@ -1,12 +1,13 @@
 import type { Page } from '../components/ContextWrapper';
 
-export const POPUP_MIN_WIDTH = 300;
+export const POPUP_MIN_WIDTH = 320;
 export const POPUP_MAX_WIDTH = 800;
 export const POPUP_MAX_HEIGHT = 600;
-export const HEADER_HEIGHT = 31;
-export const FOOTER_HEIGHT = 31;
+export const HEADER_HEIGHT = 34;
+export const FOOTER_HEIGHT = 34;
 export const CONTAINER_MAX_HEIGHT = POPUP_MAX_HEIGHT - HEADER_HEIGHT - FOOTER_HEIGHT;
-export const ITEM_HEIGHT = 30;
+export const LIST_PADDING_Y = 4;
+export const ITEM_HEIGHT = 29;
 export const HORIZ_COLUMN_WIDTH = 200;
 export const MAX_ROWS_PER_COLUMN = 18;
 
@@ -62,10 +63,11 @@ export function calcPopupLayout(options: {
   const safeCount = Math.max(0, Math.floor(itemCount));
 
   if (scroll !== 'x') {
+    const contentHeight = safeCount === 0 ? 72 : safeCount * ITEM_HEIGHT + LIST_PADDING_Y * 2;
     return {
       width: POPUP_MIN_WIDTH,
       contentWidth: POPUP_MIN_WIDTH,
-      listHeight: Math.min(safeCount * ITEM_HEIGHT, CONTAINER_MAX_HEIGHT),
+      listHeight: Math.min(contentHeight, CONTAINER_MAX_HEIGHT),
       gridHeight: null,
       rows: safeCount,
       columns: 1,
@@ -81,11 +83,12 @@ export function calcPopupLayout(options: {
   const contentWidth = columns === 1 ? width : rawContentWidth;
   const rows = safeCount === 0 ? 0 : Math.min(MAX_ROWS_PER_COLUMN, safeCount);
   const gridHeight = rows * ITEM_HEIGHT;
+  const contentHeight = rows === 0 ? 72 : gridHeight + LIST_PADDING_Y * 2;
 
   return {
     width,
     contentWidth,
-    listHeight: Math.min(gridHeight, CONTAINER_MAX_HEIGHT),
+    listHeight: Math.min(contentHeight, CONTAINER_MAX_HEIGHT),
     gridHeight,
     rows,
     columns,

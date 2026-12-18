@@ -1,103 +1,61 @@
+.bookmark-path-segment {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  flex-shrink: 1;
+
+  &:last-child {
+    flex-shrink: 0;
+    max-width: 58%;
+  }
+}
+
+.bookmark-path-sep {
+  flex: 0 0 auto;
+  color: var(--icon-color);
+  margin: 0 2px;
+}
+
 .bookmark-path {
-    flex: auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    min-width: 0;
-    border: none;
-    cursor: pointer;
-    box-sizing: border-box;
-    height: 30px;
-    line-height: 30px;
-    padding: 0px;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  height: 24px;
+  padding: 0 4px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  cursor: pointer;
+  transition: background-color var(--motion-hover), color var(--motion-hover);
 
-    &-text {
-        color: var(--text-color);
-        background-color: var(--bg-color);
-        text-decoration: none;
-        flex: auto;
-        padding-left: 5px;
-        overflow: hidden; 
-        white-space: nowrap;
-        text-overflow: ellipsis;
-        text-align: left !important;
-    
-        button:last-child & {
-            font-weight: bold;
-        }
-    }
-    
-    &:not(:first-child) {
-        margin-left: -9px;
-    }
+  &:hover {
+    background-color: var(--surface-hover);
+    color: var(--text-primary);
+  }
 
-    &:hover * {
-        background-color: var(--hover-color);
-    }
+  &:focus-visible {
+    outline: none;
+    background-color: var(--surface-hover);
+    box-shadow: 0 0 0 2px var(--accent-ring);
+  }
 
-    &:focus, &:focus * {
-        outline: none;
-        background-color: var(--hover-color);
-    }
+  &:active {
+    background-color: var(--surface-active);
+  }
 
-    &:active * {
-        background-color: var(--active-color);
-    }
+  &.is-current {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+}
 
-    &:first-child::before {
-        content: "";
-        height: 30px;
-        width: 26px;
-        background-color: var(--bg-color);
-        background-image: var(--folder-icon);
-        background-size: 16px 16px;
-        background-position: 10px center;
-        background-repeat: no-repeat;
-    }
-
-    &:first-child:hover::before, &:first-child:focus::before {
-        outline: none;
-        background-color: var(--hover-color);
-    }
-
-    &:first-child:active::before {
-        background-color: var(--active-color);
-    }
-
-    &:not(:first-child)::before {
-        content: "";
-        width: 0;
-        height: 0;
-        border-style: solid;
-        border-width: 15px 0 15px 10px;
-        border-color: var(--bg-color, transparent) transparent var(--bg-color, transparent) transparent;
-    }
-
-    &:not(:first-child):hover::before, &:not(:first-child):focus::before {
-        outline: none;
-        border-color: var(--hover-color) transparent var(--hover-color) transparent;
-    }
-
-    &:not(:first-child):active::before {
-        border-color: var(--active-color) transparent var(--active-color) transparent;
-    }
-
-    &:not(:last-child)::after {
-        content: "";
-        width: 0;
-        height: 0;
-        border-style: solid;
-        border-width: 15px 0 15px 10px;
-        border-color: transparent transparent transparent var(--bg-color, transparent);
-        z-index: 2;
-    }
-
-    &:not(:last-child):hover::after, &:not(:last-child):focus::after {
-        outline: none;
-        border-color: transparent transparent transparent var(--hover-color);
-    }
-
-    &:not(:last-child):active::after {
-        border-color: transparent transparent transparent var(--active-color);
-    }
+.bookmark-path-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }

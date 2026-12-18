@@ -1,80 +1,52 @@
+@use "../../styles/tokens";
+
 // utils
 .show {
-    display: block;
+  display: block;
 }
 
 .show-flex {
-    display: flex;
+  display: flex;
 }
 
 .show-grid {
-    display: grid;
+  display: grid;
 }
 
 .show-inline {
-    display: inline;
+  display: inline;
 }
 
 .hide {
-    display: none;
+  display: none;
 }
 
-// global
-:root {
-    --z-index-modal: 1000;
-    --z-index-overlay: 900;
-
-    &.theme {
-        &-light {
-            --text-color: #000000;
-            --bg-color: #ffffff;
-            --hover-color: #efefef;
-            --active-color: #e5e5e5;
-            --line-color: #dbdbdb;
-            --msg-color: #daf0ff;
-            --shadow-color: rgba(0, 0, 0, 0.4);
-            --folder-icon: url("/icons/folder.webp");
-            --search-icon: url("/icons/search.webp");
-            --manage-icon: url("/icons/manage.webp");
-            --eye-icon: url("/icons/eye.webp");
-            --options-icon: url("/icons/options.webp");
-            --icon-filter: contrast(1);
-        }
-
-        &-dark {
-            --text-color: #eeeeee;
-            --bg-color: #3a3a3a;
-            --hover-color: #545454;
-            --active-color: #6d6d6d;
-            --line-color: #878787;
-            --msg-color: #006375;
-            --shadow-color: rgba(255, 255, 255, 0.4);
-            --folder-icon: url("/icons/folder-dark.webp");
-            --search-icon: url("/icons/search-dark.webp");
-            --manage-icon: url("/icons/manage-dark.webp");
-            --eye-icon: url("/icons/eye-dark.webp");
-            --options-icon: url("/icons/options-dark.webp");
-            --icon-filter: contrast(0.8);
-        }
-    }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 html {
-    overflow: hidden;
-    user-select: none;
-    min-width: 300px;
-    max-width: 800px;
+  overflow: hidden;
+  user-select: none;
+  min-width: 320px;
+  max-width: 800px;
+  background-color: var(--surface-canvas);
 }
 
 body {
-    font-size: 12px;
-    color: var(--text-color);
-    background-color: var(--bg-color);
-    margin: 0px 0px;
-    padding: 0px;
-    min-width: 300px;
-    max-width: 800px;
-    max-height: 600px;
-    height: auto;
-    overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-primary);
+  background-color: var(--surface-canvas);
+  margin: 0;
+  padding: 0;
+  min-width: 320px;
+  max-width: 800px;
+  max-height: 600px;
+  height: auto;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
 }
