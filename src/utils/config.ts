@@ -60,8 +60,11 @@ function normalizeStartup(value: unknown): [string, number] {
 
 function normalizeRoot(value: unknown): string {
   const text = typeof value === 'number' && Number.isFinite(value) ? String(value) : value;
-  if (typeof text === 'string' && text.length > 0 && !Number.isNaN(Number(text))) {
-    return text;
+  if (typeof text === 'string') {
+    const trimmed = text.trim();
+    if (trimmed.length > 0 && !Number.isNaN(Number(trimmed))) {
+      return trimmed;
+    }
   }
   return DEFAULT_CONFIG.root;
 }
