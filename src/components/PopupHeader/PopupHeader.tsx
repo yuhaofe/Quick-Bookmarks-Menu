@@ -1,18 +1,26 @@
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
+import { shouldTriggerSearch } from '../../utils/search';
 import { ConfigContext, type Message, NavContext, type Page } from '../ContextWrapper';
 import BookmarkPath, { type BookmarkPathProps } from './BookmarkPath';
 import './PopupHeader.scss';
 
 interface PopupMessageProps {
   msg: Message;
-  onClose: Function;
+  onClose: () => void;
 }
 
 function PopupMessage(props: PopupMessageProps) {
-  const closeTimer = setTimeout(() => {
-    clearTimeout(closeTimer);
-    props.onClose();
-  }, 1000);
+  const onCloseRef = useRef(props.onClose);
+  onCloseRef.current = props.onClose;
+
+  useEffect(() => {
+    const closeTimer = window.setTimeout(() => {
+      onCloseRef.current();
+    }, 1000);
+    return () => {
+      window.clearTimeout(closeTimer);
+    };
+  }, [props.msg]);
 
   return (
     <div className="msg-banner">
@@ -25,91 +33,127 @@ function PopupMessage(props: PopupMessageProps) {
 interface PopupHeaderProps {
   page: Page;
   horiz: boolean;
-  msgs: any[];
-  clearMsg: Function;
+  msgs: Message[];
+  clearMsg: () => void;
 }
 
 export default function PopupHeader(props: PopupHeaderProps) {
   const [paths, setPaths] = useState<BookmarkPathProps[]>([]);
   const [empty, setEmpty] = useState(true);
   const [lastId, setLastId] = useState('0');
+  const [searchText, setSearchText] = useState('');
   const searchInput = useRef<HTMLInputElement>(null);
+  const inputTimeoutRef = useRef<number | null>(null);
   const navigate = useContext(NavContext);
-  const [config, setConfig] = useContext(ConfigContext);
-  if (isNaN(config.root as any)) {
-    config.root = '0';
-  }
+  const [config] = useContext(ConfigContext);
 
-  const insertItem = async (id: string, newPaths: BookmarkPathProps[]) => {
-    const path: BookmarkPathProps = {
-      id: id,
-      title: '',
-    };
+  const rootId = config.root && !Number.isNaN(Number(config.root)) ? config.root : '0';
 
-    const results = await chrome.bookmarks.get(id);
-    const first = results[0];
-    if (!first) return;
-    path.title = first.title;
-    if (id === '0') path.title = chrome.i18n.getMessage('home');
-    newPaths.unshift(path); //insert before first
-    if (id === config.root || !first.parentId) {
-      const lastPath = newPaths[newPaths.length - 1];
-      if (lastPath) lastPath.last = true;
-      setPaths(newPaths);
-      if (empty) setEmpty(false);
-      return;
+  const clearSearchTimeout = () => {
+    if (inputTimeoutRef.current !== null) {
+      window.clearTimeout(inputTimeoutRef.current);
+      inputTimeoutRef.current = null;
     }
-    insertItem(first.parentId, newPaths);
   };
 
-  const toggleSearch = () => {
+  useEffect(() => {
+    return () => {
+      clearSearchTimeout();
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadPath = async (id: string, newPaths: BookmarkPathProps[]) => {
+      const results = await chrome.bookmarks.get(id);
+      if (cancelled) {
+        return;
+      }
+      const first = results[0];
+      if (!first) {
+        return;
+      }
+      const path: BookmarkPathProps = {
+        id,
+        title: id === '0' ? chrome.i18n.getMessage('home') : first.title,
+      };
+      newPaths.unshift(path);
+      if (id === rootId || !first.parentId) {
+        const lastPath = newPaths[newPaths.length - 1];
+        if (lastPath) {
+          lastPath.last = true;
+        }
+        setPaths(newPaths);
+        setEmpty(false);
+        return;
+      }
+      await loadPath(first.parentId, newPaths);
+    };
+
+    if (props.page.type === 'folder') {
+      void loadPath(props.page.key, []);
+    }
+    if (props.page.type === 'search') {
+      searchInput.current?.focus();
+    } else {
+      clearSearchTimeout();
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [props.page, rootId]);
+
+  const enterSearch = () => {
     if (props.page.type === 'folder') {
       setLastId(props.page.key);
     }
+    setSearchText('');
     navigate('search', '');
-    document.removeEventListener('keydown', toggleSearch);
   };
 
   useEffect(() => {
-    const currentId = paths[paths.length - 1]?.id ?? '-1';
-    if (props.page.type === 'folder') {
-      if (props.page.key !== currentId) {
-        const newPaths: BookmarkPathProps[] = [];
-        insertItem(props.page.key, newPaths);
-      }
+    if (props.page.type !== 'folder') {
+      return;
     }
-    if (props.page.type === 'search') {
-      if (searchInput.current) {
-        searchInput.current.focus();
-      }
-    }
-  }, [props.page]);
+    const handleKeyDown = () => {
+      enterSearch();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [props.page.type, props.page.key]);
 
-  useEffect(() => {
-    if (props.page.type === 'folder') {
-      document.addEventListener('keydown', toggleSearch);
-    }
-  });
-
-  let inputTimeout: number | null = null;
   const onInput = (e: Event) => {
-    if (inputTimeout) {
-      window.clearTimeout(inputTimeout);
+    if (!(e.target instanceof HTMLInputElement)) {
+      return;
     }
-    inputTimeout = window.setTimeout(() => {
-      if (e.target instanceof HTMLInputElement) {
-        const keyword = e.target.value;
-        if (keyword && keyword.length > 1) {
-          navigate('search', keyword);
-        }
-      }
+    const keyword = e.target.value;
+    setSearchText(keyword);
+    clearSearchTimeout();
+
+    const trimmed = keyword.trim();
+    if (trimmed.length === 0) {
+      navigate('search', '');
+      return;
+    }
+    if (!shouldTriggerSearch(keyword)) {
+      return;
+    }
+
+    inputTimeoutRef.current = window.setTimeout(() => {
+      inputTimeoutRef.current = null;
+      navigate('search', trimmed);
     }, 400);
   };
 
   const switchView = () => {
     if (props.page.type !== 'search') {
-      toggleSearch();
+      enterSearch();
     } else {
+      clearSearchTimeout();
       navigate('folder', lastId);
     }
   };
@@ -120,14 +164,14 @@ export default function PopupHeader(props: PopupHeaderProps) {
         className={`popup-header-path${empty ? ' popup-header-path-empty' : ''} ${props.page.type === 'folder' ? 'show-flex' : 'hide'}`}
       >
         {paths.map((path) => (
-          <BookmarkPath {...path} />
+          <BookmarkPath key={path.id} {...path} />
         ))}
       </div>
       <input
         className={`popup-header-search ${props.page.type === 'search' ? 'show-flex' : 'hide'}`}
         type="text"
         onInput={onInput}
-        value={props.page.key}
+        value={searchText}
         ref={searchInput}
       />
       <div
@@ -146,8 +190,12 @@ export default function PopupHeader(props: PopupHeaderProps) {
         onClick={switchView}
         aria-label="toggle search"
       />
-      {props.msgs.map((msg) => (
-        <PopupMessage msg={msg} onClose={props.clearMsg} />
+      {props.msgs.map((msg, index) => (
+        <PopupMessage
+          key={`${msg.target}:${msg.action}:${index}`}
+          msg={msg}
+          onClose={props.clearMsg}
+        />
       ))}
     </div>
   );
