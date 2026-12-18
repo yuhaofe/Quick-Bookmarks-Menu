@@ -10,11 +10,13 @@ import PopupContainer from '../../components/PopupContainer';
 import PopupFooter from '../../components/PopupFooter';
 import PopupHeader from '../../components/PopupHeader';
 import { loadConfig, normalizeConfig } from '../../utils/config';
+import { applyPopupWidth, calcPopupLayout, countVisibleItems } from '../../utils/layout';
 import { applyTheme } from '../../utils/theme';
 import './Popup.scss';
 
 interface PopupProps {
   config: Configuration;
+  initialItems: chrome.bookmarks.BookmarkTreeNode[];
 }
 
 function Popup(props: PopupProps) {
@@ -50,7 +52,7 @@ function Popup(props: PopupProps) {
   return (
     <ContextWrapper nav={navigate} config={[config, setConfig]} notify={notify} hide={setItemHide}>
       <PopupHeader page={page} msgs={msgs} clearMsg={clearMsg} horiz={config.scroll === 'x'} />
-      <PopupContainer page={page} hidden={hidden} />
+      <PopupContainer page={page} hidden={hidden} initialItems={props.initialItems} />
       <PopupFooter page={page} hidden={hidden} />
       <ContextMenu />
     </ContextWrapper>
@@ -62,23 +64,30 @@ if (localizedTitle) {
   document.title = localizedTitle;
 }
 
-// load config and render popup
+// Preload config and startup folder items before first render so popup opens at its final size
 loadConfig()
   .catch((error) => {
     console.error('Failed to load config:', error);
     return normalizeConfig(undefined);
   })
-  .then((config) => {
-    adjustHeight(config.startup[1]);
+  .then(async (config) => {
+    let initialItems: chrome.bookmarks.BookmarkTreeNode[] = [];
+    try {
+      initialItems = await chrome.bookmarks.getChildren(config.startup[0]);
+    } catch (error) {
+      console.error('Failed to load startup bookmarks:', error);
+    }
+
+    const layout = calcPopupLayout({
+      pageType: 'folder',
+      scroll: config.scroll,
+      itemCount: countVisibleItems(initialItems, config.hidden, config.showHidden),
+    });
+    applyPopupWidth(layout.width);
     applyTheme(config.theme);
+
     const app = document.getElementById('app');
     if (app) {
-      render(<Popup config={config} />, app);
+      render(<Popup config={config} initialItems={initialItems} />, app);
     }
   });
-
-function adjustHeight(length: number) {
-  const rootStyle = document.documentElement.style;
-  const height = (length + 2) * 30;
-  rootStyle.setProperty('--startup-height', height > 600 ? '600px' : `${height}px`);
-}
