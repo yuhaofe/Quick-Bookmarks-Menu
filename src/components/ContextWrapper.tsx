@@ -1,22 +1,12 @@
 import { type ComponentChildren, createContext } from 'preact';
 import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { Configuration } from '../utils/config';
+
+export type { Configuration };
 
 export interface Page {
   type: 'folder' | 'search' | 'hidden' | 'options';
   key: string;
-}
-
-export interface Configuration {
-  startup: [string, number];
-  openIn: 'new' | 'current' | 'background';
-  openInMiddle: 'new' | 'current' | 'background';
-  doNotClose: 'none' | 'current' | 'background' | 'both';
-  hoverEnter: 'off' | 'slow' | 'medium' | 'fast';
-  root: string;
-  theme: 'auto' | 'light' | 'dark';
-  scroll: 'x' | 'y';
-  hidden: Array<string>;
-  showHidden: boolean;
 }
 
 export interface Message {

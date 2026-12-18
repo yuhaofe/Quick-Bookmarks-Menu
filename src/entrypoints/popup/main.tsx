@@ -9,6 +9,7 @@ import ContextWrapper, {
 import PopupContainer from '../../components/PopupContainer';
 import PopupFooter from '../../components/PopupFooter';
 import PopupHeader from '../../components/PopupHeader';
+import { loadConfig, normalizeConfig } from '../../utils/config';
 import { applyTheme } from '../../utils/theme';
 import './Popup.scss';
 
@@ -57,25 +58,17 @@ function Popup(props: PopupProps) {
 }
 
 // load config and render popup
-chrome.storage.local
-  .get([
-    'openIn',
-    'openInMiddle',
-    'doNotClose',
-    'hoverEnter',
-    'startup',
-    'root',
-    'theme',
-    'scroll',
-    'hidden',
-    'showHidden',
-  ])
-  .then((result: Partial<Configuration>) => {
-    adjustHeight((result as Configuration).startup[1]);
-    applyTheme((result as Configuration).theme);
+loadConfig()
+  .catch((error) => {
+    console.error('Failed to load config:', error);
+    return normalizeConfig(undefined);
+  })
+  .then((config) => {
+    adjustHeight(config.startup[1]);
+    applyTheme(config.theme);
     const app = document.getElementById('app');
     if (app) {
-      render(<Popup config={result as Configuration} />, app);
+      render(<Popup config={config} />, app);
     }
   });
 

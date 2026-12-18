@@ -1,5 +1,6 @@
 import { useContext, useState } from 'preact/hooks';
-import { ConfigContext, type Configuration, NavContext, type Page } from '../ContextWrapper';
+import { loadConfig } from '../../utils/config';
+import { ConfigContext, NavContext, type Page } from '../ContextWrapper';
 import BookmarkItem, { type BookmarkItemProps } from '../PopupContainer/BookmarkItem';
 import './PopupFooter.scss';
 
@@ -37,18 +38,7 @@ export default function PopupFooter(props: PopupFooterProps) {
       }
       navigate('options', '');
     } else {
-      const result = (await chrome.storage.local.get([
-        'openIn',
-        'openInMiddle',
-        'doNotClose',
-        'hoverEnter',
-        'startup',
-        'root',
-        'theme',
-        'scroll',
-        'hidden',
-        'showHidden',
-      ])) as unknown as Configuration;
+      const result = await loadConfig();
       setConfig(result);
       navigate('folder', result.startup[0]);
     }
