@@ -8,12 +8,13 @@ export const FOOTER_HEIGHT = 31;
 export const CONTAINER_MAX_HEIGHT = POPUP_MAX_HEIGHT - HEADER_HEIGHT - FOOTER_HEIGHT;
 export const ITEM_HEIGHT = 30;
 export const HORIZ_COLUMN_WIDTH = 200;
-export const MAX_ROWS_PER_COLUMN = Math.floor(CONTAINER_MAX_HEIGHT / ITEM_HEIGHT);
+export const MAX_ROWS_PER_COLUMN = 18;
 
 export interface PopupLayout {
   width: number;
   contentWidth: number;
   listHeight: number | null;
+  gridHeight: number | null;
   rows: number;
   columns: number;
   columnWidth: number;
@@ -50,6 +51,7 @@ export function calcPopupLayout(options: {
       width: POPUP_MIN_WIDTH,
       contentWidth: POPUP_MIN_WIDTH,
       listHeight: null,
+      gridHeight: null,
       rows: 0,
       columns: 1,
       columnWidth: POPUP_MIN_WIDTH,
@@ -64,6 +66,7 @@ export function calcPopupLayout(options: {
       width: POPUP_MIN_WIDTH,
       contentWidth: POPUP_MIN_WIDTH,
       listHeight: Math.min(safeCount * ITEM_HEIGHT, CONTAINER_MAX_HEIGHT),
+      gridHeight: null,
       rows: safeCount,
       columns: 1,
       columnWidth: POPUP_MIN_WIDTH,
@@ -77,11 +80,13 @@ export function calcPopupLayout(options: {
   const columnWidth = columns === 1 ? width : HORIZ_COLUMN_WIDTH;
   const contentWidth = columns === 1 ? width : rawContentWidth;
   const rows = safeCount === 0 ? 0 : Math.min(MAX_ROWS_PER_COLUMN, safeCount);
+  const gridHeight = rows * ITEM_HEIGHT;
 
   return {
     width,
     contentWidth,
-    listHeight: rows * ITEM_HEIGHT,
+    listHeight: Math.min(gridHeight, CONTAINER_MAX_HEIGHT),
+    gridHeight,
     rows,
     columns,
     columnWidth,

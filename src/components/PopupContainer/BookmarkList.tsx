@@ -14,7 +14,7 @@ export default function BookmarkList(props: BookmarkListProps) {
   const gridStyle = props.horiz
     ? {
         width: `${props.layout.contentWidth}px`,
-        height: `${props.layout.listHeight ?? 0}px`,
+        height: `${props.layout.gridHeight ?? 0}px`,
         ...(props.layout.rows > 0
           ? {
               gridTemplateColumns: `repeat(${props.layout.columns}, ${props.layout.columnWidth}px)`,
