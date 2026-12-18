@@ -33,6 +33,9 @@ pnpm typecheck # TypeScript check
 pnpm test      # Run Vitest unit tests
 ```
 
+## Contributors
+- [@pdone](https://github.com/pdone) - Diagnosed and fixed the blank popup caused by incomplete or failed configuration initialization ([pdone/Quick-Bookmarks-Menu@216cc49](https://github.com/pdone/Quick-Bookmarks-Menu/commit/216cc49710ae7dc9d9f9f18067473efa31f8013e), referenced in #62 / #63).
+
 ## License
 Codes in this repository are licensed under MIT license.
 
