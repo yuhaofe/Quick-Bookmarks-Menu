@@ -165,4 +165,71 @@ describe('syncThemeWatcher & handleColorSchemeMessage', () => {
     await vi.waitFor(() => expect(closeDocument).toHaveBeenCalledTimes(1));
     expect(setIcon).not.toHaveBeenCalled();
   });
+
+  it('replaces a legacy off_screen.html document before creating offscreen.html in auto mode', async () => {
+    const order: string[] = [];
+    getContexts.mockResolvedValueOnce([
+      { documentUrl: 'chrome-extension://test-id/off_screen.html' },
+    ]);
+    closeDocument.mockImplementationOnce(async () => {
+      order.push('close');
+    });
+    createDocument.mockImplementationOnce(async () => {
+      order.push('create');
+    });
+
+    await syncThemeWatcher('auto');
+
+    expect(getContexts).toHaveBeenCalledWith({ contextTypes: ['OFFSCREEN_DOCUMENT'] });
+    expect(order).toEqual(['close', 'create']);
+    expect(createDocument).toHaveBeenCalledWith(expect.objectContaining({ url: 'offscreen.html' }));
+  });
+
+  it('keeps the current offscreen.html document when already open in auto mode', async () => {
+    getContexts.mockResolvedValueOnce([
+      { documentUrl: 'chrome-extension://test-id/offscreen.html' },
+    ]);
+
+    await syncThemeWatcher('auto');
+
+    expect(closeDocument).not.toHaveBeenCalled();
+    expect(createDocument).not.toHaveBeenCalled();
+  });
+
+  it('closes a legacy off_screen.html document when theme is light/dark', async () => {
+    getContexts.mockResolvedValueOnce([
+      { documentUrl: 'chrome-extension://test-id/off_screen.html' },
+    ]);
+
+    await syncThemeWatcher('light');
+
+    expect(getContexts).toHaveBeenCalledWith({ contextTypes: ['OFFSCREEN_DOCUMENT'] });
+    expect(setIcon).toHaveBeenCalledWith({
+      path: {
+        '16': '/icons/qbm16.png',
+        '32': '/icons/qbm32.png',
+      },
+    });
+    expect(closeDocument).toHaveBeenCalledTimes(1);
+    expect(createDocument).not.toHaveBeenCalled();
+  });
+
+  it('closes a legacy off_screen.html document on COLOR_SCHEME_CHANGED when theme is not auto', async () => {
+    storageGet.mockResolvedValueOnce({ theme: 'dark' });
+    getContexts.mockResolvedValueOnce([
+      { documentUrl: 'chrome-extension://test-id/off_screen.html' },
+    ]);
+    const sendResponse = vi.fn();
+
+    const keepOpen = handleColorSchemeMessage(
+      { type: COLOR_SCHEME_CHANGED_MSG, value: 'light' },
+      {} as chrome.runtime.MessageSender,
+      sendResponse,
+    );
+
+    expect(keepOpen).toBe(true);
+    await vi.waitFor(() => expect(sendResponse).toHaveBeenCalledWith({ ok: true }));
+    await vi.waitFor(() => expect(closeDocument).toHaveBeenCalledTimes(1));
+    expect(setIcon).not.toHaveBeenCalled();
+  });
 });
