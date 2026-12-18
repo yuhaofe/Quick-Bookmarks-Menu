@@ -34,19 +34,22 @@ export function setToolbarIcon(scheme: ColorScheme) {
   });
 }
 
-async function hasOffscreenDocument(path: string): Promise<boolean> {
-  const offscreenUrl = chrome.runtime.getURL(path);
-  const existingContexts = await chrome.runtime.getContexts({
+async function getOffscreenContexts() {
+  return chrome.runtime.getContexts({
     contextTypes: ['OFFSCREEN_DOCUMENT'],
-    documentUrls: [offscreenUrl],
   });
-  return existingContexts.length > 0;
 }
 
 export function setupOffscreenDocument(path = OFFSCREEN_DOCUMENT_PATH) {
   return enqueueOffscreen(async () => {
-    if (await hasOffscreenDocument(path)) {
+    const offscreenUrl = chrome.runtime.getURL(path);
+    const existingContexts = await getOffscreenContexts();
+    if (existingContexts.some((ctx) => ctx.documentUrl === offscreenUrl)) {
       return;
+    }
+    // Chromium allows only one offscreen document per extension; close any legacy document (e.g. off_screen.html from 0.7.1) first.
+    if (existingContexts.length > 0) {
+      await chrome.offscreen.closeDocument();
     }
     await chrome.offscreen.createDocument({
       url: path,
@@ -56,9 +59,10 @@ export function setupOffscreenDocument(path = OFFSCREEN_DOCUMENT_PATH) {
   });
 }
 
-export function closeOffscreenDocument(path = OFFSCREEN_DOCUMENT_PATH) {
+export function closeOffscreenDocument() {
   return enqueueOffscreen(async () => {
-    if (!(await hasOffscreenDocument(path))) {
+    const existingContexts = await getOffscreenContexts();
+    if (existingContexts.length === 0) {
       return;
     }
     await chrome.offscreen.closeDocument();
@@ -70,7 +74,7 @@ export async function syncThemeWatcher(theme: ThemePreference) {
     await setupOffscreenDocument(OFFSCREEN_DOCUMENT_PATH);
   } else {
     setToolbarIcon(theme);
-    await closeOffscreenDocument(OFFSCREEN_DOCUMENT_PATH);
+    await closeOffscreenDocument();
   }
 }
 
@@ -93,7 +97,7 @@ export function handleColorSchemeMessage(
     .then(({ theme }) => {
       const normalized = normalizeTheme(theme);
       if (normalized !== 'auto') {
-        void closeOffscreenDocument(OFFSCREEN_DOCUMENT_PATH);
+        void closeOffscreenDocument();
         return;
       }
       if (value === 'dark' || value === 'light') {
