@@ -94,7 +94,7 @@
 }
 
 .bookmark-item-svg {
-  color: var(--text-muted);
+  color: var(--icon-color);
 }
 
 .bookmark-item-text {
@@ -117,12 +117,12 @@
 
 .bookmark-item-hidden-mark {
   flex: 0 0 auto;
-  color: var(--text-muted);
+  color: var(--icon-color);
 }
 
 .bookmark-item-chevron {
   flex: 0 0 auto;
-  color: var(--text-muted);
+  color: var(--icon-color);
   opacity: 0;
   transition: opacity var(--motion-hover);
 }
@@ -138,8 +138,8 @@
   border: none;
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--text-muted);
-  opacity: 0.5;
+  color: var(--icon-color);
+  opacity: 0.72;
   cursor: pointer;
   transition: opacity var(--motion-hover), background-color var(--motion-hover),
     color var(--motion-hover);

@@ -49,5 +49,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: currentColor;
+  color: var(--icon-color);
+}
+
+.segmented-control-item.is-active .segmented-control-icon {
+  color: var(--text-primary);
 }

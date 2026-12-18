@@ -6,7 +6,7 @@ interface IconProps {
 }
 
 function Svg({
-  size = 15,
+  size = 16,
   className,
   children,
 }: IconProps & { children: JSX.Element | JSX.Element[] }) {
@@ -17,7 +17,7 @@ function Svg({
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.5}
+      strokeWidth={size <= 14 ? 2 : 1.8}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}

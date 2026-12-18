@@ -25,7 +25,7 @@ function PopupMessage(props: PopupMessageProps) {
 
   return (
     <div className="msg-banner" role="status" aria-live="polite">
-      <InfoIcon size={14} className="msg-icon" />
+      <InfoIcon size={15} className="msg-icon" />
       <span className="msg-text">
         {props.msg.target && <strong className="msg-target">{props.msg.target}</strong>}
         <span>{props.msg.action}</span>
@@ -36,7 +36,7 @@ function PopupMessage(props: PopupMessageProps) {
         onClick={() => onCloseRef.current()}
         aria-label={chrome.i18n.getMessage('dismiss')}
       >
-        <XIcon size={12} />
+        <XIcon size={14} />
       </button>
     </div>
   );
@@ -221,14 +221,14 @@ export default function PopupHeader(props: PopupHeaderProps) {
             title={chrome.i18n.getMessage('toggle_search')}
             aria-label={chrome.i18n.getMessage('toggle_search')}
           >
-            <SearchIcon size={15} />
+            <SearchIcon size={16} />
           </button>
         </>
       )}
 
       {props.page.type === 'search' && (
         <div className="popup-header-search-bar">
-          <SearchIcon size={14} className="popup-header-search-icon" />
+          <SearchIcon size={15} className="popup-header-search-icon" />
           <input
             className="popup-header-search"
             type="text"
@@ -245,7 +245,7 @@ export default function PopupHeader(props: PopupHeaderProps) {
               title={chrome.i18n.getMessage('clear_search')}
               aria-label={chrome.i18n.getMessage('clear_search')}
             >
-              <XIcon size={13} />
+              <XIcon size={14} />
             </button>
           )}
           <button
@@ -268,7 +268,7 @@ export default function PopupHeader(props: PopupHeaderProps) {
             title={chrome.i18n.getMessage('back')}
             aria-label={chrome.i18n.getMessage('back')}
           >
-            <ArrowLeftIcon size={15} />
+            <ArrowLeftIcon size={16} />
           </button>
           <div className="popup-header-title">
             <span>{chrome.i18n.getMessage('hidden_list')}</span>
@@ -281,7 +281,7 @@ export default function PopupHeader(props: PopupHeaderProps) {
             title={chrome.i18n.getMessage('toggle_search')}
             aria-label={chrome.i18n.getMessage('toggle_search')}
           >
-            <SearchIcon size={15} />
+            <SearchIcon size={16} />
           </button>
         </>
       )}
@@ -295,7 +295,7 @@ export default function PopupHeader(props: PopupHeaderProps) {
             title={chrome.i18n.getMessage('back')}
             aria-label={chrome.i18n.getMessage('back')}
           >
-            <ArrowLeftIcon size={15} />
+            <ArrowLeftIcon size={16} />
           </button>
           <div className="popup-header-title">
             <span>{chrome.i18n.getMessage('options')}</span>

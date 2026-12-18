@@ -103,17 +103,17 @@ export default function OptionsPage() {
     {
       value: 'auto' as ThemeMode,
       label: chrome.i18n.getMessage('auto'),
-      icon: <AutoThemeIcon size={12} />,
+      icon: <AutoThemeIcon size={14} />,
     },
     {
       value: 'light' as ThemeMode,
       label: chrome.i18n.getMessage('light'),
-      icon: <SunIcon size={12} />,
+      icon: <SunIcon size={14} />,
     },
     {
       value: 'dark' as ThemeMode,
       label: chrome.i18n.getMessage('dark'),
-      icon: <MoonIcon size={12} />,
+      icon: <MoonIcon size={14} />,
     },
   ];
 
@@ -121,12 +121,12 @@ export default function OptionsPage() {
     {
       value: 'y' as LayoutMode,
       label: chrome.i18n.getMessage('scroll_layout_y'),
-      icon: <VerticalLayoutIcon size={12} />,
+      icon: <VerticalLayoutIcon size={14} />,
     },
     {
       value: 'x' as LayoutMode,
       label: chrome.i18n.getMessage('scroll_layout_x'),
-      icon: <HorizontalLayoutIcon size={12} />,
+      icon: <HorizontalLayoutIcon size={14} />,
     },
   ];
 
@@ -198,7 +198,7 @@ export default function OptionsPage() {
                 </option>
               ))}
             </select>
-            <ChevronDownIcon size={12} className="options-select-chevron" />
+            <ChevronDownIcon size={14} className="options-select-chevron" />
           </div>
         </div>
         <div className="options-row">
@@ -259,7 +259,7 @@ export default function OptionsPage() {
           <span className="options-label">{chrome.i18n.getMessage('manage_hidden_items')}</span>
           <span className="options-link-meta">
             <span>{state.hiddenIds.length}</span>
-            <ChevronRightIcon size={13} />
+            <ChevronRightIcon size={15} />
           </span>
         </button>
       </section>

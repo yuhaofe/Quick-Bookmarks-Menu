@@ -24,12 +24,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border: none;
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--text-muted);
+  color: var(--icon-color);
   cursor: pointer;
   transition: background-color var(--motion-hover), color var(--motion-hover);
 

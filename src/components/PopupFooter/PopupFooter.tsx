@@ -58,7 +58,7 @@ export default function PopupFooter(props: PopupFooterProps) {
             aria-label={chrome.i18n.getMessage('hidden_list')}
             aria-pressed={props.page.type === 'hidden'}
           >
-            <EyeIcon size={15} />
+            <EyeIcon size={16} />
           </button>
         )}
         <button
@@ -69,7 +69,7 @@ export default function PopupFooter(props: PopupFooterProps) {
           aria-label={chrome.i18n.getMessage('options')}
           aria-pressed={props.page.type === 'options'}
         >
-          <SettingsIcon size={15} />
+          <SettingsIcon size={16} />
         </button>
       </div>
     </footer>

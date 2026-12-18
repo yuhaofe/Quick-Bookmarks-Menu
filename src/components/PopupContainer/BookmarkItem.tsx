@@ -150,17 +150,17 @@ export default function BookmarkItem(props: BookmarkItemProps) {
           {props.type === 'link' && props.url ? (
             <img alt="" className="bookmark-item-favicon" src={faviconURL(props.url)} />
           ) : props.type === 'folder' ? (
-            <FolderIcon size={15} className="bookmark-item-svg" />
+            <FolderIcon size={16} className="bookmark-item-svg" />
           ) : (
-            <BookmarkIcon size={14} className="bookmark-item-svg" />
+            <BookmarkIcon size={15} className="bookmark-item-svg" />
           )}
         </span>
         <span className="bookmark-item-text">{renderTitle(props.title, props.highlight)}</span>
         {isHiddenInList && !showInlineUnhide && (
-          <EyeOffIcon size={13} className="bookmark-item-hidden-mark" />
+          <EyeOffIcon size={15} className="bookmark-item-hidden-mark" />
         )}
         {props.type === 'folder' && !isHiddenInList && (
-          <ChevronRightIcon size={13} className="bookmark-item-chevron" />
+          <ChevronRightIcon size={14} className="bookmark-item-chevron" />
         )}
       </button>
       {showInlineUnhide && (
@@ -171,7 +171,7 @@ export default function BookmarkItem(props: BookmarkItemProps) {
           title={chrome.i18n.getMessage('menu_show')}
           aria-label={chrome.i18n.getMessage('menu_show')}
         >
-          <EyeIcon size={14} />
+          <EyeIcon size={16} />
         </button>
       )}
     </div>

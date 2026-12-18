@@ -154,7 +154,7 @@ export default function ContextMenu() {
             className="context-menu-btn"
             onClick={() => handleOpenURL('new')}
           >
-            <ExternalLinkIcon size={14} className="context-menu-icon" />
+            <ExternalLinkIcon size={15} className="context-menu-icon" />
             <span>{chrome.i18n.getMessage('menu_open_in_new')}</span>
           </button>
           <button
@@ -163,7 +163,7 @@ export default function ContextMenu() {
             className="context-menu-btn"
             onClick={() => handleOpenURL('current')}
           >
-            <AppWindowIcon size={14} className="context-menu-icon" />
+            <AppWindowIcon size={15} className="context-menu-icon" />
             <span>{chrome.i18n.getMessage('menu_open_in_current')}</span>
           </button>
           <button
@@ -172,7 +172,7 @@ export default function ContextMenu() {
             className="context-menu-btn"
             onClick={() => handleOpenURL('background')}
           >
-            <CopyIcon size={14} className="context-menu-icon" />
+            <CopyIcon size={15} className="context-menu-icon" />
             <span>{chrome.i18n.getMessage('menu_open_in_background')}</span>
           </button>
           <div className="divider" role="separator" />
@@ -180,9 +180,9 @@ export default function ContextMenu() {
       )}
       <button type="button" role="menuitem" className="context-menu-btn" onClick={handleHideClick}>
         {bookmark.active ? (
-          <EyeOffIcon size={14} className="context-menu-icon" />
+          <EyeOffIcon size={15} className="context-menu-icon" />
         ) : (
-          <EyeIcon size={14} className="context-menu-icon" />
+          <EyeIcon size={15} className="context-menu-icon" />
         )}
         <span>
           {bookmark.active

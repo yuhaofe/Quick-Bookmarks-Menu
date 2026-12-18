@@ -88,9 +88,9 @@
 
 .options-select-chevron {
   position: absolute;
-  right: 7px;
+  right: 6px;
   pointer-events: none;
-  color: var(--text-muted);
+  color: var(--icon-color);
 }
 
 .options-link-row {
@@ -129,5 +129,5 @@
   font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
+  color: var(--icon-color);
 }

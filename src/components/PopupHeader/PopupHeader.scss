@@ -88,12 +88,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border: none;
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--text-muted);
+  color: var(--icon-color);
   cursor: pointer;
   transition: background-color var(--motion-hover), color var(--motion-hover);
 
@@ -118,12 +118,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border: none;
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--text-muted);
+  color: var(--icon-color);
   cursor: pointer;
   transition: background-color var(--motion-hover), color var(--motion-hover);
 
@@ -159,7 +159,7 @@
 
 .header-spacer {
   flex: 0 0 auto;
-  width: 24px;
+  width: 26px;
 }
 
 .msg-banner {

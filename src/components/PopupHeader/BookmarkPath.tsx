@@ -59,7 +59,7 @@ export default function BookmarkPath(props: BookmarkPathProps) {
 
   return (
     <div className="bookmark-path-segment">
-      {!props.first && <ChevronRightIcon size={12} className="bookmark-path-sep" />}
+      {!props.first && <ChevronRightIcon size={13} className="bookmark-path-sep" />}
       <button
         type="button"
         className={`bookmark-path${props.last ? ' is-current' : ''}`}
