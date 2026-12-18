@@ -221,14 +221,14 @@ export default function PopupHeader(props: PopupHeaderProps) {
             title={chrome.i18n.getMessage('toggle_search')}
             aria-label={chrome.i18n.getMessage('toggle_search')}
           >
-            <SearchIcon size={16} />
+            <SearchIcon size={18} />
           </button>
         </>
       )}
 
       {props.page.type === 'search' && (
         <div className="popup-header-search-bar">
-          <SearchIcon size={15} className="popup-header-search-icon" />
+          <SearchIcon size={16} className="popup-header-search-icon" />
           <input
             className="popup-header-search"
             type="text"
@@ -281,7 +281,7 @@ export default function PopupHeader(props: PopupHeaderProps) {
             title={chrome.i18n.getMessage('toggle_search')}
             aria-label={chrome.i18n.getMessage('toggle_search')}
           >
-            <SearchIcon size={16} />
+            <SearchIcon size={18} />
           </button>
         </>
       )}
