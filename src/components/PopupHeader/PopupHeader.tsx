@@ -25,7 +25,7 @@ function PopupMessage(props: PopupMessageProps) {
 
   return (
     <div className="msg-banner" role="status" aria-live="polite">
-      <InfoIcon size={13} className="msg-icon" />
+      <InfoIcon size={14} className="msg-icon" />
       <span className="msg-text">
         {props.msg.target && <strong className="msg-target">{props.msg.target}</strong>}
         <span>{props.msg.action}</span>

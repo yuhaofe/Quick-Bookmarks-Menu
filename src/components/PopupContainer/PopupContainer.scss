@@ -22,15 +22,19 @@
     width: 320px;
   }
 
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
   &::-webkit-scrollbar-thumb {
-    border-radius: 3px;
+    border-radius: var(--radius-full);
     background: var(--scrollbar-thumb);
   }
 
   &::-webkit-scrollbar {
     display: none;
-    width: 5px;
-    height: 5px;
+    width: 4px;
+    height: 4px;
   }
 
   &[scroll]::-webkit-scrollbar {

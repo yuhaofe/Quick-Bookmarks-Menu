@@ -2,15 +2,15 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: 32px;
-  height: 18px;
-  padding: 2px;
+  width: 36px;
+  height: 20px;
+  padding: 3px;
   border: none;
   border-radius: var(--radius-full);
   background-color: var(--surface-active);
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 140ms ease, box-shadow 120ms ease;
+  transition: background-color var(--motion-slide), box-shadow var(--motion-hover);
 
   &:focus-visible {
     outline: none;
@@ -21,7 +21,7 @@
     background-color: var(--accent);
 
     .toggle-switch-thumb {
-      transform: translateX(14px);
+      transform: translateX(16px);
     }
   }
 }
@@ -30,7 +30,7 @@
   width: 14px;
   height: 14px;
   border-radius: var(--radius-full);
-  background-color: #ffffff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-  transition: transform 140ms ease;
+  background-color: var(--switch-thumb);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+  transition: transform var(--motion-slide);
 }

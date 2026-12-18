@@ -10,13 +10,13 @@ import {
 import { applyTheme } from '../../utils/theme';
 import { NavContext, StoreContext } from '../ContextWrapper';
 import {
+  AutoThemeIcon,
   ChevronDownIcon,
   ChevronRightIcon,
-  ColumnsIcon,
-  MonitorIcon,
+  HorizontalLayoutIcon,
   MoonIcon,
-  RowsIcon,
   SunIcon,
+  VerticalLayoutIcon,
 } from '../Icons';
 import SegmentedControl from '../SegmentedControl';
 import ToggleSwitch from '../ToggleSwitch';
@@ -103,7 +103,7 @@ export default function OptionsPage() {
     {
       value: 'auto' as ThemeMode,
       label: chrome.i18n.getMessage('auto'),
-      icon: <MonitorIcon size={12} />,
+      icon: <AutoThemeIcon size={12} />,
     },
     {
       value: 'light' as ThemeMode,
@@ -121,12 +121,12 @@ export default function OptionsPage() {
     {
       value: 'y' as LayoutMode,
       label: chrome.i18n.getMessage('scroll_layout_y'),
-      icon: <RowsIcon size={12} />,
+      icon: <VerticalLayoutIcon size={12} />,
     },
     {
       value: 'x' as LayoutMode,
       label: chrome.i18n.getMessage('scroll_layout_x'),
-      icon: <ColumnsIcon size={12} />,
+      icon: <HorizontalLayoutIcon size={12} />,
     },
   ];
 

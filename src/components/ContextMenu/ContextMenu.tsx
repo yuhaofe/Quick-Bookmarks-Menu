@@ -1,6 +1,6 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { HideContext, NotifyContext, StoreContext } from '../ContextWrapper';
-import { AppWindowIcon, ExternalLinkIcon, EyeIcon, EyeOffIcon, LayersIcon } from '../Icons';
+import { AppWindowIcon, CopyIcon, ExternalLinkIcon, EyeIcon, EyeOffIcon } from '../Icons';
 import './ContextMenu.scss';
 
 interface Bookmark {
@@ -172,7 +172,7 @@ export default function ContextMenu() {
             className="context-menu-btn"
             onClick={() => handleOpenURL('background')}
           >
-            <LayersIcon size={14} className="context-menu-icon" />
+            <CopyIcon size={14} className="context-menu-icon" />
             <span>{chrome.i18n.getMessage('menu_open_in_background')}</span>
           </button>
           <div className="divider" role="separator" />

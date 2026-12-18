@@ -1,12 +1,11 @@
 .context-menu {
   list-style: none;
   margin: 0;
-  padding: 4px;
+  padding: 4px 0;
   position: fixed;
   width: max-content;
-  min-width: 156px;
+  min-width: 196px;
   flex-direction: column;
-  gap: 1px;
   white-space: nowrap;
   color: var(--text-primary);
   background-color: var(--surface-menu);
@@ -17,7 +16,7 @@
 
   .divider {
     height: 1px;
-    margin: 3px 6px;
+    margin: 4px 0;
     background-color: var(--border-hairline);
   }
 }
@@ -26,20 +25,22 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 100%;
+  width: calc(100% - 8px);
   height: 28px;
+  margin: 0 4px;
   padding: 0 8px;
   border: none;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text-primary);
   font-family: inherit;
   font-size: 12px;
-  line-height: 1;
+  font-weight: 500;
+  line-height: 16px;
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 100ms ease;
+  transition: background-color var(--motion-hover);
 
   &:hover,
   &:focus-visible {

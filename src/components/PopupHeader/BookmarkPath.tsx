@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef } from 'preact/hooks';
 import { HOVER_ENTER_DELAY_MS } from '../../utils/interaction';
 import { NavContext, NotifyContext, StoreContext } from '../ContextWrapper';
-import { ChevronRightIcon, FolderIcon } from '../Icons';
+import { ChevronRightIcon } from '../Icons';
 import './BookmarkPath.scss';
 
 export interface BookmarkPathProps {
@@ -68,7 +68,6 @@ export default function BookmarkPath(props: BookmarkPathProps) {
         onMouseOut={onMouseOut}
         title={props.last ? chrome.i18n.getMessage('set_startup') : props.title}
       >
-        {props.first && <FolderIcon size={13} className="bookmark-path-icon" />}
         <span className="bookmark-path-text">{props.title}</span>
       </button>
     </div>

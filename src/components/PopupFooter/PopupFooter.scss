@@ -3,7 +3,7 @@
   align-items: center;
   gap: 4px;
   height: var(--footer-height);
-  padding: 0 6px;
+  padding: 0 8px;
   background-color: var(--surface-chrome);
   border-top: 1px solid var(--border-hairline);
 }
@@ -17,21 +17,21 @@
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
 }
 
 .footer-icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border: none;
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  transition: background-color 110ms ease, color 110ms ease;
+  transition: background-color var(--motion-hover), color var(--motion-hover);
 
   &:hover {
     background-color: var(--surface-hover);

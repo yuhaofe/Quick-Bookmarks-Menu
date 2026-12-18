@@ -7,6 +7,10 @@
   &-horiz {
     grid-auto-flow: column;
 
+    .bookmark-item {
+      padding: 0 4px;
+    }
+
     &.has-dividers {
       background-image: repeating-linear-gradient(
         to right,
