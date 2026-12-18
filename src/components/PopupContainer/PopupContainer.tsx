@@ -196,7 +196,11 @@ export default function PopupContainer(props: PopupContainerProps) {
 
   const activeList = lists.find((list) => list.active);
   const visibleItemCount = activeList
-    ? countVisibleItems(activeList.items, props.hidden, preferences.visibility.showHidden)
+    ? countVisibleItems(
+        activeList.items,
+        props.hidden,
+        preferences.visibility.showHidden || props.page.type === 'hidden',
+      )
     : 0;
   const layout = calcPopupLayout({
     pageType: props.page.type,
@@ -232,7 +236,7 @@ export default function PopupContainer(props: PopupContainerProps) {
     hideScrollRef.current = window.setTimeout(() => {
       containerRef.current?.removeAttribute('scroll');
       hideScrollRef.current = null;
-    }, 400);
+    }, 500);
   };
 
   const containerStyle =
@@ -241,8 +245,8 @@ export default function PopupContainer(props: PopupContainerProps) {
       : { width: `${layout.width}px`, height: `${layout.listHeight ?? 0}px` };
 
   return (
-    <div
-      className={`popup-container popup-container-${layout.horiz ? 'horiz' : 'vert'}`}
+    <main
+      className={`popup-container popup-container-${props.page.type === 'options' ? 'options' : layout.horiz ? 'horiz' : 'vert'}`}
       style={containerStyle}
       onScroll={onScroll}
       onWheel={onWheel}
@@ -259,9 +263,11 @@ export default function PopupContainer(props: PopupContainerProps) {
             list={list.items}
             hidden={props.hidden}
             layout={layout}
+            viewType={list.type}
+            query={list.type === 'search' ? list.key : undefined}
           />
         ))
       )}
-    </div>
+    </main>
   );
 }

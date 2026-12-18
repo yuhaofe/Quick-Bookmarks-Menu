@@ -23,38 +23,50 @@
   "options": {
     "message": "Options"
   },
+  "options_group_opening": {
+    "message": "Opening"
+  },
+  "options_group_navigation": {
+    "message": "Navigation"
+  },
+  "options_group_appearance": {
+    "message": "Appearance"
+  },
+  "options_group_visibility": {
+    "message": "Visibility"
+  },
   "open_in": {
-    "message": "Open bookmarks in"
+    "message": "Left click"
   },
   "open_in_middle": {
-    "message": "Middle button - Open bookmarks in"
+    "message": "Middle click"
   },
   "open_in_new": {
-    "message": "New tab"
+    "message": "New"
   },
   "open_in_current": {
-    "message": "Current tab"
+    "message": "Current"
   },
   "open_in_background": {
-    "message": "Background"
+    "message": "Bg"
   },
   "do_not_close": {
-    "message": "Keep showing when opening in"
+    "message": "Keep open"
   },
   "do_not_close_none": {
-    "message": "None"
+    "message": "Never"
   },
   "do_not_close_current": {
-    "message": "Current tab"
+    "message": "Current"
   },
   "do_not_close_background": {
-    "message": "Background"
+    "message": "Bg"
   },
   "do_not_close_both": {
     "message": "Both"
   },
   "hover_enter": {
-    "message": "Open folders by hovering"
+    "message": "Hover to open"
   },
   "hover_enter_off": {
     "message": "Off"
@@ -63,13 +75,19 @@
     "message": "Slow"
   },
   "hover_enter_medium": {
-    "message": "Medium"
+    "message": "Med"
   },
   "hover_enter_fast": {
     "message": "Fast"
   },
   "root_folder": {
     "message": "Root folder"
+  },
+  "startup_folder": {
+    "message": "Startup folder"
+  },
+  "startup_folder_hint": {
+    "message": "Click the current folder in the breadcrumb bar to change"
   },
   "color_theme": {
     "message": "Theme"
@@ -84,7 +102,7 @@
     "message": "Dark"
   },
   "scroll_layout": {
-    "message": "Scroll layout"
+    "message": "Layout"
   },
   "scroll_layout_y": {
     "message": "Vertical"
@@ -95,6 +113,9 @@
   "show_hidden": {
     "message": "Show hidden items"
   },
+  "manage_hidden_items": {
+    "message": "Manage hidden items"
+  },
   "hidden_list": {
     "message": "Hidden Items"
   },
@@ -102,7 +123,7 @@
     "message": "has been hidden."
   },
   "set_hidden_off": {
-    "message": "has been visible."
+    "message": "is visible again."
   },
   "menu_open_in_new": {
     "message": "Open in new tab"
@@ -118,5 +139,35 @@
   },
   "menu_show": {
     "message": "Show bookmark"
+  },
+  "search_placeholder": {
+    "message": "Search bookmarks..."
+  },
+  "esc_hint": {
+    "message": "Esc"
+  },
+  "back": {
+    "message": "Back"
+  },
+  "clear_search": {
+    "message": "Clear search"
+  },
+  "dismiss": {
+    "message": "Dismiss"
+  },
+  "toggle_search": {
+    "message": "Search bookmarks"
+  },
+  "empty_folder": {
+    "message": "This folder is empty."
+  },
+  "empty_search_prompt": {
+    "message": "Type at least 2 letters or 1 CJK character."
+  },
+  "empty_search": {
+    "message": "No matching bookmarks."
+  },
+  "empty_hidden": {
+    "message": "No hidden items."
   }
 }

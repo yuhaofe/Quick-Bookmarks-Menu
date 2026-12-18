@@ -1,14 +1,38 @@
 .bookmark-list {
-    grid-auto-rows: 30px;
-    min-width: 300px;
+  grid-auto-rows: var(--row-height);
+  padding: var(--list-padding-y) 0;
+  box-sizing: content-box;
+  min-width: 320px;
 
-    &-horiz {
-        grid-auto-flow: column;
-    }
+  &-horiz {
+    grid-auto-flow: column;
 
-    &-vert {
-        grid-auto-flow: row;
-        grid-template-columns: 300px;
-        grid-auto-columns: 300px;
+    &.has-dividers {
+      background-image: repeating-linear-gradient(
+        to right,
+        transparent 0,
+        transparent 199px,
+        var(--border-hairline) 199px,
+        var(--border-hairline) 200px
+      );
+      background-size: calc(100% - 1px) 100%;
+      background-repeat: no-repeat;
     }
+  }
+
+  &-vert {
+    grid-auto-flow: row;
+    grid-template-columns: 320px;
+    grid-auto-columns: 320px;
+  }
+}
+
+.bookmark-list-empty {
+  align-items: center;
+  justify-content: center;
+  height: 72px;
+  padding: 0 20px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
 }

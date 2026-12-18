@@ -1,5 +1,6 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { HideContext, NotifyContext, StoreContext } from '../ContextWrapper';
+import { AppWindowIcon, ExternalLinkIcon, EyeIcon, EyeOffIcon, LayersIcon } from '../Icons';
 import './ContextMenu.scss';
 
 interface Bookmark {
@@ -16,7 +17,7 @@ interface MenuAnchor {
   seq: number;
 }
 
-const VIEWPORT_PADDING = 5;
+const VIEWPORT_PADDING = 6;
 
 export default function ContextMenu() {
   const notify = useContext(NotifyContext);
@@ -27,14 +28,13 @@ export default function ContextMenu() {
   const [anchor, setAnchor] = useState<MenuAnchor>({ point: [0, 0], seq: 0 });
   const [pos, setPos] = useState<Position>([0, 0]);
   const [show, setShow] = useState(false);
-  const menuRef = useRef<HTMLUListElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const seqRef = useRef(0);
 
   const handleContextMenu = (e: MouseEvent) => {
     e.preventDefault();
     const point: Position = [e.clientX, e.clientY];
 
-    // get bookmark of the pos
     const elm = document.elementFromPoint(...point);
     if (!elm) {
       return;
@@ -66,30 +66,42 @@ export default function ContextMenu() {
       return;
     }
     const { offsetWidth, offsetHeight } = menuRef.current;
-    const width = offsetWidth || 140;
-    const height = offsetHeight || 120;
-    const maxX = Math.max(VIEWPORT_PADDING, window.innerWidth - VIEWPORT_PADDING - width);
-    const maxY = Math.max(VIEWPORT_PADDING, window.innerHeight - VIEWPORT_PADDING - height);
+    const width = offsetWidth || 168;
+    const height = offsetHeight || 128;
+    const boundsWidth = Math.min(window.innerWidth, document.body.offsetWidth || window.innerWidth);
+    const boundsHeight = Math.min(
+      window.innerHeight,
+      document.body.offsetHeight || window.innerHeight,
+    );
+    const maxX = Math.max(VIEWPORT_PADDING, boundsWidth - VIEWPORT_PADDING - width);
+    const maxY = Math.max(VIEWPORT_PADDING, boundsHeight - VIEWPORT_PADDING - height);
     const nextX = Math.min(Math.max(VIEWPORT_PADDING, anchor.point[0]), maxX);
     const nextY = Math.min(Math.max(VIEWPORT_PADDING, anchor.point[1]), maxY);
     setPos((prev) => (prev[0] === nextX && prev[1] === nextY ? prev : [nextX, nextY]));
   }, [show, anchor, bookmark.id, bookmark.url]);
 
-  const handleBlur = () => {
-    if (show) {
-      setShow(false);
-    }
-  };
-
   useEffect(() => {
+    const handleBlur = () => {
+      if (show) {
+        setShow(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (show && e.key === 'Escape') {
+        e.preventDefault();
+        setShow(false);
+      }
+    };
     document.addEventListener('click', handleBlur);
     document.addEventListener('wheel', handleBlur);
     document.addEventListener('contextmenu', handleContextMenu);
+    document.addEventListener('keydown', handleKeyDown, true);
 
     return () => {
       document.removeEventListener('click', handleBlur);
       document.removeEventListener('wheel', handleBlur);
       document.removeEventListener('contextmenu', handleContextMenu);
+      document.removeEventListener('keydown', handleKeyDown, true);
     };
   }, [show]);
 
@@ -128,33 +140,56 @@ export default function ContextMenu() {
   };
 
   return (
-    <ul
-      className={`context-menu ${show ? 'show' : 'hide'}`}
+    <div
+      className={`context-menu ${show ? 'show-flex' : 'hide'}`}
       style={{ top: pos[1], left: pos[0] }}
+      role="menu"
       ref={menuRef}
     >
-      {
-        // if url is undefined, the bookmark is a folder
-        bookmark.url && (
-          <>
-            <li onClick={() => handleOpenURL('new')}>
-              {chrome.i18n.getMessage('menu_open_in_new')}
-            </li>
-            <li onClick={() => handleOpenURL('current')}>
-              {chrome.i18n.getMessage('menu_open_in_current')}
-            </li>
-            <li onClick={() => handleOpenURL('background')}>
-              {chrome.i18n.getMessage('menu_open_in_background')}
-            </li>
-            <li className="divider"></li>
-          </>
-        )
-      }
-      <li onClick={handleHideClick}>
-        {bookmark.active
-          ? chrome.i18n.getMessage('menu_hide')
-          : chrome.i18n.getMessage('menu_show')}
-      </li>
-    </ul>
+      {bookmark.url && (
+        <>
+          <button
+            type="button"
+            role="menuitem"
+            className="context-menu-btn"
+            onClick={() => handleOpenURL('new')}
+          >
+            <ExternalLinkIcon size={14} className="context-menu-icon" />
+            <span>{chrome.i18n.getMessage('menu_open_in_new')}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="context-menu-btn"
+            onClick={() => handleOpenURL('current')}
+          >
+            <AppWindowIcon size={14} className="context-menu-icon" />
+            <span>{chrome.i18n.getMessage('menu_open_in_current')}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="context-menu-btn"
+            onClick={() => handleOpenURL('background')}
+          >
+            <LayersIcon size={14} className="context-menu-icon" />
+            <span>{chrome.i18n.getMessage('menu_open_in_background')}</span>
+          </button>
+          <div className="divider" role="separator" />
+        </>
+      )}
+      <button type="button" role="menuitem" className="context-menu-btn" onClick={handleHideClick}>
+        {bookmark.active ? (
+          <EyeOffIcon size={14} className="context-menu-icon" />
+        ) : (
+          <EyeIcon size={14} className="context-menu-icon" />
+        )}
+        <span>
+          {bookmark.active
+            ? chrome.i18n.getMessage('menu_hide')
+            : chrome.i18n.getMessage('menu_show')}
+        </span>
+      </button>
+    </div>
   );
 }

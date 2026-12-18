@@ -31,10 +31,21 @@ function Popup(props: PopupProps) {
     type: 'folder',
     key: props.storage.state.startup.folderId,
   });
+  const [lastFolderId, setLastFolderId] = useState(props.storage.state.startup.folderId);
   const [msgs, setMsgs] = useState<Message[]>([]);
 
   const navigate = (type: Page['type'], key: Page['key']) => {
+    if (type === 'folder') {
+      setLastFolderId(key);
+    } else if (page.type === 'folder') {
+      setLastFolderId(page.key);
+    }
     setPage({ type, key });
+  };
+
+  const goBack = () => {
+    const target = lastFolderId || state.startup.folderId || preferences.navigation.rootId || '0';
+    setPage({ type: 'folder', key: target });
   };
 
   const notify = (msg: Message) => {
@@ -75,10 +86,11 @@ function Popup(props: PopupProps) {
         page={page}
         msgs={msgs}
         clearMsg={clearMsg}
+        goBack={goBack}
         horiz={preferences.appearance.layout === 'x'}
       />
       <PopupContainer page={page} hidden={state.hiddenIds} initialItems={props.initialItems} />
-      <PopupFooter page={page} />
+      <PopupFooter page={page} goBack={goBack} />
       <ContextMenu />
     </ContextWrapper>
   );
@@ -106,6 +118,15 @@ loadStorage()
       initialItems = await chrome.bookmarks.getChildren(storage.state.startup.folderId);
     } catch (error) {
       console.error('Failed to load startup bookmarks:', error);
+      // Graceful fallback to root folder if startup folder was deleted
+      if (storage.state.startup.folderId !== storage.preferences.navigation.rootId) {
+        try {
+          initialItems = await chrome.bookmarks.getChildren(storage.preferences.navigation.rootId);
+          storage.state.startup.folderId = storage.preferences.navigation.rootId;
+        } catch {
+          initialItems = [];
+        }
+      }
     }
 
     const layout = calcPopupLayout({

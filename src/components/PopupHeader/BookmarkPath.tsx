@@ -1,10 +1,13 @@
 import { useContext, useEffect, useRef } from 'preact/hooks';
+import { HOVER_ENTER_DELAY_MS } from '../../utils/interaction';
 import { NavContext, NotifyContext, StoreContext } from '../ContextWrapper';
+import { ChevronRightIcon, FolderIcon } from '../Icons';
 import './BookmarkPath.scss';
 
 export interface BookmarkPathProps {
   id: string;
   title: string;
+  first?: boolean;
   last?: boolean;
 }
 
@@ -12,18 +15,12 @@ export default function BookmarkPath(props: BookmarkPathProps) {
   const navigate = useContext(NavContext);
   const { preferences, updateState } = useContext(StoreContext);
   const notify = useContext(NotifyContext);
-  const clickTimeoutRef = useRef<number | null>(null);
-
-  const hoverEnterSpeed = {
-    slow: 800,
-    medium: 500,
-    fast: 200,
-  };
+  const hoverTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
     return () => {
-      if (clickTimeoutRef.current !== null) {
-        window.clearTimeout(clickTimeoutRef.current);
+      if (hoverTimeoutRef.current !== null) {
+        window.clearTimeout(hoverTimeoutRef.current);
       }
     };
   }, []);
@@ -34,19 +31,19 @@ export default function BookmarkPath(props: BookmarkPathProps) {
 
   const onMouseOver = () => {
     if (preferences.navigation.hoverEnter === 'off' || props.last) return;
-    if (clickTimeoutRef.current !== null) {
-      window.clearTimeout(clickTimeoutRef.current);
+    if (hoverTimeoutRef.current !== null) {
+      window.clearTimeout(hoverTimeoutRef.current);
     }
-    clickTimeoutRef.current = window.setTimeout(() => {
-      clickTimeoutRef.current = null;
+    hoverTimeoutRef.current = window.setTimeout(() => {
+      hoverTimeoutRef.current = null;
       openFolder();
-    }, hoverEnterSpeed[preferences.navigation.hoverEnter]);
+    }, HOVER_ENTER_DELAY_MS[preferences.navigation.hoverEnter]);
   };
 
   const onMouseOut = () => {
-    if (clickTimeoutRef.current !== null) {
-      window.clearTimeout(clickTimeoutRef.current);
-      clickTimeoutRef.current = null;
+    if (hoverTimeoutRef.current !== null) {
+      window.clearTimeout(hoverTimeoutRef.current);
+      hoverTimeoutRef.current = null;
     }
   };
 
@@ -61,17 +58,19 @@ export default function BookmarkPath(props: BookmarkPathProps) {
   };
 
   return (
-    <button
-      type="button"
-      className="bookmark-path"
-      role="link"
-      tabIndex={0}
-      onClick={onClick}
-      onMouseOver={onMouseOver}
-      onMouseOut={onMouseOut}
-      title={props.last ? chrome.i18n.getMessage('set_startup') : ''}
-    >
-      <span className="bookmark-path-text">{props.title}</span>
-    </button>
+    <div className="bookmark-path-segment">
+      {!props.first && <ChevronRightIcon size={12} className="bookmark-path-sep" />}
+      <button
+        type="button"
+        className={`bookmark-path${props.last ? ' is-current' : ''}`}
+        onClick={onClick}
+        onMouseOver={onMouseOver}
+        onMouseOut={onMouseOut}
+        title={props.last ? chrome.i18n.getMessage('set_startup') : props.title}
+      >
+        {props.first && <FolderIcon size={13} className="bookmark-path-icon" />}
+        <span className="bookmark-path-text">{props.title}</span>
+      </button>
+    </div>
   );
 }

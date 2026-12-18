@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { shouldTriggerSearch } from '../../utils/search';
 import { type Message, NavContext, type Page, StoreContext } from '../ContextWrapper';
+import { ArrowLeftIcon, InfoIcon, SearchIcon, XIcon } from '../Icons';
 import BookmarkPath, { type BookmarkPathProps } from './BookmarkPath';
 import './PopupHeader.scss';
 
@@ -16,16 +17,27 @@ function PopupMessage(props: PopupMessageProps) {
   useEffect(() => {
     const closeTimer = window.setTimeout(() => {
       onCloseRef.current();
-    }, 1000);
+    }, 1600);
     return () => {
       window.clearTimeout(closeTimer);
     };
   }, [props.msg]);
 
   return (
-    <div className="msg-banner">
-      {props.msg.target && <span className="msg-target">{props.msg.target}</span>}
-      <span>{props.msg.action}</span>
+    <div className="msg-banner" role="status" aria-live="polite">
+      <InfoIcon size={13} className="msg-icon" />
+      <span className="msg-text">
+        {props.msg.target && <strong className="msg-target">{props.msg.target}</strong>}
+        <span>{props.msg.action}</span>
+      </span>
+      <button
+        type="button"
+        className="msg-dismiss"
+        onClick={() => onCloseRef.current()}
+        aria-label={chrome.i18n.getMessage('dismiss')}
+      >
+        <XIcon size={12} />
+      </button>
     </div>
   );
 }
@@ -35,17 +47,16 @@ interface PopupHeaderProps {
   horiz: boolean;
   msgs: Message[];
   clearMsg: () => void;
+  goBack: () => void;
 }
 
 export default function PopupHeader(props: PopupHeaderProps) {
   const [paths, setPaths] = useState<BookmarkPathProps[]>([]);
-  const [empty, setEmpty] = useState(true);
-  const [lastId, setLastId] = useState('0');
   const [searchText, setSearchText] = useState('');
   const searchInput = useRef<HTMLInputElement>(null);
   const inputTimeoutRef = useRef<number | null>(null);
   const navigate = useContext(NavContext);
-  const { preferences } = useContext(StoreContext);
+  const { preferences, state } = useContext(StoreContext);
 
   const rootId =
     preferences.navigation.rootId && !Number.isNaN(Number(preferences.navigation.rootId))
@@ -83,12 +94,15 @@ export default function PopupHeader(props: PopupHeaderProps) {
       };
       newPaths.unshift(path);
       if (id === rootId || !first.parentId) {
+        const firstPath = newPaths[0];
+        if (firstPath) {
+          firstPath.first = true;
+        }
         const lastPath = newPaths[newPaths.length - 1];
         if (lastPath) {
           lastPath.last = true;
         }
         setPaths(newPaths);
-        setEmpty(false);
         return;
       }
       await loadPath(first.parentId, newPaths);
@@ -108,26 +122,51 @@ export default function PopupHeader(props: PopupHeaderProps) {
     };
   }, [props.page, rootId]);
 
-  const enterSearch = () => {
-    if (props.page.type === 'folder') {
-      setLastId(props.page.key);
+  const enterSearch = (initialText = '') => {
+    setSearchText(initialText);
+    clearSearchTimeout();
+    if (initialText.length > 0 && shouldTriggerSearch(initialText)) {
+      navigate('search', initialText.trim());
+    } else {
+      navigate('search', '');
     }
-    setSearchText('');
-    navigate('search', '');
   };
 
   useEffect(() => {
     if (props.page.type !== 'folder') {
       return;
     }
-    const handleKeyDown = () => {
-      enterSearch();
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) {
+        return;
+      }
+      if (e.key.length === 1) {
+        e.preventDefault();
+        enterSearch(e.key);
+      }
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [props.page.type, props.page.key]);
+
+  useEffect(() => {
+    if (props.page.type === 'folder') {
+      return;
+    }
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented) {
+        e.preventDefault();
+        clearSearchTimeout();
+        props.goBack();
+      }
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [props.page.type, props.goBack]);
 
   const onInput = (e: Event) => {
     if (!(e.target instanceof HTMLInputElement)) {
@@ -149,57 +188,123 @@ export default function PopupHeader(props: PopupHeaderProps) {
     inputTimeoutRef.current = window.setTimeout(() => {
       inputTimeoutRef.current = null;
       navigate('search', trimmed);
-    }, 400);
+    }, 300);
   };
 
-  const switchView = () => {
-    if (props.page.type !== 'search') {
-      enterSearch();
-    } else {
-      clearSearchTimeout();
-      navigate('folder', lastId);
-    }
+  const onClearSearch = () => {
+    clearSearchTimeout();
+    setSearchText('');
+    navigate('search', '');
+    searchInput.current?.focus();
   };
+
+  const onExitSubView = () => {
+    clearSearchTimeout();
+    props.goBack();
+  };
+
+  const latestMsg = props.msgs[props.msgs.length - 1];
 
   return (
-    <div className={`popup-header popup-header-${props.horiz ? 'horiz' : 'vert'}`}>
-      <div
-        className={`popup-header-path${empty ? ' popup-header-path-empty' : ''} ${props.page.type === 'folder' ? 'show-flex' : 'hide'}`}
-      >
-        {paths.map((path) => (
-          <BookmarkPath key={path.id} {...path} />
-        ))}
-      </div>
-      <input
-        className={`popup-header-search ${props.page.type === 'search' ? 'show-flex' : 'hide'}`}
-        type="text"
-        onInput={onInput}
-        value={searchText}
-        ref={searchInput}
-      />
-      <div
-        className={`popup-header-hidden ${props.page.type === 'hidden' ? 'show-inline' : 'hide'}`}
-      >
-        {chrome.i18n.getMessage('hidden_list')}
-      </div>
-      <div
-        className={`popup-header-hidden ${props.page.type === 'options' ? 'show-inline' : 'hide'}`}
-      >
-        {chrome.i18n.getMessage('options')}
-      </div>
-      <button
-        type="button"
-        className="search-button"
-        onClick={switchView}
-        aria-label="toggle search"
-      />
-      {props.msgs.map((msg, index) => (
-        <PopupMessage
-          key={`${msg.target}:${msg.action}:${index}`}
-          msg={msg}
-          onClose={props.clearMsg}
-        />
-      ))}
-    </div>
+    <header className={`popup-header popup-header-${props.horiz ? 'horiz' : 'vert'}`}>
+      {props.page.type === 'folder' && (
+        <>
+          <nav className="popup-header-path" aria-label="Breadcrumb">
+            {paths.map((path) => (
+              <BookmarkPath key={path.id} {...path} />
+            ))}
+          </nav>
+          <button
+            type="button"
+            className="header-icon-btn"
+            onClick={() => enterSearch('')}
+            title={chrome.i18n.getMessage('toggle_search')}
+            aria-label={chrome.i18n.getMessage('toggle_search')}
+          >
+            <SearchIcon size={15} />
+          </button>
+        </>
+      )}
+
+      {props.page.type === 'search' && (
+        <div className="popup-header-search-bar">
+          <SearchIcon size={14} className="popup-header-search-icon" />
+          <input
+            className="popup-header-search"
+            type="text"
+            placeholder={chrome.i18n.getMessage('search_placeholder')}
+            onInput={onInput}
+            value={searchText}
+            ref={searchInput}
+          />
+          {searchText.length > 0 && (
+            <button
+              type="button"
+              className="header-clear-btn"
+              onClick={onClearSearch}
+              title={chrome.i18n.getMessage('clear_search')}
+              aria-label={chrome.i18n.getMessage('clear_search')}
+            >
+              <XIcon size={13} />
+            </button>
+          )}
+          <button
+            type="button"
+            className="header-esc-chip"
+            onClick={onExitSubView}
+            title={chrome.i18n.getMessage('back')}
+          >
+            {chrome.i18n.getMessage('esc_hint')}
+          </button>
+        </div>
+      )}
+
+      {props.page.type === 'hidden' && (
+        <>
+          <button
+            type="button"
+            className="header-icon-btn"
+            onClick={onExitSubView}
+            title={chrome.i18n.getMessage('back')}
+            aria-label={chrome.i18n.getMessage('back')}
+          >
+            <ArrowLeftIcon size={15} />
+          </button>
+          <div className="popup-header-title">
+            <span>{chrome.i18n.getMessage('hidden_list')}</span>
+            <span className="popup-header-badge">{state.hiddenIds.length}</span>
+          </div>
+          <button
+            type="button"
+            className="header-icon-btn"
+            onClick={() => enterSearch('')}
+            title={chrome.i18n.getMessage('toggle_search')}
+            aria-label={chrome.i18n.getMessage('toggle_search')}
+          >
+            <SearchIcon size={15} />
+          </button>
+        </>
+      )}
+
+      {props.page.type === 'options' && (
+        <>
+          <button
+            type="button"
+            className="header-icon-btn"
+            onClick={onExitSubView}
+            title={chrome.i18n.getMessage('back')}
+            aria-label={chrome.i18n.getMessage('back')}
+          >
+            <ArrowLeftIcon size={15} />
+          </button>
+          <div className="popup-header-title">
+            <span>{chrome.i18n.getMessage('options')}</span>
+          </div>
+          <div className="header-spacer" />
+        </>
+      )}
+
+      {latestMsg && <PopupMessage msg={latestMsg} onClose={props.clearMsg} />}
+    </header>
   );
 }

@@ -1,0 +1,74 @@
+:root {
+  --z-index-menu: 950;
+  --z-index-overlay: 900;
+  --z-index-modal: 1000;
+
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+
+  --radius-xs: 4px;
+  --radius-pill: 6px;
+  --radius-menu: 8px;
+  --radius-full: 9999px;
+
+  --header-height: 34px;
+  --footer-height: 34px;
+  --row-height: 29px;
+  --list-padding-y: 4px;
+  --list-padding-x: 6px;
+
+  &.theme-light {
+    color-scheme: light;
+    --surface-canvas: #ffffff;
+    --surface-chrome: #fafafa;
+    --surface-hover: #f3f3f5;
+    --surface-active: #eaeaef;
+    --surface-track: #f0f0f3;
+    --surface-segment-active: #ffffff;
+    --surface-menu: #ffffff;
+    --border-hairline: #e6e6ea;
+    --border-segment: #e2e2e8;
+    --text-primary: #18181b;
+    --text-muted: #71717a;
+    --text-faint: #a1a1aa;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-ring: rgba(37, 99, 235, 0.25);
+    --toast-bg: #eff6ff;
+    --toast-border: #dbeafe;
+    --toast-text: #1d4ed8;
+    --scrollbar-thumb: #d4d4d8;
+    --segment-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    --menu-shadow: 0 8px 24px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+    --highlight-bg: rgba(37, 99, 235, 0.14);
+    --highlight-text: #1d4ed8;
+  }
+
+  &.theme-dark {
+    color-scheme: dark;
+    --surface-canvas: #1c1c1f;
+    --surface-chrome: #18181b;
+    --surface-hover: #27272a;
+    --surface-active: #323238;
+    --surface-track: #141417;
+    --surface-segment-active: #32323a;
+    --surface-menu: #222226;
+    --border-hairline: #2d2d32;
+    --border-segment: #3f3f46;
+    --text-primary: #f4f4f5;
+    --text-muted: #a1a1aa;
+    --text-faint: #71717a;
+    --accent: #3b82f6;
+    --accent-hover: #60a5fa;
+    --accent-ring: rgba(59, 130, 246, 0.35);
+    --toast-bg: rgba(59, 130, 246, 0.16);
+    --toast-border: rgba(59, 130, 246, 0.28);
+    --toast-text: #93c5fd;
+    --scrollbar-thumb: #3f3f46;
+    --segment-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --menu-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), 0 0 0 1px #2d2d32;
+    --highlight-bg: rgba(59, 130, 246, 0.28);
+    --highlight-text: #bfdbfe;
+  }
+}

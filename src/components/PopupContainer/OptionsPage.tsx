@@ -1,196 +1,268 @@
 import { useContext, useEffect, useState } from 'preact/hooks';
-import { normalizeTheme } from '../../utils/colorScheme';
 import {
   DEFAULT_STARTUP_COUNT,
   type DoNotCloseMode,
   type HoverEnterSpeed,
   type LayoutMode,
   type OpenTarget,
-  type PreferencesV2,
+  type ThemeMode,
 } from '../../utils/config';
 import { applyTheme } from '../../utils/theme';
-import { StoreContext } from '../ContextWrapper';
-import OptionsItemComponent, { type OptionsItem, type OptionValue } from './OptionsItem';
+import { NavContext, StoreContext } from '../ContextWrapper';
+import {
+  ChevronDownIcon,
+  ChevronRightIcon,
+  ColumnsIcon,
+  MonitorIcon,
+  MoonIcon,
+  RowsIcon,
+  SunIcon,
+} from '../Icons';
+import SegmentedControl from '../SegmentedControl';
+import ToggleSwitch from '../ToggleSwitch';
 import './OptionsPage.scss';
 
-function buildOptionsItems(
-  preferences: PreferencesV2,
-  rootOptions: { name: string; value: string }[],
-  onChange: (storage: string, val: OptionValue) => Promise<void>,
-): OptionsItem[] {
-  return [
-    {
-      name: 'open_in',
-      storage: 'openIn',
-      type: 'radio',
-      value: preferences.opening.openIn,
-      options: [
-        { name: 'open_in_new', value: 'new' },
-        { name: 'open_in_current', value: 'current' },
-        { name: 'open_in_background', value: 'background' },
-      ],
-      onChange: (val) => onChange('openIn', val),
-    },
-    {
-      name: 'open_in_middle',
-      storage: 'openInMiddle',
-      type: 'radio',
-      value: preferences.opening.openInMiddle,
-      options: [
-        { name: 'open_in_new', value: 'new' },
-        { name: 'open_in_current', value: 'current' },
-        { name: 'open_in_background', value: 'background' },
-      ],
-      onChange: (val) => onChange('openInMiddle', val),
-    },
-    {
-      name: 'do_not_close',
-      storage: 'doNotClose',
-      type: 'radio',
-      value: preferences.opening.doNotClose,
-      options: [
-        { name: 'do_not_close_none', value: 'none' },
-        { name: 'do_not_close_current', value: 'current' },
-        { name: 'do_not_close_background', value: 'background' },
-        { name: 'do_not_close_both', value: 'both' },
-      ],
-      onChange: (val) => onChange('doNotClose', val),
-    },
-    {
-      name: 'hover_enter',
-      storage: 'hoverEnter',
-      type: 'radio',
-      value: preferences.navigation.hoverEnter,
-      options: [
-        { name: 'hover_enter_off', value: 'off' },
-        { name: 'hover_enter_slow', value: 'slow' },
-        { name: 'hover_enter_medium', value: 'medium' },
-        { name: 'hover_enter_fast', value: 'fast' },
-      ],
-      onChange: (val) => onChange('hoverEnter', val),
-    },
-    {
-      name: 'root_folder',
-      storage: 'root',
-      type: 'radio',
-      value: preferences.navigation.rootId,
-      options: rootOptions,
-      onChange: (val) => onChange('root', val),
-    },
-    {
-      name: 'color_theme',
-      storage: 'theme',
-      type: 'radio',
-      value: preferences.appearance.theme,
-      options: [
-        { name: 'auto', value: 'auto' },
-        { name: 'light', value: 'light' },
-        { name: 'dark', value: 'dark' },
-      ],
-      onChange: (val) => onChange('theme', val),
-    },
-    {
-      name: 'scroll_layout',
-      storage: 'scroll',
-      type: 'radio',
-      value: preferences.appearance.layout,
-      options: [
-        { name: 'scroll_layout_y', value: 'y' },
-        { name: 'scroll_layout_x', value: 'x' },
-      ],
-      onChange: (val) => onChange('scroll', val),
-    },
-    {
-      name: 'show_hidden',
-      storage: 'showHidden',
-      type: 'checkbox',
-      value: preferences.visibility.showHidden,
-      options: [{ name: '', value: false }],
-      onChange: (val) => onChange('showHidden', val),
-    },
-  ];
-}
-
 export default function OptionsPage() {
-  const { preferences, updatePreferences, updateState } = useContext(StoreContext);
+  const navigate = useContext(NavContext);
+  const { preferences, state, updatePreferences, updateState } = useContext(StoreContext);
   const [rootOptions, setRootOptions] = useState<{ name: string; value: string }[]>([
     { name: chrome.i18n.getMessage('home'), value: '0' },
   ]);
+  const [startupTitle, setStartupTitle] = useState('');
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const root = await chrome.bookmarks.get('0');
-      const rootNode = root[0];
-      if (!rootNode || cancelled) return;
-      const results = await chrome.bookmarks.getChildren('0');
-      if (cancelled) return;
-      setRootOptions([
-        { name: chrome.i18n.getMessage('home'), value: rootNode.id },
-        ...results.map((result) => ({ name: result.title, value: result.id })),
-      ]);
+      try {
+        const root = await chrome.bookmarks.get('0');
+        const rootNode = root[0];
+        if (!rootNode || cancelled) return;
+        const results = await chrome.bookmarks.getChildren('0');
+        if (cancelled) return;
+        setRootOptions([
+          { name: chrome.i18n.getMessage('home'), value: rootNode.id },
+          ...results.map((result) => ({ name: result.title, value: result.id })),
+        ]);
+      } catch {
+        // Ignore if root cannot be queried
+      }
     })();
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const handleOptionChange = async (storage: string, val: OptionValue) => {
-    switch (storage) {
-      case 'openIn':
-        if (typeof val === 'string') {
-          await updatePreferences({ opening: { openIn: val as OpenTarget } });
-        }
-        break;
-      case 'openInMiddle':
-        if (typeof val === 'string') {
-          await updatePreferences({ opening: { openInMiddle: val as OpenTarget } });
-        }
-        break;
-      case 'doNotClose':
-        if (typeof val === 'string') {
-          await updatePreferences({ opening: { doNotClose: val as DoNotCloseMode } });
-        }
-        break;
-      case 'hoverEnter':
-        if (typeof val === 'string') {
-          await updatePreferences({ navigation: { hoverEnter: val as HoverEnterSpeed } });
-        }
-        break;
-      case 'root':
-        if (typeof val === 'string') {
-          await updatePreferences({ navigation: { rootId: val } });
-          await updateState({ startup: { folderId: val, itemCount: DEFAULT_STARTUP_COUNT } });
-        }
-        break;
-      case 'theme': {
-        const theme = normalizeTheme(val);
-        await updatePreferences({ appearance: { theme } });
-        applyTheme(theme);
-        break;
-      }
-      case 'scroll':
-        if (typeof val === 'string') {
-          await updatePreferences({ appearance: { layout: val as LayoutMode } });
-        }
-        break;
-      case 'showHidden':
-        if (typeof val === 'boolean') {
-          await updatePreferences({ visibility: { showHidden: val } });
-        }
-        break;
-      default:
-        break;
+  useEffect(() => {
+    let cancelled = false;
+    const folderId = state.startup.folderId;
+    if (folderId === '0') {
+      setStartupTitle(chrome.i18n.getMessage('home'));
+      return;
     }
+    chrome.bookmarks
+      .get(folderId)
+      .then((results) => {
+        if (!cancelled) {
+          setStartupTitle(results[0]?.title || chrome.i18n.getMessage('home'));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setStartupTitle(chrome.i18n.getMessage('home'));
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [state.startup.folderId]);
+
+  const openOptions = [
+    { value: 'new' as OpenTarget, label: chrome.i18n.getMessage('open_in_new') },
+    { value: 'current' as OpenTarget, label: chrome.i18n.getMessage('open_in_current') },
+    { value: 'background' as OpenTarget, label: chrome.i18n.getMessage('open_in_background') },
+  ];
+
+  const keepOpenOptions = [
+    { value: 'none' as DoNotCloseMode, label: chrome.i18n.getMessage('do_not_close_none') },
+    { value: 'current' as DoNotCloseMode, label: chrome.i18n.getMessage('do_not_close_current') },
+    {
+      value: 'background' as DoNotCloseMode,
+      label: chrome.i18n.getMessage('do_not_close_background'),
+    },
+    { value: 'both' as DoNotCloseMode, label: chrome.i18n.getMessage('do_not_close_both') },
+  ];
+
+  const hoverOptions = [
+    { value: 'off' as HoverEnterSpeed, label: chrome.i18n.getMessage('hover_enter_off') },
+    { value: 'slow' as HoverEnterSpeed, label: chrome.i18n.getMessage('hover_enter_slow') },
+    { value: 'medium' as HoverEnterSpeed, label: chrome.i18n.getMessage('hover_enter_medium') },
+    { value: 'fast' as HoverEnterSpeed, label: chrome.i18n.getMessage('hover_enter_fast') },
+  ];
+
+  const themeOptions = [
+    {
+      value: 'auto' as ThemeMode,
+      label: chrome.i18n.getMessage('auto'),
+      icon: <MonitorIcon size={12} />,
+    },
+    {
+      value: 'light' as ThemeMode,
+      label: chrome.i18n.getMessage('light'),
+      icon: <SunIcon size={12} />,
+    },
+    {
+      value: 'dark' as ThemeMode,
+      label: chrome.i18n.getMessage('dark'),
+      icon: <MoonIcon size={12} />,
+    },
+  ];
+
+  const layoutOptions = [
+    {
+      value: 'y' as LayoutMode,
+      label: chrome.i18n.getMessage('scroll_layout_y'),
+      icon: <RowsIcon size={12} />,
+    },
+    {
+      value: 'x' as LayoutMode,
+      label: chrome.i18n.getMessage('scroll_layout_x'),
+      icon: <ColumnsIcon size={12} />,
+    },
+  ];
+
+  const onRootChange = (e: Event) => {
+    if (!(e.currentTarget instanceof HTMLSelectElement)) {
+      return;
+    }
+    const nextRoot = e.currentTarget.value;
+    void updatePreferences({ navigation: { rootId: nextRoot } });
+    void updateState({ startup: { folderId: nextRoot, itemCount: DEFAULT_STARTUP_COUNT } });
   };
 
-  const items = buildOptionsItems(preferences, rootOptions, handleOptionChange);
+  const onThemeChange = (theme: ThemeMode) => {
+    void updatePreferences({ appearance: { theme } });
+    applyTheme(theme);
+  };
 
   return (
     <div className="options-page">
-      {items.map((item) => (
-        <OptionsItemComponent key={item.name} {...item} />
-      ))}
+      <section className="options-group">
+        <h2 className="options-group-title">{chrome.i18n.getMessage('options_group_opening')}</h2>
+        <div className="options-row">
+          <span className="options-label">{chrome.i18n.getMessage('open_in')}</span>
+          <SegmentedControl
+            ariaLabel={chrome.i18n.getMessage('open_in')}
+            value={preferences.opening.openIn}
+            options={openOptions}
+            onChange={(val) => void updatePreferences({ opening: { openIn: val } })}
+          />
+        </div>
+        <div className="options-row">
+          <span className="options-label">{chrome.i18n.getMessage('open_in_middle')}</span>
+          <SegmentedControl
+            ariaLabel={chrome.i18n.getMessage('open_in_middle')}
+            value={preferences.opening.openInMiddle}
+            options={openOptions}
+            onChange={(val) => void updatePreferences({ opening: { openInMiddle: val } })}
+          />
+        </div>
+        <div className="options-row">
+          <span className="options-label">{chrome.i18n.getMessage('do_not_close')}</span>
+          <SegmentedControl
+            ariaLabel={chrome.i18n.getMessage('do_not_close')}
+            value={preferences.opening.doNotClose}
+            options={keepOpenOptions}
+            onChange={(val) => void updatePreferences({ opening: { doNotClose: val } })}
+          />
+        </div>
+      </section>
+
+      <section className="options-group">
+        <h2 className="options-group-title">
+          {chrome.i18n.getMessage('options_group_navigation')}
+        </h2>
+        <div className="options-row">
+          <label className="options-label" for="root-folder-select">
+            {chrome.i18n.getMessage('root_folder')}
+          </label>
+          <div className="options-select-wrap">
+            <select
+              id="root-folder-select"
+              className="options-select"
+              value={preferences.navigation.rootId}
+              onChange={onRootChange}
+            >
+              {rootOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.name}
+                </option>
+              ))}
+            </select>
+            <ChevronDownIcon size={12} className="options-select-chevron" />
+          </div>
+        </div>
+        <div className="options-row">
+          <span className="options-label">{chrome.i18n.getMessage('hover_enter')}</span>
+          <SegmentedControl
+            ariaLabel={chrome.i18n.getMessage('hover_enter')}
+            value={preferences.navigation.hoverEnter}
+            options={hoverOptions}
+            onChange={(val) => void updatePreferences({ navigation: { hoverEnter: val } })}
+          />
+        </div>
+        <div className="options-row" title={chrome.i18n.getMessage('startup_folder_hint')}>
+          <span className="options-label">{chrome.i18n.getMessage('startup_folder')}</span>
+          <span className="options-value-muted">{startupTitle}</span>
+        </div>
+      </section>
+
+      <section className="options-group">
+        <h2 className="options-group-title">
+          {chrome.i18n.getMessage('options_group_appearance')}
+        </h2>
+        <div className="options-row">
+          <span className="options-label">{chrome.i18n.getMessage('color_theme')}</span>
+          <SegmentedControl
+            ariaLabel={chrome.i18n.getMessage('color_theme')}
+            value={preferences.appearance.theme}
+            options={themeOptions}
+            onChange={onThemeChange}
+          />
+        </div>
+        <div className="options-row">
+          <span className="options-label">{chrome.i18n.getMessage('scroll_layout')}</span>
+          <SegmentedControl
+            ariaLabel={chrome.i18n.getMessage('scroll_layout')}
+            value={preferences.appearance.layout}
+            options={layoutOptions}
+            onChange={(val) => void updatePreferences({ appearance: { layout: val } })}
+          />
+        </div>
+      </section>
+
+      <section className="options-group">
+        <h2 className="options-group-title">
+          {chrome.i18n.getMessage('options_group_visibility')}
+        </h2>
+        <div className="options-row">
+          <label className="options-label" for="show-hidden-toggle">
+            {chrome.i18n.getMessage('show_hidden')}
+          </label>
+          <ToggleSwitch
+            id="show-hidden-toggle"
+            checked={preferences.visibility.showHidden}
+            ariaLabel={chrome.i18n.getMessage('show_hidden')}
+            onChange={(checked) => void updatePreferences({ visibility: { showHidden: checked } })}
+          />
+        </div>
+        <button type="button" className="options-link-row" onClick={() => navigate('hidden', '')}>
+          <span className="options-label">{chrome.i18n.getMessage('manage_hidden_items')}</span>
+          <span className="options-link-meta">
+            <span>{state.hiddenIds.length}</span>
+            <ChevronRightIcon size={13} />
+          </span>
+        </button>
+      </section>
     </div>
   );
 }
