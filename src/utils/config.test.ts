@@ -1,28 +1,41 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  CONFIG_KEYS,
-  DEFAULT_CONFIG,
+  ALL_CONFIG_KEYS,
+  createDefaultStorage,
+  DEFAULT_PREFERENCES,
+  DEFAULT_STATE,
   detectStartup,
   hasStoredStartup,
-  initConfig,
-  loadConfig,
-  normalizeConfig,
+  initStorage,
+  LEGACY_CONFIG_KEYS,
+  loadStorage,
+  migrateV1ToV2,
+  normalizeStorageV2,
+  readThemeFromStorage,
+  STORAGE_SCHEMA_VERSION,
+  updatePreferences,
+  updateState,
 } from './config';
 
-describe('normalizeConfig', () => {
-  it('returns fresh defaults for missing or invalid input', () => {
-    const first = normalizeConfig(undefined);
-    const second = normalizeConfig(null);
+describe('migrateV1ToV2 & normalizeStorageV2', () => {
+  it('returns fresh v2 defaults for missing or invalid input', () => {
+    const first = normalizeStorageV2(undefined);
+    const second = normalizeStorageV2(null);
 
-    expect(first).toEqual(DEFAULT_CONFIG);
-    expect(second).toEqual(DEFAULT_CONFIG);
-    expect(first.startup).not.toBe(second.startup);
-    expect(first.hidden).not.toBe(second.hidden);
+    expect(first).toEqual({
+      schemaVersion: STORAGE_SCHEMA_VERSION,
+      preferences: DEFAULT_PREFERENCES,
+      state: DEFAULT_STATE,
+    });
+    expect(second).toEqual(first);
+    expect(first.preferences).not.toBe(second.preferences);
+    expect(first.state.startup).not.toBe(second.state.startup);
+    expect(first.state.hiddenIds).not.toBe(second.state.hiddenIds);
   });
 
-  it('normalizes legacy, malformed, and mixed-type fields', () => {
+  it('migrates legacy flat v1 keys and normalizes malformed values', () => {
     expect(
-      normalizeConfig({
+      migrateV1ToV2({
         startup: '2',
         openIn: 'invalid',
         openInMiddle: 123,
@@ -35,71 +48,126 @@ describe('normalizeConfig', () => {
         showHidden: 'yes',
       }),
     ).toEqual({
-      startup: ['2', 18],
-      openIn: 'new',
-      openInMiddle: 'background',
-      doNotClose: 'none',
-      hoverEnter: 'medium',
-      root: '2',
-      theme: 'auto',
-      scroll: 'y',
-      hidden: ['10', '20'],
-      showHidden: false,
+      schemaVersion: 2,
+      preferences: {
+        opening: {
+          openIn: 'new',
+          openInMiddle: 'background',
+          doNotClose: 'none',
+        },
+        navigation: {
+          rootId: '2',
+          hoverEnter: 'medium',
+        },
+        appearance: {
+          theme: 'auto',
+          layout: 'y',
+        },
+        visibility: {
+          showHidden: false,
+        },
+      },
+      state: {
+        startup: { folderId: '2', itemCount: 18 },
+        hiddenIds: ['10', '20'],
+      },
     });
   });
 
-  it('normalizes invalid startup counts and root values', () => {
-    expect(normalizeConfig({ startup: ['5', Number.NaN], root: 'abc' })).toMatchObject({
-      startup: ['5', 18],
-      root: '0',
+  it('normalizes invalid startup counts, whitespace root ids, and preserves valid v1 values', () => {
+    expect(normalizeStorageV2({ startup: ['5', Number.NaN], root: 'abc' })).toMatchObject({
+      preferences: { navigation: { rootId: '0' } },
+      state: { startup: { folderId: '5', itemCount: 18 } },
     });
-    expect(normalizeConfig({ startup: ['5', -3], root: '' })).toMatchObject({
-      startup: ['5', 18],
-      root: '0',
+    expect(normalizeStorageV2({ startup: ['5', -3], root: '   ' })).toMatchObject({
+      preferences: { navigation: { rootId: '0' } },
+      state: { startup: { folderId: '5', itemCount: 18 } },
     });
-    expect(normalizeConfig({ root: '   ' }).root).toBe('0');
-    expect(normalizeConfig({ root: ' 2 ' }).root).toBe('2');
-    expect(normalizeConfig({ startup: ['', 10] }).startup).toEqual(['1', 18]);
+    expect(normalizeStorageV2({ root: ' 2 ' }).preferences.navigation.rootId).toBe('2');
+    expect(normalizeStorageV2({ startup: ['', 10] }).state.startup).toEqual({
+      folderId: '1',
+      itemCount: 18,
+    });
   });
 
-  it('preserves valid user configuration including showHidden=false', () => {
+  it('preserves valid v2 storage including showHidden=false and reads theme for v1/v2', () => {
     const stored = {
-      startup: ['3', 24] as [string, number],
-      openIn: 'current' as const,
-      openInMiddle: 'new' as const,
-      doNotClose: 'both' as const,
-      hoverEnter: 'fast' as const,
-      root: '1',
-      theme: 'dark' as const,
-      scroll: 'x' as const,
-      hidden: ['42'],
-      showHidden: false,
+      schemaVersion: 2 as const,
+      preferences: {
+        opening: {
+          openIn: 'current' as const,
+          openInMiddle: 'new' as const,
+          doNotClose: 'both' as const,
+        },
+        navigation: {
+          rootId: '1',
+          hoverEnter: 'fast' as const,
+        },
+        appearance: {
+          theme: 'dark' as const,
+          layout: 'x' as const,
+        },
+        visibility: {
+          showHidden: false,
+        },
+      },
+      state: {
+        startup: { folderId: '3', itemCount: 24 },
+        hiddenIds: ['42'],
+      },
     };
-    expect(normalizeConfig(stored)).toEqual(stored);
+    expect(normalizeStorageV2(stored)).toEqual(stored);
+    expect(readThemeFromStorage(stored)).toBe('dark');
+    expect(readThemeFromStorage({ theme: 'light' })).toBe('light');
+    expect(readThemeFromStorage({})).toBe('auto');
   });
 });
 
 describe('hasStoredStartup', () => {
-  it('accepts valid tuple and legacy string formats only', () => {
-    expect(hasStoredStartup(['1', 18])).toBe(true);
-    expect(hasStoredStartup(['2'])).toBe(true);
-    expect(hasStoredStartup('2')).toBe(true);
-    expect(hasStoredStartup(['', 18])).toBe(false);
-    expect(hasStoredStartup('')).toBe(false);
+  it('accepts valid v2 object, tuple, and legacy string formats only', () => {
+    expect(
+      hasStoredStartup({ schemaVersion: 2, state: { startup: { folderId: '2', itemCount: 10 } } }),
+    ).toBe(true);
+    expect(hasStoredStartup({ startup: ['1', 18] })).toBe(true);
+    expect(hasStoredStartup({ startup: '2' })).toBe(true);
+    expect(
+      hasStoredStartup({ schemaVersion: 2, state: { startup: { folderId: '', itemCount: 10 } } }),
+    ).toBe(false);
+    expect(hasStoredStartup({ startup: ['', 18] })).toBe(false);
+    expect(hasStoredStartup({ startup: '' })).toBe(false);
+    expect(hasStoredStartup({})).toBe(false);
     expect(hasStoredStartup(undefined)).toBe(false);
-    expect(hasStoredStartup(null)).toBe(false);
-    expect(hasStoredStartup(1)).toBe(false);
   });
 });
 
-describe('storage and bookmark initialization helpers', () => {
+describe('storage initialization, migration, and queued updates', () => {
+  let db: Record<string, unknown>;
   const storageGet = vi.fn();
   const storageSet = vi.fn();
+  const storageRemove = vi.fn();
   const bookmarksGet = vi.fn();
 
   beforeEach(() => {
-    storageGet.mockReset();
-    storageSet.mockReset().mockResolvedValue(undefined);
+    db = {};
+    storageGet.mockReset().mockImplementation(async (keys: string[]) => {
+      const result: Record<string, unknown> = {};
+      for (const key of keys) {
+        if (Object.hasOwn(db, key)) {
+          result[key] = structuredClone(db[key]);
+        }
+      }
+      return result;
+    });
+    storageSet.mockReset().mockImplementation(async (patch: Record<string, unknown>) => {
+      for (const [key, value] of Object.entries(patch)) {
+        db[key] = structuredClone(value);
+      }
+    });
+    storageRemove.mockReset().mockImplementation(async (keys: string[]) => {
+      for (const key of keys) {
+        delete db[key];
+      }
+    });
     bookmarksGet.mockReset();
 
     vi.stubGlobal('chrome', {
@@ -107,6 +175,7 @@ describe('storage and bookmark initialization helpers', () => {
         local: {
           get: storageGet,
           set: storageSet,
+          remove: storageRemove,
         },
       },
       bookmarks: {
@@ -119,80 +188,128 @@ describe('storage and bookmark initialization helpers', () => {
     vi.unstubAllGlobals();
   });
 
-  it('loadConfig normalizes missing storage entries', async () => {
-    storageGet.mockResolvedValueOnce({});
+  it('loadStorage normalizes missing storage entries', async () => {
+    const storage = await loadStorage();
 
-    const config = await loadConfig();
-
-    expect(storageGet).toHaveBeenCalledWith(CONFIG_KEYS);
-    expect(config).toEqual(DEFAULT_CONFIG);
+    expect(storageGet).toHaveBeenCalledWith([...ALL_CONFIG_KEYS]);
+    expect(storage).toEqual(createDefaultStorage());
   });
 
   it('detectStartup falls back to root 0 when bookmark bar is empty or throws', async () => {
     bookmarksGet.mockResolvedValueOnce([{ id: '1', title: 'Bookmarks Bar' }]);
-    expect(await detectStartup()).toEqual(['1', 18]);
+    expect(await detectStartup()).toEqual({ folderId: '1', itemCount: 18 });
 
     bookmarksGet.mockResolvedValueOnce([]);
-    expect(await detectStartup()).toEqual(['0', 18]);
+    expect(await detectStartup()).toEqual({ folderId: '0', itemCount: 18 });
 
     bookmarksGet.mockRejectedValueOnce(new Error("Can't find bookmark for id."));
-    expect(await detectStartup()).toEqual(['0', 18]);
+    expect(await detectStartup()).toEqual({ folderId: '0', itemCount: 18 });
   });
 
-  it('initConfig persists defaults before probing bookmarks and falls back on probe failure', async () => {
+  it('initStorage persists v2 defaults before probing bookmarks and falls back on failure', async () => {
     const order: string[] = [];
-    storageGet.mockResolvedValueOnce({});
-    storageSet.mockImplementationOnce(async () => {
+    storageSet.mockImplementationOnce(async (patch: Record<string, unknown>) => {
       order.push('set-defaults');
+      Object.assign(db, structuredClone(patch));
     });
     bookmarksGet.mockImplementationOnce(async () => {
       order.push('probe-bookmarks');
       throw new Error("Can't find bookmark for id.");
     });
-    storageSet.mockImplementationOnce(async () => {
+    storageSet.mockImplementationOnce(async (patch: Record<string, unknown>) => {
       order.push('set-startup');
+      Object.assign(db, structuredClone(patch));
     });
 
-    const config = await initConfig();
+    const storage = await initStorage();
 
     expect(order).toEqual(['set-defaults', 'probe-bookmarks', 'set-startup']);
-    expect(storageSet).toHaveBeenNthCalledWith(1, DEFAULT_CONFIG);
-    expect(storageSet).toHaveBeenNthCalledWith(2, { startup: ['0', 18] });
-    expect(config.startup).toEqual(['0', 18]);
+    expect(storage.schemaVersion).toBe(2);
+    expect(storage.state.startup).toEqual({ folderId: '0', itemCount: 18 });
+    expect(storageRemove).not.toHaveBeenCalled();
   });
 
-  it('initConfig avoids redundant writes when valid config including showHidden=false is stored', async () => {
-    const stored = {
-      ...DEFAULT_CONFIG,
-      startup: ['2', 12] as [string, number],
-      hidden: ['7'],
-      showHidden: false,
+  it('initStorage migrates flat v1 keys to v2 and removes legacy keys only after set succeeds', async () => {
+    const order: string[] = [];
+    db = {
+      startup: ['2', 12],
+      openIn: 'current',
+      openInMiddle: 'new',
+      doNotClose: 'both',
+      hoverEnter: 'fast',
+      root: ' 1 ',
+      theme: 'dark',
+      scroll: 'x',
+      hidden: ['7', '9'],
+      showHidden: true,
     };
-    storageGet.mockResolvedValueOnce(stored);
+    storageSet.mockImplementationOnce(async (patch: Record<string, unknown>) => {
+      order.push('set-v2');
+      Object.assign(db, structuredClone(patch));
+    });
+    storageRemove.mockImplementationOnce(async (keys: string[]) => {
+      order.push('remove-v1');
+      for (const key of keys) {
+        delete db[key];
+      }
+    });
 
-    const config = await initConfig();
+    const storage = await initStorage();
+
+    expect(order).toEqual(['set-v2', 'remove-v1']);
+    expect(bookmarksGet).not.toHaveBeenCalled();
+    expect(storage).toEqual({
+      schemaVersion: 2,
+      preferences: {
+        opening: { openIn: 'current', openInMiddle: 'new', doNotClose: 'both' },
+        navigation: { rootId: '1', hoverEnter: 'fast' },
+        appearance: { theme: 'dark', layout: 'x' },
+        visibility: { showHidden: true },
+      },
+      state: {
+        startup: { folderId: '2', itemCount: 12 },
+        hiddenIds: ['7', '9'],
+      },
+    });
+    for (const legacyKey of LEGACY_CONFIG_KEYS) {
+      expect(Object.hasOwn(db, legacyKey)).toBe(false);
+    }
+  });
+
+  it('initStorage keeps legacy keys when v2 persistence fails', async () => {
+    db = { theme: 'dark', startup: '2' };
+    storageSet.mockRejectedValueOnce(new Error('quota exceeded'));
+
+    await expect(initStorage()).rejects.toThrow('quota exceeded');
+    expect(storageRemove).not.toHaveBeenCalled();
+    expect(db.theme).toBe('dark');
+  });
+
+  it('initStorage skips redundant writes when clean v2 config including showHidden=false is stored', async () => {
+    db = { ...createDefaultStorage() };
+    const storage = await initStorage();
 
     expect(storageSet).not.toHaveBeenCalled();
+    expect(storageRemove).not.toHaveBeenCalled();
     expect(bookmarksGet).not.toHaveBeenCalled();
-    expect(config).toEqual(stored);
+    expect(storage).toEqual(createDefaultStorage());
   });
 
-  it('initConfig migrates legacy string startup and only writes changed keys', async () => {
-    storageGet.mockResolvedValueOnce({
-      ...DEFAULT_CONFIG,
-      startup: '2',
-      root: 0,
-    });
+  it('serializes concurrent updatePreferences and updateState calls without losing fields', async () => {
+    db = { theme: 'dark', hidden: ['1'] };
 
-    const config = await initConfig();
+    const [, prefs, state] = await Promise.all([
+      updatePreferences({ appearance: { layout: 'x' } }),
+      updatePreferences({ visibility: { showHidden: true } }),
+      updateState({ hiddenIds: ['1', '2'] }),
+    ]);
 
-    expect(bookmarksGet).not.toHaveBeenCalled();
-    expect(storageSet).toHaveBeenCalledTimes(1);
-    expect(storageSet).toHaveBeenCalledWith({
-      startup: ['2', 18],
-      root: '0',
-    });
-    expect(config.startup).toEqual(['2', 18]);
-    expect(config.root).toBe('0');
+    expect(prefs.appearance.theme).toBe('dark');
+    expect(prefs.appearance.layout).toBe('x');
+    expect(prefs.visibility.showHidden).toBe(true);
+    expect(state.hiddenIds).toEqual(['1', '2']);
+    expect(db.schemaVersion).toBe(2);
+    expect(Object.hasOwn(db, 'theme')).toBe(false);
+    expect(Object.hasOwn(db, 'hidden')).toBe(false);
   });
 });

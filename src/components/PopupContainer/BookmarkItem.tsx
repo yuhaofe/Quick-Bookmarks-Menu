@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef } from 'preact/hooks';
 import { faviconURL } from '../../utils/url';
-import { ConfigContext, NavContext } from '../ContextWrapper';
+import { NavContext, StoreContext } from '../ContextWrapper';
 import './BookmarkItem.scss';
 
 export interface BookmarkItemProps {
@@ -13,7 +13,7 @@ export interface BookmarkItemProps {
 
 export default function BookmarkItem(props: BookmarkItemProps) {
   const navigate = useContext(NavContext);
-  const [config] = useContext(ConfigContext);
+  const { preferences } = useContext(StoreContext);
   const clickTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -35,10 +35,10 @@ export default function BookmarkItem(props: BookmarkItemProps) {
     let openIn = 'new';
     switch (button) {
       case 'middle':
-        openIn = config.openInMiddle;
+        openIn = preferences.opening.openInMiddle;
         break;
       case 'left':
-        openIn = config.openIn;
+        openIn = preferences.opening.openIn;
         break;
       default:
         break;
@@ -48,13 +48,19 @@ export default function BookmarkItem(props: BookmarkItemProps) {
       case 'new':
       case 'background':
         chrome.tabs.create({ url: props.url, active: openIn === 'new' });
-        if (config.doNotClose !== 'background' && config.doNotClose !== 'both') {
+        if (
+          preferences.opening.doNotClose !== 'background' &&
+          preferences.opening.doNotClose !== 'both'
+        ) {
           window.close();
         }
         break;
       default:
         chrome.tabs.update({ url: props.url });
-        if (config.doNotClose !== 'current' && config.doNotClose !== 'both') {
+        if (
+          preferences.opening.doNotClose !== 'current' &&
+          preferences.opening.doNotClose !== 'both'
+        ) {
           window.close();
         }
         break;
@@ -73,14 +79,14 @@ export default function BookmarkItem(props: BookmarkItemProps) {
   };
 
   const handleMouseOver = () => {
-    if (config.hoverEnter === 'off' || props.type !== 'folder') return;
+    if (preferences.navigation.hoverEnter === 'off' || props.type !== 'folder') return;
     if (clickTimeoutRef.current !== null) {
       window.clearTimeout(clickTimeoutRef.current);
     }
     clickTimeoutRef.current = window.setTimeout(() => {
       clickTimeoutRef.current = null;
       openFolder();
-    }, hoverEnterSpeed[config.hoverEnter]);
+    }, hoverEnterSpeed[preferences.navigation.hoverEnter]);
   };
 
   const handleMouseOut = () => {
@@ -107,7 +113,7 @@ export default function BookmarkItem(props: BookmarkItemProps) {
 
   return (
     <div
-      className={`bookmark-item${!props.active ? ' bookmark-item-hide' : ''} ${props.active || config.showHidden ? 'show-flex' : 'hide'}`}
+      className={`bookmark-item${!props.active ? ' bookmark-item-hide' : ''} ${props.active || preferences.visibility.showHidden ? 'show-flex' : 'hide'}`}
       data-id={props.id}
     >
       <button
