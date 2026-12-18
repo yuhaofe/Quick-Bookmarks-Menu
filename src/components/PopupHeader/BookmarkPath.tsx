@@ -1,4 +1,4 @@
-import { useContext } from 'preact/hooks';
+import { useContext, useEffect, useRef } from 'preact/hooks';
 import { ConfigContext, NavContext, NotifyContext } from '../ContextWrapper';
 import './BookmarkPath.scss';
 
@@ -9,9 +9,10 @@ export interface BookmarkPathProps {
 }
 
 export default function BookmarkPath(props: BookmarkPathProps) {
-  const naviage = useContext(NavContext);
-  const [config, setConfig] = useContext(ConfigContext);
+  const navigate = useContext(NavContext);
+  const [config] = useContext(ConfigContext);
   const notify = useContext(NotifyContext);
+  const clickTimeoutRef = useRef<number | null>(null);
 
   const hoverEnterSpeed = {
     slow: 800,
@@ -19,19 +20,33 @@ export default function BookmarkPath(props: BookmarkPathProps) {
     fast: 200,
   };
 
+  useEffect(() => {
+    return () => {
+      if (clickTimeoutRef.current !== null) {
+        window.clearTimeout(clickTimeoutRef.current);
+      }
+    };
+  }, []);
+
   const openFolder = () => {
-    naviage('folder', props.id);
+    navigate('folder', props.id);
   };
 
-  let clickTimeout: number | null = null;
   const onMouseOver = () => {
     if (config.hoverEnter === 'off' || props.last) return;
-    clickTimeout = window.setTimeout(() => openFolder(), hoverEnterSpeed[config.hoverEnter]);
+    if (clickTimeoutRef.current !== null) {
+      window.clearTimeout(clickTimeoutRef.current);
+    }
+    clickTimeoutRef.current = window.setTimeout(() => {
+      clickTimeoutRef.current = null;
+      openFolder();
+    }, hoverEnterSpeed[config.hoverEnter]);
   };
 
   const onMouseOut = () => {
-    if (clickTimeout) {
-      window.clearTimeout(clickTimeout);
+    if (clickTimeoutRef.current !== null) {
+      window.clearTimeout(clickTimeoutRef.current);
+      clickTimeoutRef.current = null;
     }
   };
 
@@ -56,7 +71,7 @@ export default function BookmarkPath(props: BookmarkPathProps) {
       onMouseOut={onMouseOut}
       title={props.last ? chrome.i18n.getMessage('set_startup') : ''}
     >
-      <a className="bookmark-path-text">{props.title}</a>
+      <span className="bookmark-path-text">{props.title}</span>
     </button>
   );
 }

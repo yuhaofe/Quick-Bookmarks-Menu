@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from 'preact/hooks';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { ConfigContext, HideContext, NotifyContext } from '../ContextWrapper';
 import './ContextMenu.scss';
 
@@ -11,15 +11,24 @@ interface Bookmark {
 
 type Position = [x: number, y: number];
 
+interface MenuAnchor {
+  point: Position;
+  seq: number;
+}
+
+const VIEWPORT_PADDING = 5;
+
 export default function ContextMenu() {
   const notify = useContext(NotifyContext);
   const setItemHide = useContext(HideContext);
   const [config] = useContext(ConfigContext);
 
   const [bookmark, setBookmark] = useState<Bookmark>({ id: '0', title: '', active: true });
+  const [anchor, setAnchor] = useState<MenuAnchor>({ point: [0, 0], seq: 0 });
   const [pos, setPos] = useState<Position>([0, 0]);
   const [show, setShow] = useState(false);
   const menuRef = useRef<HTMLUListElement>(null);
+  const seqRef = useRef(0);
 
   const handleContextMenu = (e: MouseEvent) => {
     e.preventDefault();
@@ -44,31 +53,29 @@ export default function ContextMenu() {
       if (!first) {
         return;
       }
-      const { id, title, url } = first;
-      setBookmark({ id, title, url, active });
+      setBookmark({ id: first.id, title: first.title, url: first.url, active });
     });
 
-    // make sure menu is not out of viewport
-    let menu: any = menuRef.current;
-    if (!menu || !menu.clientWidth || !menu.clientHeight) {
-      menu = { clientWidth: 140, clientHeight: 120 };
-    }
-    const deltaX = window.innerWidth - menu.clientWidth - point[0];
-    const deltaY = window.innerHeight - menu.clientHeight - point[1];
-    if (deltaX <= 5) {
-      point[0] = window.innerWidth - 5 - menu.clientWidth;
-    }
-    if (deltaY <= 5) {
-      point[1] = window.innerHeight - 5 - menu.clientHeight;
-    }
-    setPos(point);
-
-    if (!show) {
-      setShow(true);
-    }
+    seqRef.current += 1;
+    setAnchor({ point, seq: seqRef.current });
+    setShow(true);
   };
 
-  const handleBlur = (e: Event) => {
+  useLayoutEffect(() => {
+    if (!show || !menuRef.current) {
+      return;
+    }
+    const { offsetWidth, offsetHeight } = menuRef.current;
+    const width = offsetWidth || 140;
+    const height = offsetHeight || 120;
+    const maxX = Math.max(VIEWPORT_PADDING, window.innerWidth - VIEWPORT_PADDING - width);
+    const maxY = Math.max(VIEWPORT_PADDING, window.innerHeight - VIEWPORT_PADDING - height);
+    const nextX = Math.min(Math.max(VIEWPORT_PADDING, anchor.point[0]), maxX);
+    const nextY = Math.min(Math.max(VIEWPORT_PADDING, anchor.point[1]), maxY);
+    setPos((prev) => (prev[0] === nextX && prev[1] === nextY ? prev : [nextX, nextY]));
+  }, [show, anchor, bookmark.id, bookmark.url]);
+
+  const handleBlur = () => {
     if (show) {
       setShow(false);
     }
@@ -84,8 +91,7 @@ export default function ContextMenu() {
       document.removeEventListener('wheel', handleBlur);
       document.removeEventListener('contextmenu', handleContextMenu);
     };
-    // re register event listener when active is modified
-  }, [show, menuRef]);
+  }, [show]);
 
   const handleHideClick = () => {
     setItemHide(bookmark.id);
@@ -106,7 +112,6 @@ export default function ContextMenu() {
           window.close();
         }
         break;
-      case 'current':
       default:
         chrome.tabs.update({ url: bookmark.url });
         if (config.doNotClose !== 'current' && config.doNotClose !== 'both') {

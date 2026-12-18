@@ -1,4 +1,4 @@
-import { useContext } from 'preact/hooks';
+import { useContext, useEffect, useRef } from 'preact/hooks';
 import { faviconURL } from '../../utils/url';
 import { ConfigContext, NavContext } from '../ContextWrapper';
 import './BookmarkItem.scss';
@@ -14,6 +14,15 @@ export interface BookmarkItemProps {
 export default function BookmarkItem(props: BookmarkItemProps) {
   const navigate = useContext(NavContext);
   const [config] = useContext(ConfigContext);
+  const clickTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (clickTimeoutRef.current !== null) {
+        window.clearTimeout(clickTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const hoverEnterSpeed = {
     slow: 750,
@@ -43,7 +52,6 @@ export default function BookmarkItem(props: BookmarkItemProps) {
           window.close();
         }
         break;
-      case 'current':
       default:
         chrome.tabs.update({ url: props.url });
         if (config.doNotClose !== 'current' && config.doNotClose !== 'both') {
@@ -58,23 +66,27 @@ export default function BookmarkItem(props: BookmarkItemProps) {
       case 'folder':
         openFolder();
         break;
-      case 'link':
-      case 'manage':
       default:
         openUrl('left');
         break;
     }
   };
 
-  let clickTimeout: number | null = null;
   const handleMouseOver = () => {
     if (config.hoverEnter === 'off' || props.type !== 'folder') return;
-    clickTimeout = window.setTimeout(() => openFolder(), hoverEnterSpeed[config.hoverEnter]);
+    if (clickTimeoutRef.current !== null) {
+      window.clearTimeout(clickTimeoutRef.current);
+    }
+    clickTimeoutRef.current = window.setTimeout(() => {
+      clickTimeoutRef.current = null;
+      openFolder();
+    }, hoverEnterSpeed[config.hoverEnter]);
   };
 
   const handleMouseOut = () => {
-    if (clickTimeout) {
-      window.clearTimeout(clickTimeout);
+    if (clickTimeoutRef.current !== null) {
+      window.clearTimeout(clickTimeoutRef.current);
+      clickTimeoutRef.current = null;
     }
   };
 
@@ -103,7 +115,7 @@ export default function BookmarkItem(props: BookmarkItemProps) {
         className="bookmark-item-button"
         role="link"
         tabIndex={0}
-        title={props.type === 'link' ? props.title + '\n' + props.url : ''}
+        title={props.type === 'link' ? `${props.title}\n${props.url}` : ''}
         onClick={handleClick}
         onMouseOver={handleMouseOver}
         onMouseOut={handleMouseOut}

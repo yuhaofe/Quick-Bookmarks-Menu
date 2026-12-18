@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { normalizeTheme } from '../../utils/colorScheme';
 import { applyTheme } from '../../utils/theme';
 import OptionsItemComponent, { type OptionsItem } from './OptionsItem';
 import './OptionsPage.scss';
@@ -94,7 +95,9 @@ const optionsItems: OptionsItem[] = [
     type: 'radio',
     options: [{ name: '', value: '0' }],
     callback: (val) => {
-      chrome.storage.local.set({ startup: [val, 18] });
+      if (typeof val === 'string') {
+        chrome.storage.local.set({ startup: [val, 18] });
+      }
     },
   },
   {
@@ -116,7 +119,7 @@ const optionsItems: OptionsItem[] = [
       },
     ],
     callback: (val) => {
-      applyTheme(val);
+      applyTheme(normalizeTheme(val));
     },
   },
   {
@@ -143,31 +146,35 @@ const optionsItems: OptionsItem[] = [
 ];
 
 export default function OptionsPage() {
-  const [items, setItems] = useState(optionsItems);
+  const [items, setItems] = useState<OptionsItem[]>(optionsItems);
 
   useEffect(() => {
-    const index = items.findIndex((item) => item.name === 'root_folder');
-    const rootFolderItem = items[index];
-    if (rootFolderItem) {
-      (async () => {
-        const root = await chrome.bookmarks.get('0');
-        const rootNode = root[0];
-        if (!rootNode) return;
-        rootFolderItem.options = [];
-        rootFolderItem.options.push({ name: chrome.i18n.getMessage('home'), value: rootNode.id });
-        const results = await chrome.bookmarks.getChildren('0');
-        rootFolderItem.options.push(
-          ...results.map((result) => ({ name: result.title, value: result.id })),
-        );
-        setItems([...items]);
-      })();
-    }
+    let cancelled = false;
+    (async () => {
+      const root = await chrome.bookmarks.get('0');
+      const rootNode = root[0];
+      if (!rootNode || cancelled) return;
+      const results = await chrome.bookmarks.getChildren('0');
+      if (cancelled) return;
+      const rootOptions = [
+        { name: chrome.i18n.getMessage('home'), value: rootNode.id },
+        ...results.map((result) => ({ name: result.title, value: result.id })),
+      ];
+      setItems(
+        optionsItems.map((item) =>
+          item.name === 'root_folder' ? { ...item, options: rootOptions } : item,
+        ),
+      );
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (
     <div className="options-page">
       {items.map((item) => (
-        <OptionsItemComponent {...item}></OptionsItemComponent>
+        <OptionsItemComponent key={item.name} {...item} />
       ))}
     </div>
   );
