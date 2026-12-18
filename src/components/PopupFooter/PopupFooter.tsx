@@ -1,18 +1,16 @@
 import { useContext, useState } from 'preact/hooks';
-import { loadConfig } from '../../utils/config';
-import { ConfigContext, NavContext, type Page } from '../ContextWrapper';
+import { NavContext, type Page, StoreContext } from '../ContextWrapper';
 import BookmarkItem, { type BookmarkItemProps } from '../PopupContainer/BookmarkItem';
 import './PopupFooter.scss';
 
 interface PopupFooterProps {
   page: Page;
-  hidden: string[];
 }
 
 export default function PopupFooter(props: PopupFooterProps) {
   const [lastId, setLastId] = useState('0');
   const navigate = useContext(NavContext);
-  const [config, setConfig] = useContext(ConfigContext);
+  const { preferences, state } = useContext(StoreContext);
 
   const onHiddenClick = (e: MouseEvent) => {
     if (e.currentTarget instanceof HTMLButtonElement) {
@@ -28,7 +26,7 @@ export default function PopupFooter(props: PopupFooterProps) {
     }
   };
 
-  const onOptionsClick = async (e: MouseEvent) => {
+  const onOptionsClick = (e: MouseEvent) => {
     if (e.currentTarget instanceof HTMLButtonElement) {
       e.currentTarget.blur();
     }
@@ -38,9 +36,7 @@ export default function PopupFooter(props: PopupFooterProps) {
       }
       navigate('options', '');
     } else {
-      const result = await loadConfig();
-      setConfig(result);
-      navigate('folder', result.startup[0]);
+      navigate('folder', state.startup.folderId);
     }
   };
 
@@ -49,7 +45,7 @@ export default function PopupFooter(props: PopupFooterProps) {
     type: 'manage',
     title: chrome.i18n.getMessage('manage'),
     url: 'chrome://bookmarks',
-    active: !props.hidden?.includes('manage'),
+    active: true,
   };
 
   return (
@@ -57,13 +53,13 @@ export default function PopupFooter(props: PopupFooterProps) {
       <BookmarkItem {...manageProps} />
       <button
         type="button"
-        className={`hidden-button hidden-button-${config.showHidden ? 'show' : 'hide'}`}
+        className={`hidden-button hidden-button-${preferences.visibility.showHidden ? 'show' : 'hide'}`}
         onClick={onHiddenClick}
         title={chrome.i18n.getMessage('hidden_list')}
       />
       <button
         type="button"
-        className={`options-button options-button-show`}
+        className="options-button options-button-show"
         onClick={onOptionsClick}
         title={chrome.i18n.getMessage('options')}
       />

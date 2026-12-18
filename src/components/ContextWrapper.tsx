@@ -1,8 +1,11 @@
 import { type ComponentChildren, createContext } from 'preact';
-import type { Dispatch, StateUpdater } from 'preact/hooks';
-import type { Configuration } from '../utils/config';
-
-export type { Configuration };
+import {
+  createDefaultStorage,
+  type PreferencesPatch,
+  type PreferencesV2,
+  type StatePatch,
+  type StateV2,
+} from '../utils/config';
 
 export interface Page {
   type: 'folder' | 'search' | 'hidden' | 'options';
@@ -14,35 +17,49 @@ export interface Message {
   action: string;
 }
 
+export interface StoreContextValue {
+  preferences: PreferencesV2;
+  state: StateV2;
+  updatePreferences: (patch: PreferencesPatch) => Promise<PreferencesV2>;
+  updateState: (patch: StatePatch) => Promise<StateV2>;
+}
+
+const defaultStorage = createDefaultStorage();
+
 interface ContextWrapperProps {
   nav: (type: Page['type'], key: Page['key']) => void;
-  config: [Configuration, Dispatch<StateUpdater<Configuration>>];
+  store: StoreContextValue;
   notify: (msg: Message) => void;
   hide: (key: string) => void;
   children: ComponentChildren;
 }
 
 const NavContext = createContext<ContextWrapperProps['nav']>(() => {});
-const ConfigContext = createContext<ContextWrapperProps['config']>([{} as Configuration, () => {}]);
+const StoreContext = createContext<StoreContextValue>({
+  preferences: defaultStorage.preferences,
+  state: defaultStorage.state,
+  updatePreferences: async () => defaultStorage.preferences,
+  updateState: async () => defaultStorage.state,
+});
 const NotifyContext = createContext<ContextWrapperProps['notify']>(() => {});
 const HideContext = createContext<ContextWrapperProps['hide']>(() => {});
 
 export default function ContextWrapper({
   nav,
-  config,
+  store,
   notify,
   hide,
   children,
 }: ContextWrapperProps) {
   return (
     <NavContext.Provider value={nav}>
-      <ConfigContext.Provider value={config}>
+      <StoreContext.Provider value={store}>
         <NotifyContext.Provider value={notify}>
           <HideContext.Provider value={hide}>{children}</HideContext.Provider>
         </NotifyContext.Provider>
-      </ConfigContext.Provider>
+      </StoreContext.Provider>
     </NavContext.Provider>
   );
 }
 
-export { ConfigContext, HideContext, NavContext, NotifyContext };
+export { HideContext, NavContext, NotifyContext, StoreContext };

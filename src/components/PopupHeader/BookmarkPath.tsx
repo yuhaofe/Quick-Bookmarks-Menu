@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef } from 'preact/hooks';
-import { ConfigContext, NavContext, NotifyContext } from '../ContextWrapper';
+import { NavContext, NotifyContext, StoreContext } from '../ContextWrapper';
 import './BookmarkPath.scss';
 
 export interface BookmarkPathProps {
@@ -10,7 +10,7 @@ export interface BookmarkPathProps {
 
 export default function BookmarkPath(props: BookmarkPathProps) {
   const navigate = useContext(NavContext);
-  const [config] = useContext(ConfigContext);
+  const { preferences, updateState } = useContext(StoreContext);
   const notify = useContext(NotifyContext);
   const clickTimeoutRef = useRef<number | null>(null);
 
@@ -33,14 +33,14 @@ export default function BookmarkPath(props: BookmarkPathProps) {
   };
 
   const onMouseOver = () => {
-    if (config.hoverEnter === 'off' || props.last) return;
+    if (preferences.navigation.hoverEnter === 'off' || props.last) return;
     if (clickTimeoutRef.current !== null) {
       window.clearTimeout(clickTimeoutRef.current);
     }
     clickTimeoutRef.current = window.setTimeout(() => {
       clickTimeoutRef.current = null;
       openFolder();
-    }, hoverEnterSpeed[config.hoverEnter]);
+    }, hoverEnterSpeed[preferences.navigation.hoverEnter]);
   };
 
   const onMouseOut = () => {
@@ -53,7 +53,7 @@ export default function BookmarkPath(props: BookmarkPathProps) {
   const onClick = async () => {
     if (props.last) {
       const results = await chrome.bookmarks.getChildren(props.id);
-      chrome.storage.local.set({ startup: [props.id, results.length] });
+      await updateState({ startup: { folderId: props.id, itemCount: results.length } });
       notify({ target: props.title, action: chrome.i18n.getMessage('set_startup_done') });
     } else {
       openFolder();

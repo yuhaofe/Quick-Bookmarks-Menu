@@ -127,8 +127,11 @@ describe('syncThemeWatcher & handleColorSchemeMessage', () => {
     expect(closeDocument).toHaveBeenCalledTimes(1);
   });
 
-  it('responds cleanly to COLOR_SCHEME_CHANGED and updates icon only in auto mode', async () => {
-    storageGet.mockResolvedValueOnce({ theme: 'auto' });
+  it('responds cleanly to COLOR_SCHEME_CHANGED and updates icon only in auto mode (v2 and legacy v1)', async () => {
+    storageGet.mockResolvedValueOnce({
+      schemaVersion: 2,
+      preferences: { appearance: { theme: 'auto' } },
+    });
     const sendResponse = vi.fn();
 
     const keepOpen = handleColorSchemeMessage(
@@ -139,6 +142,7 @@ describe('syncThemeWatcher & handleColorSchemeMessage', () => {
 
     expect(keepOpen).toBe(true);
     await vi.waitFor(() => expect(sendResponse).toHaveBeenCalledWith({ ok: true }));
+    expect(storageGet).toHaveBeenCalledWith(['schemaVersion', 'preferences', 'theme']);
     expect(setIcon).toHaveBeenCalledWith({
       path: {
         '16': '/icons/qbm16-dark.png',
@@ -147,8 +151,11 @@ describe('syncThemeWatcher & handleColorSchemeMessage', () => {
     });
   });
 
-  it('closes stale offscreen document and still responds when theme is not auto', async () => {
-    storageGet.mockResolvedValueOnce({ theme: 'light' });
+  it('closes stale offscreen document and still responds when v2 theme is not auto', async () => {
+    storageGet.mockResolvedValueOnce({
+      schemaVersion: 2,
+      preferences: { appearance: { theme: 'light' } },
+    });
     getContexts.mockResolvedValueOnce([
       { documentUrl: 'chrome-extension://test-id/offscreen.html' },
     ]);

@@ -1,6 +1,6 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { applyPopupWidth, calcPopupLayout, countVisibleItems } from '../../utils/layout';
-import { ConfigContext, type Page } from '../ContextWrapper';
+import { type Page, StoreContext } from '../ContextWrapper';
 import BookmarkListComponent from './BookmarkList';
 import OptionsPage from './OptionsPage';
 import './PopupContainer.scss';
@@ -192,15 +192,15 @@ export default function PopupContainer(props: PopupContainerProps) {
   const lists = useBookmarks(props.page, props.hidden, props.initialItems, () => {
     containerRef.current?.scrollTo(0, 0);
   });
-  const [config] = useContext(ConfigContext);
+  const { preferences } = useContext(StoreContext);
 
   const activeList = lists.find((list) => list.active);
   const visibleItemCount = activeList
-    ? countVisibleItems(activeList.items, props.hidden, config.showHidden)
+    ? countVisibleItems(activeList.items, props.hidden, preferences.visibility.showHidden)
     : 0;
   const layout = calcPopupLayout({
     pageType: props.page.type,
-    scroll: config.scroll,
+    scroll: preferences.appearance.layout,
     itemCount: visibleItemCount,
   });
 

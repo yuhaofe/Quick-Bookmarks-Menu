@@ -1,5 +1,5 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { ConfigContext, HideContext, NotifyContext } from '../ContextWrapper';
+import { HideContext, NotifyContext, StoreContext } from '../ContextWrapper';
 import './ContextMenu.scss';
 
 interface Bookmark {
@@ -21,7 +21,7 @@ const VIEWPORT_PADDING = 5;
 export default function ContextMenu() {
   const notify = useContext(NotifyContext);
   const setItemHide = useContext(HideContext);
-  const [config] = useContext(ConfigContext);
+  const { preferences } = useContext(StoreContext);
 
   const [bookmark, setBookmark] = useState<Bookmark>({ id: '0', title: '', active: true });
   const [anchor, setAnchor] = useState<MenuAnchor>({ point: [0, 0], seq: 0 });
@@ -108,13 +108,19 @@ export default function ContextMenu() {
       case 'new':
       case 'background':
         chrome.tabs.create({ url: bookmark.url, active: openIn === 'new' });
-        if (config.doNotClose !== 'background' && config.doNotClose !== 'both') {
+        if (
+          preferences.opening.doNotClose !== 'background' &&
+          preferences.opening.doNotClose !== 'both'
+        ) {
           window.close();
         }
         break;
       default:
         chrome.tabs.update({ url: bookmark.url });
-        if (config.doNotClose !== 'current' && config.doNotClose !== 'both') {
+        if (
+          preferences.opening.doNotClose !== 'current' &&
+          preferences.opening.doNotClose !== 'both'
+        ) {
           window.close();
         }
         break;

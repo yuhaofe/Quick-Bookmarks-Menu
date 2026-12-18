@@ -1,3 +1,5 @@
+import { readThemeFromStorage } from './config';
+
 export type ColorScheme = 'dark' | 'light';
 export type ThemePreference = 'auto' | ColorScheme;
 
@@ -93,9 +95,9 @@ export function handleColorSchemeMessage(
 
   const value = (message as { value?: unknown }).value;
   chrome.storage.local
-    .get(['theme'])
-    .then(({ theme }) => {
-      const normalized = normalizeTheme(theme);
+    .get(['schemaVersion', 'preferences', 'theme'])
+    .then((stored) => {
+      const normalized = normalizeTheme(readThemeFromStorage(stored));
       if (normalized !== 'auto') {
         void closeOffscreenDocument();
         return;

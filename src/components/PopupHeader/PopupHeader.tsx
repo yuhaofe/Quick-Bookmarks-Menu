@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { shouldTriggerSearch } from '../../utils/search';
-import { ConfigContext, type Message, NavContext, type Page } from '../ContextWrapper';
+import { type Message, NavContext, type Page, StoreContext } from '../ContextWrapper';
 import BookmarkPath, { type BookmarkPathProps } from './BookmarkPath';
 import './PopupHeader.scss';
 
@@ -45,9 +45,12 @@ export default function PopupHeader(props: PopupHeaderProps) {
   const searchInput = useRef<HTMLInputElement>(null);
   const inputTimeoutRef = useRef<number | null>(null);
   const navigate = useContext(NavContext);
-  const [config] = useContext(ConfigContext);
+  const { preferences } = useContext(StoreContext);
 
-  const rootId = config.root && !Number.isNaN(Number(config.root)) ? config.root : '0';
+  const rootId =
+    preferences.navigation.rootId && !Number.isNaN(Number(preferences.navigation.rootId))
+      ? preferences.navigation.rootId
+      : '0';
 
   const clearSearchTimeout = () => {
     if (inputTimeoutRef.current !== null) {

@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'preact/hooks';
 import './OptionsItem.scss';
 
 export type OptionValue = string | boolean;
@@ -19,57 +18,36 @@ export interface OptionsItem {
   storage: string;
   /** This item's type */
   type: 'radio' | 'checkbox';
+  /** Controlled current value */
+  value: OptionValue;
   /** This item's options */
   options: Option[];
   /** callback after value change */
-  callback?: (val: OptionValue) => void;
+  onChange: (val: OptionValue) => Promise<void> | void;
 }
 
 interface OptionsItemProps extends OptionsItem {}
 
 export default function OptionsItem({
   name: itemName,
-  storage,
   type,
+  value,
   options,
-  callback,
+  onChange,
 }: OptionsItemProps) {
-  const [value, setValue] = useState<OptionValue | undefined>(options[0]?.value);
   const name = itemName.replace('_', '-');
-
-  const saveValue = async (val: OptionValue) => {
-    await chrome.storage.local.set({ [storage]: val });
-    setValue(val);
-    if (callback) {
-      callback(val);
-    }
-  };
 
   const onRadioChangeHandler = (e: Event) => {
     if (e.currentTarget instanceof HTMLInputElement) {
-      void saveValue(e.currentTarget.value);
+      void onChange(e.currentTarget.value);
     }
   };
 
   const onCheckboxChangeHandler = (e: Event) => {
     if (e.currentTarget instanceof HTMLInputElement) {
-      void saveValue(e.currentTarget.checked);
+      void onChange(e.currentTarget.checked);
     }
   };
-
-  useEffect(() => {
-    (async () => {
-      const keys = await chrome.storage.local.get(storage);
-      const stored = keys[storage];
-      if (type === 'checkbox') {
-        if (typeof stored === 'boolean') {
-          setValue(stored);
-        }
-      } else if (typeof stored === 'string' && stored.length > 0) {
-        setValue(stored);
-      }
-    })();
-  }, [storage, type]);
 
   return (
     <div className="options-item">
