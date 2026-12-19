@@ -1,6 +1,12 @@
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { shouldTriggerSearch } from '../../utils/search';
-import { type Message, NavContext, type Page, StoreContext } from '../ContextWrapper';
+import {
+  type Message,
+  NavContext,
+  type Page,
+  type PendingOpenFolder,
+  StoreContext,
+} from '../ContextWrapper';
 import { ArrowLeftIcon, InfoIcon, SearchIcon, XIcon } from '../Icons';
 import BookmarkPath, { type BookmarkPathProps } from './BookmarkPath';
 import './PopupHeader.scss';
@@ -42,12 +48,64 @@ function PopupMessage(props: PopupMessageProps) {
   );
 }
 
+interface ConfirmOpenBannerProps {
+  pending: PendingOpenFolder;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+function ConfirmOpenBanner(props: ConfirmOpenBannerProps) {
+  const onCancelRef = useRef(props.onCancel);
+  onCancelRef.current = props.onCancel;
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented) {
+        if (document.querySelector('.context-menu.show-flex')) {
+          return;
+        }
+        e.preventDefault();
+        onCancelRef.current();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown, true);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown, true);
+    };
+  }, []);
+
+  const messageKey =
+    props.pending.target === 'window' ? 'confirm_open_all_window' : 'confirm_open_all';
+  const promptText = chrome.i18n.getMessage(messageKey, [String(props.pending.urls.length)]);
+  const detailTitle = props.pending.folderTitle
+    ? `${props.pending.folderTitle} · ${promptText}`
+    : promptText;
+
+  return (
+    <div className="confirm-banner" role="alertdialog" aria-label={promptText} title={detailTitle}>
+      <InfoIcon size={15} className="msg-icon" />
+      <span className="confirm-text">{promptText}</span>
+      <div className="confirm-actions">
+        <button type="button" className="confirm-btn-secondary" onClick={props.onCancel}>
+          {chrome.i18n.getMessage('confirm_cancel_action')}
+        </button>
+        <button type="button" className="confirm-btn-primary" onClick={props.onConfirm}>
+          {chrome.i18n.getMessage('confirm_open_action')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 interface PopupHeaderProps {
   page: Page;
   horiz: boolean;
   msgs: Message[];
   clearMsg: () => void;
   goBack: () => void;
+  pendingOpenFolder: PendingOpenFolder | null;
+  onConfirmOpenFolder: () => void;
+  onCancelOpenFolder: () => void;
 }
 
 export default function PopupHeader(props: PopupHeaderProps) {
@@ -307,7 +365,15 @@ export default function PopupHeader(props: PopupHeaderProps) {
         </>
       )}
 
-      {latestMsg && <PopupMessage msg={latestMsg} onClose={props.clearMsg} />}
+      {props.pendingOpenFolder ? (
+        <ConfirmOpenBanner
+          pending={props.pendingOpenFolder}
+          onConfirm={props.onConfirmOpenFolder}
+          onCancel={props.onCancelOpenFolder}
+        />
+      ) : (
+        latestMsg && <PopupMessage msg={latestMsg} onClose={props.clearMsg} />
+      )}
     </header>
   );
 }

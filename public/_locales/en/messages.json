@@ -56,6 +56,21 @@
   "open_in_middle": {
     "message": "Middle click"
   },
+  "middle_click_bookmarks": {
+    "message": "Bookmarks"
+  },
+  "middle_click_folders": {
+    "message": "Folders"
+  },
+  "middle_click_folder_off": {
+    "message": "Off"
+  },
+  "middle_click_folder_tabs": {
+    "message": "Open all"
+  },
+  "middle_click_folder_window": {
+    "message": "New window"
+  },
   "open_in_new": {
     "message": "New"
   },
@@ -208,6 +223,42 @@
   },
   "menu_open_in_background": {
     "message": "Open in background"
+  },
+  "menu_open_all": {
+    "message": "Open all bookmarks"
+  },
+  "menu_open_all_window": {
+    "message": "Open all in new window"
+  },
+  "folder_empty_openable": {
+    "message": "No openable bookmarks"
+  },
+  "folder_open_failed": {
+    "message": "Failed to open bookmarks"
+  },
+  "confirm_open_all": {
+    "message": "Open $COUNT$ bookmarks?",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "confirm_open_all_window": {
+    "message": "Open $COUNT$ bookmarks in new window?",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "confirm_open_action": {
+    "message": "Open"
+  },
+  "confirm_cancel_action": {
+    "message": "Cancel"
   },
   "menu_hide": {
     "message": "Hide"

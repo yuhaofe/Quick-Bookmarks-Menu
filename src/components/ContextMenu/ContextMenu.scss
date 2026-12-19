@@ -42,14 +42,24 @@
   cursor: pointer;
   transition: background-color var(--motion-hover);
 
-  &:hover,
-  &:focus-visible {
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
     outline: none;
     background-color: var(--surface-hover);
   }
 
-  &:active {
+  &:active:not(:disabled) {
     background-color: var(--surface-active);
+  }
+
+  &:disabled {
+    color: var(--text-muted);
+    opacity: 0.55;
+    cursor: not-allowed;
+
+    .context-menu-icon {
+      color: var(--text-muted);
+    }
   }
 }
 

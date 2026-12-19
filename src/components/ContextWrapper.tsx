@@ -6,6 +6,7 @@ import {
   type StatePatch,
   type StateV2,
 } from '../utils/config';
+import type { FolderOpenTarget } from '../utils/folder';
 
 export interface Page {
   type: 'folder' | 'search' | 'hidden' | 'options';
@@ -15,6 +16,13 @@ export interface Page {
 export interface Message {
   target: string;
   action: string;
+}
+
+export interface PendingOpenFolder {
+  folderId: string;
+  folderTitle: string;
+  target: FolderOpenTarget;
+  urls: string[];
 }
 
 export interface StoreContextValue {
@@ -31,6 +39,7 @@ interface ContextWrapperProps {
   store: StoreContextValue;
   notify: (msg: Message) => void;
   hide: (key: string) => void;
+  openFolder: (folderId: string, folderTitle: string, target: FolderOpenTarget) => Promise<void>;
   children: ComponentChildren;
 }
 
@@ -43,23 +52,27 @@ const StoreContext = createContext<StoreContextValue>({
 });
 const NotifyContext = createContext<ContextWrapperProps['notify']>(() => {});
 const HideContext = createContext<ContextWrapperProps['hide']>(() => {});
+const FolderOpenContext = createContext<ContextWrapperProps['openFolder']>(async () => {});
 
 export default function ContextWrapper({
   nav,
   store,
   notify,
   hide,
+  openFolder,
   children,
 }: ContextWrapperProps) {
   return (
     <NavContext.Provider value={nav}>
       <StoreContext.Provider value={store}>
         <NotifyContext.Provider value={notify}>
-          <HideContext.Provider value={hide}>{children}</HideContext.Provider>
+          <HideContext.Provider value={hide}>
+            <FolderOpenContext.Provider value={openFolder}>{children}</FolderOpenContext.Provider>
+          </HideContext.Provider>
         </NotifyContext.Provider>
       </StoreContext.Provider>
     </NavContext.Provider>
   );
 }
 
-export { HideContext, NavContext, NotifyContext, StoreContext };
+export { FolderOpenContext, HideContext, NavContext, NotifyContext, StoreContext };

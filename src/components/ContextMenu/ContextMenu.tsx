@@ -1,5 +1,6 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { HideContext, NotifyContext, StoreContext } from '../ContextWrapper';
+import { collectFolderBookmarkUrls, type FolderOpenTarget } from '../../utils/folder';
+import { FolderOpenContext, HideContext, NotifyContext, StoreContext } from '../ContextWrapper';
 import { AppWindowIcon, CopyIcon, ExternalLinkIcon, EyeIcon, EyeOffIcon } from '../Icons';
 import './ContextMenu.scss';
 
@@ -8,6 +9,7 @@ interface Bookmark {
   title: string;
   url?: string;
   active: boolean;
+  openableCount?: number;
 }
 
 type Position = [x: number, y: number];
@@ -22,7 +24,16 @@ const VIEWPORT_PADDING = 6;
 export default function ContextMenu() {
   const notify = useContext(NotifyContext);
   const setItemHide = useContext(HideContext);
-  const { preferences } = useContext(StoreContext);
+  const openFolderBatch = useContext(FolderOpenContext);
+  const { preferences, state } = useContext(StoreContext);
+  const folderOptionsRef = useRef({
+    hiddenIds: state.hiddenIds,
+    sortOrder: preferences.navigation.sortOrder,
+  });
+  folderOptionsRef.current = {
+    hiddenIds: state.hiddenIds,
+    sortOrder: preferences.navigation.sortOrder,
+  };
 
   const [bookmark, setBookmark] = useState<Bookmark>({ id: '0', title: '', active: true });
   const [anchor, setAnchor] = useState<MenuAnchor>({ point: [0, 0], seq: 0 });
@@ -48,16 +59,44 @@ export default function ContextMenu() {
       return;
     }
     const active = !bmItem.matches('.bookmark-item-hide');
+    seqRef.current += 1;
+    const currentSeq = seqRef.current;
     chrome.bookmarks.get(id).then((results) => {
+      if (seqRef.current !== currentSeq) {
+        return;
+      }
       const first = results[0];
       if (!first) {
         return;
       }
       setBookmark({ id: first.id, title: first.title, url: first.url, active });
+      if (!first.url) {
+        chrome.bookmarks
+          .getChildren(first.id)
+          .then((children) => {
+            if (seqRef.current !== currentSeq) {
+              return;
+            }
+            const openableCount = collectFolderBookmarkUrls(
+              children,
+              folderOptionsRef.current,
+            ).length;
+            setBookmark((prev) =>
+              prev.id === first.id && !prev.url ? { ...prev, openableCount } : prev,
+            );
+          })
+          .catch(() => {
+            if (seqRef.current !== currentSeq) {
+              return;
+            }
+            setBookmark((prev) =>
+              prev.id === first.id && !prev.url ? { ...prev, openableCount: 0 } : prev,
+            );
+          });
+      }
     });
 
-    seqRef.current += 1;
-    setAnchor({ point, seq: seqRef.current });
+    setAnchor({ point, seq: currentSeq });
     setShow(true);
   };
 
@@ -139,6 +178,10 @@ export default function ContextMenu() {
     }
   };
 
+  const handleOpenFolder = (target: FolderOpenTarget) => {
+    void openFolderBatch(bookmark.id, bookmark.title, target);
+  };
+
   return (
     <div
       className={`context-menu ${show ? 'show-flex' : 'hide'}`}
@@ -146,7 +189,7 @@ export default function ContextMenu() {
       role="menu"
       ref={menuRef}
     >
-      {bookmark.url && (
+      {bookmark.url ? (
         <>
           <button
             type="button"
@@ -174,6 +217,30 @@ export default function ContextMenu() {
           >
             <CopyIcon size={15} className="context-menu-icon" />
             <span>{chrome.i18n.getMessage('menu_open_in_background')}</span>
+          </button>
+          <div className="divider" role="separator" />
+        </>
+      ) : (
+        <>
+          <button
+            type="button"
+            role="menuitem"
+            className="context-menu-btn"
+            disabled={bookmark.openableCount === 0}
+            onClick={() => handleOpenFolder('tabs')}
+          >
+            <CopyIcon size={15} className="context-menu-icon" />
+            <span>{chrome.i18n.getMessage('menu_open_all')}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="context-menu-btn"
+            disabled={bookmark.openableCount === 0}
+            onClick={() => handleOpenFolder('window')}
+          >
+            <AppWindowIcon size={15} className="context-menu-icon" />
+            <span>{chrome.i18n.getMessage('menu_open_all_window')}</span>
           </button>
           <div className="divider" role="separator" />
         </>

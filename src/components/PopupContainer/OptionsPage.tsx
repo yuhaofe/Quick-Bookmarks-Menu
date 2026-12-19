@@ -4,6 +4,7 @@ import {
   type DoNotCloseMode,
   type HoverEnterSpeed,
   type LayoutMode,
+  type MiddleClickFolderMode,
   type OpenTarget,
   type SortOrder,
   type ThemeMode,
@@ -101,6 +102,21 @@ export default function OptionsPage() {
     { value: 'new' as OpenTarget, label: chrome.i18n.getMessage('open_in_new') },
     { value: 'current' as OpenTarget, label: chrome.i18n.getMessage('open_in_current') },
     { value: 'background' as OpenTarget, label: chrome.i18n.getMessage('open_in_background') },
+  ];
+
+  const middleClickFolderOptions = [
+    {
+      value: 'off' as MiddleClickFolderMode,
+      label: chrome.i18n.getMessage('middle_click_folder_off'),
+    },
+    {
+      value: 'tabs' as MiddleClickFolderMode,
+      label: chrome.i18n.getMessage('middle_click_folder_tabs'),
+    },
+    {
+      value: 'window' as MiddleClickFolderMode,
+      label: chrome.i18n.getMessage('middle_click_folder_window'),
+    },
   ];
 
   const keepOpenOptions = [
@@ -250,14 +266,34 @@ export default function OptionsPage() {
             onChange={(val) => void updatePreferences({ opening: { openIn: val } })}
           />
         </div>
-        <div className="options-row">
-          <span className="options-label">{chrome.i18n.getMessage('open_in_middle')}</span>
-          <SegmentedControl
-            ariaLabel={chrome.i18n.getMessage('open_in_middle')}
-            value={preferences.opening.openInMiddle}
-            options={openOptions}
-            onChange={(val) => void updatePreferences({ opening: { openInMiddle: val } })}
-          />
+        <div className="options-subgroup" role="group" aria-labelledby="middle-click-heading">
+          <span id="middle-click-heading" className="options-label">
+            {chrome.i18n.getMessage('open_in_middle')}
+          </span>
+          <div className="options-subgroup-rows">
+            <div className="options-row">
+              <span className="options-label">
+                {chrome.i18n.getMessage('middle_click_bookmarks')}
+              </span>
+              <SegmentedControl
+                ariaLabel={chrome.i18n.getMessage('middle_click_bookmarks')}
+                value={preferences.opening.openInMiddle}
+                options={openOptions}
+                onChange={(val) => void updatePreferences({ opening: { openInMiddle: val } })}
+              />
+            </div>
+            <div className="options-row">
+              <span className="options-label">
+                {chrome.i18n.getMessage('middle_click_folders')}
+              </span>
+              <SegmentedControl
+                ariaLabel={chrome.i18n.getMessage('middle_click_folders')}
+                value={preferences.opening.middleClickFolder}
+                options={middleClickFolderOptions}
+                onChange={(val) => void updatePreferences({ opening: { middleClickFolder: val } })}
+              />
+            </div>
+          </div>
         </div>
         <div className="options-row">
           <span className="options-label">{chrome.i18n.getMessage('do_not_close')}</span>

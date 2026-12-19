@@ -1,3 +1,8 @@
+import {
+  DEFAULT_MIDDLE_CLICK_FOLDER,
+  type MiddleClickFolderMode,
+  normalizeMiddleClickFolder,
+} from './folder';
 import { DEFAULT_SORT_ORDER, normalizeSortOrder, type SortOrder } from './sort';
 import {
   DEFAULT_FONT_FAMILY,
@@ -9,7 +14,7 @@ import {
   sanitizeFontFamily,
 } from './typography';
 
-export type { FontFamilyPreset, FontSizeOption, SortOrder };
+export type { FontFamilyPreset, FontSizeOption, MiddleClickFolderMode, SortOrder };
 
 export const STORAGE_SCHEMA_VERSION = 2;
 export const DEFAULT_STARTUP_COUNT = 18;
@@ -23,6 +28,7 @@ export type LayoutMode = 'x' | 'y';
 export interface OpeningPreferences {
   openIn: OpenTarget;
   openInMiddle: OpenTarget;
+  middleClickFolder: MiddleClickFolderMode;
   doNotClose: DoNotCloseMode;
 }
 
@@ -103,6 +109,7 @@ export const DEFAULT_PREFERENCES: Readonly<PreferencesV2> = {
   opening: {
     openIn: 'new',
     openInMiddle: 'background',
+    middleClickFolder: DEFAULT_MIDDLE_CLICK_FOLDER,
     doNotClose: 'none',
   },
   navigation: {
@@ -235,6 +242,7 @@ function isSamePreferences(a: unknown, b: PreferencesV2): boolean {
     isRecord(opening) &&
     Object.is(opening.openIn, b.opening.openIn) &&
     Object.is(opening.openInMiddle, b.opening.openInMiddle) &&
+    Object.is(opening.middleClickFolder, b.opening.middleClickFolder) &&
     Object.is(opening.doNotClose, b.opening.doNotClose) &&
     isRecord(navigation) &&
     Object.is(navigation.rootId, b.navigation.rootId) &&
@@ -297,6 +305,7 @@ export function migrateV1ToV2(stored: Record<string, unknown> | null | undefined
           ['new', 'current', 'background'],
           DEFAULT_PREFERENCES.opening.openInMiddle,
         ),
+        middleClickFolder: DEFAULT_PREFERENCES.opening.middleClickFolder,
         doNotClose: pick(
           source.doNotClose,
           ['none', 'current', 'background', 'both'],
@@ -362,6 +371,7 @@ export function normalizeStorageV2(
           ['new', 'current', 'background'],
           DEFAULT_PREFERENCES.opening.openInMiddle,
         ),
+        middleClickFolder: normalizeMiddleClickFolder(rawOpening.middleClickFolder),
         doNotClose: pick(
           rawOpening.doNotClose ?? source.doNotClose,
           ['none', 'current', 'background', 'both'],
