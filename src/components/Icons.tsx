@@ -13,10 +13,11 @@ const TARGET_STROKE_PX = 1.65;
  */
 function Svg({
   size = 16,
+  strokePx = TARGET_STROKE_PX,
   className,
   children,
-}: IconProps & { children: JSX.Element | JSX.Element[] }) {
-  const strokeWidth = Number(((TARGET_STROKE_PX * 16) / size).toFixed(2));
+}: IconProps & { strokePx?: number; children: JSX.Element | JSX.Element[] }) {
+  const strokeWidth = Number(((strokePx * 16) / size).toFixed(2));
   return (
     <svg
       width={size}
@@ -24,9 +25,9 @@ function Svg({
       viewBox="0 0 16 16"
       fill="none"
       stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      stroke-width={strokeWidth}
+      stroke-linecap="round"
+      stroke-linejoin="round"
       className={className}
       aria-hidden="true"
     >
@@ -87,7 +88,7 @@ export function XIcon(props: IconProps) {
 export function BookmarkIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <path d="M3.5 2.5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v11.75L8 11.25l-4.5 3Z" />
+      <path d="M3.5 3.75A1.75 1.75 0 0 1 5.25 2h5.5A1.75 1.75 0 0 1 12.5 3.75v9.15a.65.65 0 0 1-1.03.52L8.4 11.2a.7.7 0 0 0-.8 0l-3.07 2.22a.65.65 0 0 1-1.03-.52Z" />
     </Svg>
   );
 }
@@ -113,9 +114,9 @@ export function EyeOffIcon(props: IconProps) {
 
 export function SettingsIcon(props: IconProps) {
   return (
-    <Svg {...props}>
-      <circle cx="8" cy="8" r="2.1" />
-      <path d="M6.65 3.29L6.65 1.64L9.35 1.64L9.35 3.29L11.40 4.48L12.83 3.65L14.18 5.99L12.75 6.81L12.75 9.19L14.18 10.01L12.83 12.35L11.40 11.52L9.35 12.71L9.35 14.36L6.65 14.36L6.65 12.71L4.60 11.52L3.17 12.35L1.82 10.01L3.25 9.19L3.25 6.81L1.82 5.99L3.17 3.65L4.60 4.48Z" />
+    <Svg {...props} strokePx={1.5}>
+      <circle cx="8" cy="8" r="2" />
+      <path d="M12.93 9.75a1.1 1.1 0 0 0 .22 1.21l.04.04a1.33 1.33 0 0 1-1.88 1.88l-.04-.04a1.1 1.1 0 0 0-1.21-.22 1.1 1.1 0 0 0-.67 1.01v.11a1.33 1.33 0 0 1-2.66 0v-.06a1.1 1.1 0 0 0-.72-1.01 1.1 1.1 0 0 0-1.21.22l-.04.04a1.33 1.33 0 1 1-1.88-1.88l.04-.04a1.1 1.1 0 0 0 .22-1.21 1.1 1.1 0 0 0-1.01-.67h-.11a1.33 1.33 0 0 1 0-2.66h.06a1.1 1.1 0 0 0 1.01-.72 1.1 1.1 0 0 0-.22-1.21l-.04-.04a1.33 1.33 0 1 1 1.88-1.88l.04.04a1.1 1.1 0 0 0 1.21.22h.05a1.1 1.1 0 0 0 .67-1.01v-.11a1.33 1.33 0 0 1 2.66 0v.06a1.1 1.1 0 0 0 .67 1.01 1.1 1.1 0 0 0 1.21-.22l.04-.04a1.33 1.33 0 1 1 1.88 1.88l-.04.04a1.1 1.1 0 0 0-.22 1.21v.05a1.1 1.1 0 0 0 1.01.67h.11a1.33 1.33 0 0 1 0 2.66h-.06a1.1 1.1 0 0 0-1.01.67Z" />
     </Svg>
   );
 }
@@ -176,8 +177,8 @@ export function MoonIcon(props: IconProps) {
 export function VerticalLayoutIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <rect x="3" y="1.5" width="10" height="13" rx="1.5" />
-      <path d="M5.75 4.8h4.5M5.75 8h4.5M5.75 11.2h4.5" />
+      <rect x="3" y="2" width="10" height="12" rx="1.5" />
+      <path d="M3 6h10M3 10h10" />
     </Svg>
   );
 }
