@@ -152,7 +152,7 @@ export default function BookmarkItem(props: BookmarkItemProps) {
           ) : props.type === 'folder' ? (
             <FolderIcon size={16} className="bookmark-item-svg" />
           ) : (
-            <BookmarkIcon size={15} className="bookmark-item-svg" />
+            <BookmarkIcon size={16} className="bookmark-item-svg" />
           )}
         </span>
         <span className="bookmark-item-text">{renderTitle(props.title, props.highlight)}</span>
