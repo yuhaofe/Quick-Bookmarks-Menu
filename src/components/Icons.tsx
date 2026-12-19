@@ -63,7 +63,7 @@ export function ArrowLeftIcon(props: IconProps) {
 
 export function ChevronRightIcon(props: IconProps) {
   return (
-    <Svg {...props}>
+    <Svg {...props} strokePx={1.45}>
       <path d="M5.75 3.25 10.5 8l-4.75 4.75" />
     </Svg>
   );
@@ -71,7 +71,7 @@ export function ChevronRightIcon(props: IconProps) {
 
 export function ChevronDownIcon(props: IconProps) {
   return (
-    <Svg {...props}>
+    <Svg {...props} strokePx={1.45}>
       <path d="M3.25 5.75 8 10.5l4.75-4.75" />
     </Svg>
   );
@@ -87,7 +87,7 @@ export function XIcon(props: IconProps) {
 
 export function BookmarkIcon(props: IconProps) {
   return (
-    <Svg {...props}>
+    <Svg {...props} strokePx={1.5}>
       <path d="M3.5 3.75A1.75 1.75 0 0 1 5.25 2h5.5A1.75 1.75 0 0 1 12.5 3.75v9.15a.65.65 0 0 1-1.03.52L8.4 11.2a.7.7 0 0 0-.8 0l-3.07 2.22a.65.65 0 0 1-1.03-.52Z" />
     </Svg>
   );
