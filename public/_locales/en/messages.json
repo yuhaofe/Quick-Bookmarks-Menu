@@ -125,6 +125,39 @@
   "scroll_layout_x": {
     "message": "Horizontal"
   },
+  "font_size": {
+    "message": "Font size"
+  },
+  "font_family": {
+    "message": "Font"
+  },
+  "font_preset_default": {
+    "message": "Default"
+  },
+  "font_preset_yahei": {
+    "message": "Microsoft YaHei"
+  },
+  "font_preset_segoe": {
+    "message": "Segoe UI"
+  },
+  "font_preset_noto": {
+    "message": "Noto Sans"
+  },
+  "font_preset_serif": {
+    "message": "Serif"
+  },
+  "font_preset_mono": {
+    "message": "Monospace"
+  },
+  "font_preset_custom": {
+    "message": "Custom…"
+  },
+  "font_custom_placeholder": {
+    "message": "Font name, e.g. MiSans"
+  },
+  "font_preview_sample": {
+    "message": "AaBbCc Bookmarks 123"
+  },
   "show_hidden": {
     "message": "Show hidden"
   },

@@ -17,6 +17,7 @@ import {
 } from '../../utils/config';
 import { applyPopupWidth, calcPopupLayout, countVisibleItems } from '../../utils/layout';
 import { applyTheme } from '../../utils/theme';
+import { applyTypography } from '../../utils/typography';
 import './Popup.scss';
 
 interface PopupProps {
@@ -140,6 +141,7 @@ loadStorage()
     });
     applyPopupWidth(layout.width);
     applyTheme(storage.preferences.appearance.theme);
+    applyTypography(storage.preferences.appearance);
 
     const app = document.getElementById('app');
     if (app) {

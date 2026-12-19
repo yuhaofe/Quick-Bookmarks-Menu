@@ -13,8 +13,10 @@
       height: 24px;
       padding: 0 6px;
       gap: 6px;
+      font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 500;
+      line-height: 16px;
       color: var(--text-muted);
 
       &:hover {
@@ -40,9 +42,9 @@
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text-primary);
-  font-family: inherit;
-  font-size: 13px;
-  line-height: 18px;
+  font-family: var(--bookmark-font-family);
+  font-size: var(--bookmark-font-size);
+  line-height: var(--bookmark-line-height);
   cursor: pointer;
   transition: background-color var(--motion-hover), color var(--motion-hover);
 

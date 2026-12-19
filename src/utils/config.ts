@@ -1,3 +1,15 @@
+import {
+  DEFAULT_FONT_FAMILY,
+  DEFAULT_FONT_SIZE,
+  FONT_FAMILY_PRESETS,
+  type FontFamilyPreset,
+  type FontSizeOption,
+  normalizeFontSize,
+  sanitizeFontFamily,
+} from './typography';
+
+export type { FontFamilyPreset, FontSizeOption };
+
 export const STORAGE_SCHEMA_VERSION = 2;
 export const DEFAULT_STARTUP_COUNT = 18;
 
@@ -21,8 +33,10 @@ export interface NavigationPreferences {
 export interface AppearancePreferences {
   theme: ThemeMode;
   layout: LayoutMode;
+  fontFamily: FontFamilyPreset;
+  customFontFamily: string;
+  fontSize: FontSizeOption;
   // Future extension slots (not exposed in UI yet):
-  // fontSize?: number;
   // rowsPerColumn?: number; // default 18
   // columnWidth?: number;   // default 200
 }
@@ -96,6 +110,9 @@ export const DEFAULT_PREFERENCES: Readonly<PreferencesV2> = {
   appearance: {
     theme: 'auto',
     layout: 'y',
+    fontFamily: DEFAULT_FONT_FAMILY,
+    customFontFamily: '',
+    fontSize: DEFAULT_FONT_SIZE,
   },
   visibility: {
     showHidden: false,
@@ -222,6 +239,9 @@ function isSamePreferences(a: unknown, b: PreferencesV2): boolean {
     isRecord(appearance) &&
     Object.is(appearance.theme, b.appearance.theme) &&
     Object.is(appearance.layout, b.appearance.layout) &&
+    Object.is(appearance.fontFamily, b.appearance.fontFamily) &&
+    Object.is(appearance.customFontFamily, b.appearance.customFontFamily) &&
+    Object.is(appearance.fontSize, b.appearance.fontSize) &&
     isRecord(visibility) &&
     Object.is(visibility.showHidden, b.visibility.showHidden)
   );
@@ -290,6 +310,9 @@ export function migrateV1ToV2(stored: Record<string, unknown> | null | undefined
       appearance: {
         theme: pick(source.theme, ['auto', 'light', 'dark'], DEFAULT_PREFERENCES.appearance.theme),
         layout: pick(source.scroll, ['x', 'y'], DEFAULT_PREFERENCES.appearance.layout),
+        fontFamily: DEFAULT_PREFERENCES.appearance.fontFamily,
+        customFontFamily: DEFAULT_PREFERENCES.appearance.customFontFamily,
+        fontSize: DEFAULT_PREFERENCES.appearance.fontSize,
       },
       visibility: {
         showHidden:
@@ -359,6 +382,13 @@ export function normalizeStorageV2(
           ['x', 'y'],
           DEFAULT_PREFERENCES.appearance.layout,
         ),
+        fontFamily: pick(
+          rawAppearance.fontFamily,
+          FONT_FAMILY_PRESETS,
+          DEFAULT_PREFERENCES.appearance.fontFamily,
+        ),
+        customFontFamily: sanitizeFontFamily(rawAppearance.customFontFamily),
+        fontSize: normalizeFontSize(rawAppearance.fontSize),
       },
       visibility: {
         showHidden:

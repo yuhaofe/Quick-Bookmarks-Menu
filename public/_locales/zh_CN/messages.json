@@ -125,6 +125,39 @@
   "scroll_layout_x": {
     "message": "横向"
   },
+  "font_size": {
+    "message": "字号"
+  },
+  "font_family": {
+    "message": "字体"
+  },
+  "font_preset_default": {
+    "message": "默认"
+  },
+  "font_preset_yahei": {
+    "message": "微软雅黑"
+  },
+  "font_preset_segoe": {
+    "message": "Segoe UI"
+  },
+  "font_preset_noto": {
+    "message": "思源黑体"
+  },
+  "font_preset_serif": {
+    "message": "衬线"
+  },
+  "font_preset_mono": {
+    "message": "等宽"
+  },
+  "font_preset_custom": {
+    "message": "自定义…"
+  },
+  "font_custom_placeholder": {
+    "message": "输入字体名，如 MiSans"
+  },
+  "font_preview_sample": {
+    "message": "AaBbCc 书签预览 123"
+  },
   "show_hidden": {
     "message": "显示隐藏项"
   },
