@@ -1,4 +1,7 @@
+import { useContext, useMemo } from 'preact/hooks';
 import { ITEM_HEIGHT, type PopupLayout } from '../../utils/layout';
+import { sortBookmarks } from '../../utils/sort';
+import { StoreContext } from '../ContextWrapper';
 import BookmarkItem from './BookmarkItem';
 import './BookmarkList.scss';
 
@@ -13,7 +16,15 @@ export interface BookmarkListProps {
 }
 
 export default function BookmarkList(props: BookmarkListProps) {
+  const { preferences } = useContext(StoreContext);
   const isEmpty = props.list.length === 0;
+  const sortOrder = preferences.navigation.sortOrder;
+  const displayedItems = useMemo(() => {
+    if (props.viewType === 'search') {
+      return props.list;
+    }
+    return sortBookmarks(props.list, sortOrder);
+  }, [props.list, props.viewType, sortOrder]);
   const gridStyle = props.horiz
     ? {
         width: `${props.layout.contentWidth}px`,
@@ -54,7 +65,7 @@ export default function BookmarkList(props: BookmarkListProps) {
       className={`bookmark-list bookmark-list-${props.horiz ? 'horiz' : 'vert'}${props.horiz && props.layout.columns > 1 ? ' has-dividers' : ''} ${props.active ? 'show-grid' : 'hide'}`}
       style={props.active ? gridStyle : undefined}
     >
-      {props.list.map((item) => (
+      {displayedItems.map((item) => (
         <BookmarkItem
           id={item.id}
           title={item.title}

@@ -104,6 +104,21 @@
   "startup_folder_hint": {
     "message": "Click the current folder name at the top to change"
   },
+  "sort_order": {
+    "message": "Sort order"
+  },
+  "sort_default": {
+    "message": "Default"
+  },
+  "sort_recent": {
+    "message": "Recently added"
+  },
+  "sort_name": {
+    "message": "Name"
+  },
+  "sort_reverse": {
+    "message": "Reverse"
+  },
   "color_theme": {
     "message": "Theme"
   },
