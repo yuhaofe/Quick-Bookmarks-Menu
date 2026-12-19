@@ -128,6 +128,18 @@
   "font_size": {
     "message": "字号"
   },
+  "font_size_s": {
+    "message": "小"
+  },
+  "font_size_m": {
+    "message": "中"
+  },
+  "font_size_l": {
+    "message": "大"
+  },
+  "font_size_xl": {
+    "message": "特大"
+  },
   "font_family": {
     "message": "字体"
   },

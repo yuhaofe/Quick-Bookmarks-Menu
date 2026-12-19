@@ -128,6 +128,18 @@
   "font_size": {
     "message": "Font size"
   },
+  "font_size_s": {
+    "message": "S"
+  },
+  "font_size_m": {
+    "message": "M"
+  },
+  "font_size_l": {
+    "message": "L"
+  },
+  "font_size_xl": {
+    "message": "XL"
+  },
   "font_family": {
     "message": "Font"
   },

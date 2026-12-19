@@ -150,9 +150,17 @@ export default function OptionsPage() {
     },
   ];
 
+  const fontSizeLabelKeys: Record<FontSizeOption, string> = {
+    12: 'font_size_s',
+    13: 'font_size_m',
+    14: 'font_size_l',
+    15: 'font_size_xl',
+  };
+
   const fontSizeOptions = FONT_SIZE_OPTIONS.map((size) => ({
     value: String(size),
-    label: String(size),
+    label: chrome.i18n.getMessage(fontSizeLabelKeys[size]),
+    title: `${size}px`,
   }));
 
   const fontPresetOptions: { value: FontFamilyPreset; label: string }[] = [
