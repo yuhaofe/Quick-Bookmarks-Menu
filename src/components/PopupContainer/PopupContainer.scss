@@ -21,10 +21,14 @@
     overflow-y: auto;
     width: 320px;
 
-    &::-webkit-scrollbar {
-      display: initial;
-      width: 4px;
+    &::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
     }
+  }
+
+  &::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
   }
 
   &::-webkit-scrollbar-track {
@@ -33,16 +37,10 @@
 
   &::-webkit-scrollbar-thumb {
     border-radius: var(--radius-full);
+    background: transparent;
+  }
+
+  &[scroll]::-webkit-scrollbar-thumb {
     background: var(--scrollbar-thumb);
-  }
-
-  &::-webkit-scrollbar {
-    display: none;
-    width: 4px;
-    height: 4px;
-  }
-
-  &[scroll]::-webkit-scrollbar {
-    display: initial !important;
   }
 }
