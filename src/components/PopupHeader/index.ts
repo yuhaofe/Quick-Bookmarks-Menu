@@ -1,1 +1,1 @@
-export { default } from './PopupHeader';
+export { default, type SearchInputActions } from './PopupHeader';

@@ -1,5 +1,5 @@
 import { render } from 'preact';
-import { useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import ContextMenu from '../../components/ContextMenu';
 import ContextWrapper, {
   type Message,
@@ -8,7 +8,7 @@ import ContextWrapper, {
 } from '../../components/ContextWrapper';
 import PopupContainer from '../../components/PopupContainer';
 import PopupFooter from '../../components/PopupFooter';
-import PopupHeader from '../../components/PopupHeader';
+import PopupHeader, { type SearchInputActions } from '../../components/PopupHeader';
 import {
   initStorage,
   loadStorage,
@@ -25,6 +25,7 @@ import {
   type FolderOpenTarget,
   openFolderUrls,
 } from '../../utils/folder';
+import { clearKeyboardNavigation } from '../../utils/interaction';
 import { applyPopupWidth, calcPopupLayout, countVisibleItems } from '../../utils/layout';
 import { applyTheme } from '../../utils/theme';
 import { applyTypography } from '../../utils/typography';
@@ -45,10 +46,30 @@ function Popup(props: PopupProps) {
   const [lastFolderId, setLastFolderId] = useState(props.storage.state.startup.folderId);
   const [msgs, setMsgs] = useState<Message[]>([]);
   const [pendingOpenFolder, setPendingOpenFolder] = useState<PendingOpenFolder | null>(null);
+  const [parentFolderId, setParentFolderId] = useState<string | null>(null);
+  const searchActionsRef = useRef<SearchInputActions | null>(null);
+  const focusFirstResultRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    window.addEventListener('pointermove', clearKeyboardNavigation, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', clearKeyboardNavigation);
+    };
+  }, []);
+
+  const blurActiveListItem = () => {
+    if (
+      document.activeElement instanceof HTMLElement &&
+      document.activeElement.closest('.bookmark-list')
+    ) {
+      document.activeElement.blur();
+    }
+  };
 
   const navigate = (type: Page['type'], key: Page['key']) => {
     if (type === 'folder') {
       setLastFolderId(key);
+      blurActiveListItem();
     } else if (page.type === 'folder') {
       setLastFolderId(page.key);
     }
@@ -58,9 +79,40 @@ function Popup(props: PopupProps) {
 
   const goBack = () => {
     const target = lastFolderId || state.startup.folderId || preferences.navigation.rootId || '0';
+    blurActiveListItem();
     setPendingOpenFolder(null);
     setPage({ type: 'folder', key: target });
   };
+
+  const handleParentFolderChange = useCallback((nextParentId: string | null) => {
+    setParentFolderId(nextParentId);
+  }, []);
+
+  const handleFocusFirstResult = useCallback(() => {
+    focusFirstResultRef.current?.();
+  }, []);
+
+  const handleFocusSearchInput = useCallback((appendChar?: string) => {
+    searchActionsRef.current?.focus(appendChar);
+  }, []);
+
+  const handleGoParent = useCallback(() => {
+    if (page.type === 'folder') {
+      if (parentFolderId) {
+        navigate('folder', parentFolderId);
+      }
+      return;
+    }
+    if (page.type === 'hidden') {
+      goBack();
+    }
+  }, [
+    page.type,
+    parentFolderId,
+    lastFolderId,
+    state.startup.folderId,
+    preferences.navigation.rootId,
+  ]);
 
   const notify = (msg: Message) => {
     setMsgs((prev) => [...prev, msg]);
@@ -171,8 +223,22 @@ function Popup(props: PopupProps) {
         pendingOpenFolder={pendingOpenFolder}
         onConfirmOpenFolder={confirmOpenFolder}
         onCancelOpenFolder={cancelOpenFolder}
+        onParentFolderChange={handleParentFolderChange}
+        onFocusFirstResult={handleFocusFirstResult}
+        searchActionsRef={searchActionsRef}
       />
-      <PopupContainer page={page} hidden={state.hiddenIds} initialItems={props.initialItems} />
+      <PopupContainer
+        page={page}
+        hidden={state.hiddenIds}
+        initialItems={props.initialItems}
+        focusFirstResultRef={focusFirstResultRef}
+        onFocusSearchInput={handleFocusSearchInput}
+        onGoParent={
+          (page.type === 'folder' && parentFolderId) || page.type === 'hidden'
+            ? handleGoParent
+            : undefined
+        }
+      />
       <PopupFooter page={page} goBack={goBack} />
       <ContextMenu />
     </ContextWrapper>

@@ -95,6 +95,12 @@
   "do_not_close_both": {
     "message": "全部"
   },
+  "keyboard_shortcuts": {
+    "message": "快捷键"
+  },
+  "keyboard_shortcuts_hint": {
+    "message": "设置打开弹窗的浏览器快捷键"
+  },
   "hover_enter": {
     "message": "悬停展开"
   },

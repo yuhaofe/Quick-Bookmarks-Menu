@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { faviconURL } from './url';
+import { faviconURL, getShortcutsSettingsUrl } from './url';
 
 describe('faviconURL', () => {
   it('builds a chrome _favicon URL with pageUrl and size=32', () => {
@@ -19,5 +19,16 @@ describe('faviconURL', () => {
     expect(parsed.searchParams.get('size')).toBe('32');
 
     vi.unstubAllGlobals();
+  });
+});
+
+describe('getShortcutsSettingsUrl', () => {
+  it('returns browser-specific shortcuts URL for Edge and Chrome', () => {
+    expect(getShortcutsSettingsUrl('Mozilla/5.0 Edg/135.0.0.0')).toBe(
+      'edge://extensions/shortcuts',
+    );
+    expect(getShortcutsSettingsUrl('Mozilla/5.0 Chrome/135.0.0.0 Safari/537.36')).toBe(
+      'chrome://extensions/shortcuts',
+    );
   });
 });

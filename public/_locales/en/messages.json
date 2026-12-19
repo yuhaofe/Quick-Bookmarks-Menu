@@ -95,6 +95,12 @@
   "do_not_close_both": {
     "message": "Both"
   },
+  "keyboard_shortcuts": {
+    "message": "Keyboard shortcuts"
+  },
+  "keyboard_shortcuts_hint": {
+    "message": "Set the browser shortcut to open this popup"
+  },
   "hover_enter": {
     "message": "Hover to open"
   },
