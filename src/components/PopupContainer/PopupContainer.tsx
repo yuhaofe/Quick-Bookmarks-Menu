@@ -180,6 +180,15 @@ const useBookmarks = (
   return lists;
 };
 
+interface ScrollThumbState {
+  overflow: boolean;
+  size: number;
+  offset: number;
+}
+
+const SCROLLBAR_INSET = 3;
+const SCROLLBAR_MIN_THUMB = 24;
+
 interface PopupContainerProps {
   page: Page;
   hidden: string[];
@@ -189,6 +198,8 @@ interface PopupContainerProps {
 export default function PopupContainer(props: PopupContainerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const hideScrollRef = useRef<number | null>(null);
+  const [thumb, setThumb] = useState<ScrollThumbState>({ overflow: false, size: 0, offset: 0 });
+  const [scrolling, setScrolling] = useState(false);
   const lists = useBookmarks(props.page, props.hidden, props.initialItems, () => {
     containerRef.current?.scrollTo(0, 0);
   });
@@ -208,10 +219,60 @@ export default function PopupContainer(props: PopupContainerProps) {
     itemCount: visibleItemCount,
   });
 
+  const isHorizontal = props.page.type !== 'options' && layout.horiz;
+  const isOptions = props.page.type === 'options';
+
+  const syncThumb = () => {
+    const el = containerRef.current;
+    if (!el) {
+      return;
+    }
+    const clientLen = isHorizontal ? el.clientWidth : el.clientHeight;
+    const scrollLen = isHorizontal ? el.scrollWidth : el.scrollHeight;
+    const scrollPos = isHorizontal ? el.scrollLeft : el.scrollTop;
+    const overflow = scrollLen > clientLen + 1;
+    if (!overflow) {
+      setThumb((prev) => (prev.overflow ? { overflow: false, size: 0, offset: 0 } : prev));
+      return;
+    }
+    const trackLen = Math.max(0, clientLen - SCROLLBAR_INSET * 2);
+    const size = Math.max(
+      SCROLLBAR_MIN_THUMB,
+      Math.min(trackLen, (clientLen / scrollLen) * trackLen),
+    );
+    const maxScroll = scrollLen - clientLen;
+    const offset =
+      SCROLLBAR_INSET + (maxScroll > 0 ? (scrollPos / maxScroll) * (trackLen - size) : 0);
+    setThumb((prev) =>
+      prev.overflow && Math.abs(prev.size - size) < 0.5 && Math.abs(prev.offset - offset) < 0.5
+        ? prev
+        : { overflow: true, size, offset },
+    );
+  };
+
   // Keep <html> and <body> pinned to the computed popup width so Chromium never sticks at 300px
   useLayoutEffect(() => {
     applyPopupWidth(layout.width);
   }, [layout.width]);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) {
+      return;
+    }
+    const rafId = window.requestAnimationFrame(syncThumb);
+    const observer = new ResizeObserver(() => {
+      syncThumb();
+    });
+    observer.observe(el);
+    if (el.firstElementChild) {
+      observer.observe(el.firstElementChild);
+    }
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
+  }, [isHorizontal, isOptions, layout.width, layout.listHeight, visibleItemCount, props.page]);
 
   useEffect(() => {
     return () => {
@@ -229,45 +290,58 @@ export default function PopupContainer(props: PopupContainerProps) {
   };
 
   const onScroll = () => {
-    containerRef.current?.setAttribute('scroll', '');
+    syncThumb();
+    setScrolling(true);
     if (hideScrollRef.current !== null) {
       window.clearTimeout(hideScrollRef.current);
     }
     hideScrollRef.current = window.setTimeout(() => {
-      containerRef.current?.removeAttribute('scroll');
+      setScrolling(false);
       hideScrollRef.current = null;
-    }, 500);
+    }, 600);
   };
 
-  const containerStyle =
-    props.page.type === 'options'
-      ? { width: `${layout.width}px` }
-      : { width: `${layout.width}px`, height: `${layout.listHeight ?? 0}px` };
+  const containerStyle = isOptions
+    ? { width: `${layout.width}px` }
+    : { width: `${layout.width}px`, height: `${layout.listHeight ?? 0}px` };
+
+  const thumbStyle = isHorizontal
+    ? { width: `${thumb.size}px`, transform: `translateX(${thumb.offset}px)` }
+    : { height: `${thumb.size}px`, transform: `translateY(${thumb.offset}px)` };
 
   return (
-    <main
-      className={`popup-container popup-container-${props.page.type === 'options' ? 'options' : layout.horiz ? 'horiz' : 'vert'}`}
-      style={containerStyle}
-      onScroll={onScroll}
-      onWheel={onWheel}
-      ref={containerRef}
-    >
-      {props.page.type === 'options' ? (
-        <OptionsPage />
-      ) : (
-        lists.map((list) => (
-          <BookmarkListComponent
-            key={`${list.type}:${list.type === 'folder' ? list.key : ''}`}
-            active={list.active}
-            horiz={layout.horiz}
-            list={list.items}
-            hidden={props.hidden}
-            layout={layout}
-            viewType={list.type}
-            query={list.type === 'search' ? list.key : undefined}
-          />
-        ))
+    <div className="popup-container-wrap">
+      <main
+        className={`popup-container popup-container-${isOptions ? 'options' : isHorizontal ? 'horiz' : 'vert'}`}
+        style={containerStyle}
+        onScroll={onScroll}
+        onWheel={onWheel}
+        ref={containerRef}
+      >
+        {isOptions ? (
+          <OptionsPage />
+        ) : (
+          lists.map((list) => (
+            <BookmarkListComponent
+              key={`${list.type}:${list.type === 'folder' ? list.key : ''}`}
+              active={list.active}
+              horiz={layout.horiz}
+              list={list.items}
+              hidden={props.hidden}
+              layout={layout}
+              viewType={list.type}
+              query={list.type === 'search' ? list.key : undefined}
+            />
+          ))
+        )}
+      </main>
+      {thumb.overflow && (
+        <div
+          className={`overlay-scrollbar ${isHorizontal ? 'is-horizontal' : 'is-vertical'}${scrolling ? ' is-visible' : isOptions ? ' is-hint' : ''}`}
+          style={thumbStyle}
+          aria-hidden="true"
+        />
       )}
-    </main>
+    </div>
   );
 }

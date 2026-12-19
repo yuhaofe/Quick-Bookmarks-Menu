@@ -1,9 +1,18 @@
+.popup-container-wrap {
+  position: relative;
+
+  &:hover .overlay-scrollbar {
+    opacity: 1;
+  }
+}
+
 .popup-container {
   position: relative;
   max-width: 800px;
   min-width: 320px;
   max-height: 532px;
   background-color: var(--surface-canvas);
+  scrollbar-width: none;
 
   &-horiz {
     overflow-x: auto;
@@ -20,27 +29,41 @@
     overflow-x: hidden;
     overflow-y: auto;
     width: 320px;
-
-    &::-webkit-scrollbar-thumb {
-      background: var(--scrollbar-thumb);
-    }
   }
 
   &::-webkit-scrollbar {
-    width: 4px;
-    height: 4px;
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+.overlay-scrollbar {
+  position: absolute;
+  border-radius: var(--radius-full);
+  background-color: var(--scrollbar-thumb);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+  z-index: 10;
+
+  &.is-vertical {
+    top: 0;
+    right: 2px;
+    width: 3px;
   }
 
-  &::-webkit-scrollbar-track {
-    background: transparent;
+  &.is-horizontal {
+    left: 0;
+    bottom: 2px;
+    height: 3px;
   }
 
-  &::-webkit-scrollbar-thumb {
-    border-radius: var(--radius-full);
-    background: transparent;
+  &.is-hint {
+    opacity: 0.72;
   }
 
-  &[scroll]::-webkit-scrollbar-thumb {
-    background: var(--scrollbar-thumb);
+  &.is-visible {
+    opacity: 1;
   }
 }
