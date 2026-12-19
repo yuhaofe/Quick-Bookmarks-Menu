@@ -5,6 +5,7 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
   FolderIcon,
+  PencilIcon,
   SearchIcon,
   SettingsIcon,
 } from './Icons';
@@ -32,6 +33,7 @@ describe('Icons', () => {
         <SearchIcon size={18} />
         <BookmarkIcon size={16} />
         <SettingsIcon size={16} />
+        <PencilIcon size={15} />
       </>,
       container,
     );
@@ -41,5 +43,8 @@ describe('Icons', () => {
     expect(svgs[2]?.getAttribute('stroke-width')).toBe('1.47');
     expect(svgs[3]?.getAttribute('stroke-width')).toBe('1.5');
     expect(svgs[4]?.getAttribute('stroke-width')).toBe('1.5');
+    expect(svgs[5]?.getAttribute('stroke-width')).toBe('1.76');
+    expect(svgs[5]?.getAttribute('stroke-linecap')).toBe('round');
+    expect(svgs[5]?.getAttribute('stroke-linejoin')).toBe('round');
   });
 });

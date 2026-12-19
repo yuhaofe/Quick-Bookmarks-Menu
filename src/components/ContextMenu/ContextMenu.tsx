@@ -1,7 +1,21 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { canEditBookmarkNode } from '../../utils/edit';
 import { collectFolderBookmarkUrls, type FolderOpenTarget } from '../../utils/folder';
-import { FolderOpenContext, HideContext, NotifyContext, StoreContext } from '../ContextWrapper';
-import { AppWindowIcon, CopyIcon, ExternalLinkIcon, EyeIcon, EyeOffIcon } from '../Icons';
+import {
+  FolderOpenContext,
+  HideContext,
+  NavContext,
+  NotifyContext,
+  StoreContext,
+} from '../ContextWrapper';
+import {
+  AppWindowIcon,
+  CopyIcon,
+  ExternalLinkIcon,
+  EyeIcon,
+  EyeOffIcon,
+  PencilIcon,
+} from '../Icons';
 import './ContextMenu.scss';
 
 interface Bookmark {
@@ -9,6 +23,7 @@ interface Bookmark {
   title: string;
   url?: string;
   active: boolean;
+  canEdit: boolean;
   openableCount?: number;
 }
 
@@ -23,6 +38,7 @@ const VIEWPORT_PADDING = 6;
 
 export default function ContextMenu() {
   const notify = useContext(NotifyContext);
+  const navigate = useContext(NavContext);
   const setItemHide = useContext(HideContext);
   const openFolderBatch = useContext(FolderOpenContext);
   const { preferences, state } = useContext(StoreContext);
@@ -35,7 +51,12 @@ export default function ContextMenu() {
     sortOrder: preferences.navigation.sortOrder,
   };
 
-  const [bookmark, setBookmark] = useState<Bookmark>({ id: '0', title: '', active: true });
+  const [bookmark, setBookmark] = useState<Bookmark>({
+    id: '0',
+    title: '',
+    active: true,
+    canEdit: false,
+  });
   const [anchor, setAnchor] = useState<MenuAnchor>({ point: [0, 0], seq: 0 });
   const [pos, setPos] = useState<Position>([0, 0]);
   const [show, setShow] = useState(false);
@@ -69,7 +90,13 @@ export default function ContextMenu() {
       if (!first) {
         return;
       }
-      setBookmark({ id: first.id, title: first.title, url: first.url, active });
+      setBookmark({
+        id: first.id,
+        title: first.title,
+        url: first.url,
+        active,
+        canEdit: canEditBookmarkNode(first),
+      });
       if (!first.url) {
         chrome.bookmarks
           .getChildren(first.id)
@@ -117,7 +144,7 @@ export default function ContextMenu() {
     const nextX = Math.min(Math.max(VIEWPORT_PADDING, anchor.point[0]), maxX);
     const nextY = Math.min(Math.max(VIEWPORT_PADDING, anchor.point[1]), maxY);
     setPos((prev) => (prev[0] === nextX && prev[1] === nextY ? prev : [nextX, nextY]));
-  }, [show, anchor, bookmark.id, bookmark.url]);
+  }, [show, anchor, bookmark.id, bookmark.url, bookmark.canEdit]);
 
   useEffect(() => {
     const handleBlur = () => {
@@ -182,6 +209,10 @@ export default function ContextMenu() {
     void openFolderBatch(bookmark.id, bookmark.title, target);
   };
 
+  const handleEditClick = () => {
+    navigate('edit', bookmark.id);
+  };
+
   return (
     <div
       className={`context-menu ${show ? 'show-flex' : 'hide'}`}
@@ -244,6 +275,17 @@ export default function ContextMenu() {
           </button>
           <div className="divider" role="separator" />
         </>
+      )}
+      {bookmark.canEdit && (
+        <button
+          type="button"
+          role="menuitem"
+          className="context-menu-btn"
+          onClick={handleEditClick}
+        >
+          <PencilIcon size={15} className="context-menu-icon" />
+          <span>{chrome.i18n.getMessage('menu_edit')}</span>
+        </button>
       )}
       <button type="button" role="menuitem" className="context-menu-btn" onClick={handleHideClick}>
         {bookmark.active ? (

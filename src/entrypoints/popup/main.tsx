@@ -7,6 +7,7 @@ import ContextWrapper, {
   type PendingOpenFolder,
 } from '../../components/ContextWrapper';
 import PopupContainer from '../../components/PopupContainer';
+import type { BookmarkEditSavedInfo } from '../../components/PopupContainer/EditBookmarkPage';
 import PopupFooter from '../../components/PopupFooter';
 import PopupHeader, { type SearchInputActions } from '../../components/PopupHeader';
 import {
@@ -47,6 +48,8 @@ function Popup(props: PopupProps) {
   const [msgs, setMsgs] = useState<Message[]>([]);
   const [pendingOpenFolder, setPendingOpenFolder] = useState<PendingOpenFolder | null>(null);
   const [parentFolderId, setParentFolderId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const editReturnPageRef = useRef<Page | null>(null);
   const searchActionsRef = useRef<SearchInputActions | null>(null);
   const focusFirstResultRef = useRef<(() => void) | null>(null);
 
@@ -67,21 +70,72 @@ function Popup(props: PopupProps) {
   };
 
   const navigate = (type: Page['type'], key: Page['key']) => {
-    if (type === 'folder') {
+    if (type === 'edit') {
+      if (page.type !== 'edit') {
+        editReturnPageRef.current = page;
+      }
+      setEditTitle(chrome.i18n.getMessage('edit_bookmark_title'));
+      blurActiveListItem();
+    } else if (type === 'folder') {
+      editReturnPageRef.current = null;
       setLastFolderId(key);
       blurActiveListItem();
-    } else if (page.type === 'folder') {
-      setLastFolderId(page.key);
+    } else {
+      editReturnPageRef.current = null;
+      if (page.type === 'folder') {
+        setLastFolderId(page.key);
+      }
     }
     setPendingOpenFolder(null);
     setPage({ type, key });
   };
 
   const goBack = () => {
+    if (page.type === 'edit' && editReturnPageRef.current) {
+      const returnPage = editReturnPageRef.current;
+      editReturnPageRef.current = null;
+      setPendingOpenFolder(null);
+      setPage(returnPage);
+      return;
+    }
+    editReturnPageRef.current = null;
     const target = lastFolderId || state.startup.folderId || preferences.navigation.rootId || '0';
     blurActiveListItem();
     setPendingOpenFolder(null);
     setPage({ type: 'folder', key: target });
+  };
+
+  const handleEditHeaderTitleChange = useCallback((nextTitle: string) => {
+    setEditTitle(nextTitle);
+  }, []);
+
+  const handleEditSaved = (info: BookmarkEditSavedInfo) => {
+    const undo = async () => {
+      clearMsg();
+      try {
+        await chrome.bookmarks.update(info.id, info.undoChanges);
+        notify({
+          target: info.undoChanges.title ?? info.title,
+          action: chrome.i18n.getMessage('edit_undone'),
+        });
+      } catch {
+        notify({
+          target: info.title,
+          action: chrome.i18n.getMessage('edit_save_failed'),
+        });
+      }
+    };
+
+    goBack();
+    setMsgs([
+      {
+        target: info.title,
+        action: chrome.i18n.getMessage('edit_saved'),
+        actionLabel: chrome.i18n.getMessage('undo'),
+        onAction: () => void undo(),
+        durationMs: 5000,
+      },
+    ]);
   };
 
   const handleParentFolderChange = useCallback((nextParentId: string | null) => {
@@ -226,6 +280,7 @@ function Popup(props: PopupProps) {
         onParentFolderChange={handleParentFolderChange}
         onFocusFirstResult={handleFocusFirstResult}
         searchActionsRef={searchActionsRef}
+        editTitle={editTitle}
       />
       <PopupContainer
         page={page}
@@ -238,6 +293,9 @@ function Popup(props: PopupProps) {
             ? handleGoParent
             : undefined
         }
+        onEditHeaderTitleChange={handleEditHeaderTitleChange}
+        onEditSaved={handleEditSaved}
+        onEditCancel={goBack}
       />
       <PopupFooter page={page} goBack={goBack} />
       <ContextMenu />

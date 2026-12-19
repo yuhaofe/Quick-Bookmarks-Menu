@@ -236,6 +236,48 @@
   "menu_open_all_window": {
     "message": "Open all in new window"
   },
+  "menu_edit": {
+    "message": "Edit…"
+  },
+  "edit_bookmark_title": {
+    "message": "Edit bookmark"
+  },
+  "edit_folder_title": {
+    "message": "Rename folder"
+  },
+  "edit_name_label": {
+    "message": "Name"
+  },
+  "edit_url_label": {
+    "message": "URL"
+  },
+  "edit_save": {
+    "message": "Save"
+  },
+  "edit_cancel": {
+    "message": "Cancel"
+  },
+  "edit_saved": {
+    "message": "saved"
+  },
+  "edit_undone": {
+    "message": "undone"
+  },
+  "undo": {
+    "message": "Undo"
+  },
+  "edit_folder_name_required": {
+    "message": "Folder name cannot be empty"
+  },
+  "edit_url_invalid": {
+    "message": "Enter a valid full URL (e.g. https://…)"
+  },
+  "edit_save_failed": {
+    "message": "Failed to save changes"
+  },
+  "edit_unavailable": {
+    "message": "This item cannot be edited or was deleted"
+  },
   "folder_empty_openable": {
     "message": "No openable bookmarks"
   },

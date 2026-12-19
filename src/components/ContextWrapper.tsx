@@ -9,13 +9,16 @@ import {
 import type { FolderOpenTarget } from '../utils/folder';
 
 export interface Page {
-  type: 'folder' | 'search' | 'hidden' | 'options';
+  type: 'folder' | 'search' | 'hidden' | 'options' | 'edit';
   key: string;
 }
 
 export interface Message {
   target: string;
   action: string;
+  actionLabel?: string;
+  onAction?: () => void;
+  durationMs?: number;
 }
 
 export interface PendingOpenFolder {
