@@ -35,6 +35,21 @@
   "options_group_visibility": {
     "message": "隐藏项"
   },
+  "options_group_about": {
+    "message": "关于"
+  },
+  "about_version": {
+    "message": "版本"
+  },
+  "about_homepage": {
+    "message": "主页"
+  },
+  "about_github": {
+    "message": "GitHub"
+  },
+  "about_feedback": {
+    "message": "问题反馈"
+  },
   "open_in": {
     "message": "左键打开"
   },

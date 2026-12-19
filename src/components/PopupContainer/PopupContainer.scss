@@ -20,6 +20,11 @@
     overflow-x: hidden;
     overflow-y: auto;
     width: 320px;
+
+    &::-webkit-scrollbar {
+      display: initial;
+      width: 4px;
+    }
   }
 
   &::-webkit-scrollbar-track {

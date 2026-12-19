@@ -13,6 +13,7 @@ import {
   AutoThemeIcon,
   ChevronDownIcon,
   ChevronRightIcon,
+  ExternalLinkIcon,
   HorizontalLayoutIcon,
   MoonIcon,
   SunIcon,
@@ -22,7 +23,12 @@ import SegmentedControl from '../SegmentedControl';
 import ToggleSwitch from '../ToggleSwitch';
 import './OptionsPage.scss';
 
+const HOMEPAGE_URL = 'https://yuhaofe.com/quick-bookmarks-menu';
+const GITHUB_URL = 'https://github.com/yuhaofe/Quick-Bookmarks-Menu';
+const ISSUES_URL = 'https://github.com/yuhaofe/Quick-Bookmarks-Menu/issues';
+
 export default function OptionsPage() {
+  const version = chrome.runtime.getManifest().version;
   const navigate = useContext(NavContext);
   const { preferences, state, updatePreferences, updateState } = useContext(StoreContext);
   const [rootOptions, setRootOptions] = useState<{ name: string; value: string }[]>([
@@ -144,6 +150,10 @@ export default function OptionsPage() {
     applyTheme(theme);
   };
 
+  const openExternal = (url: string) => {
+    void chrome.tabs.create({ url, active: true });
+  };
+
   return (
     <div className="options-page">
       <section className="options-group">
@@ -262,6 +272,37 @@ export default function OptionsPage() {
             <ChevronRightIcon size={15} />
           </span>
         </button>
+      </section>
+
+      <section className="options-group">
+        <h2 className="options-group-title">{chrome.i18n.getMessage('options_group_about')}</h2>
+        <div className="options-row">
+          <span className="options-label">{chrome.i18n.getMessage('about_version')}</span>
+          <span className="options-value-muted options-version">v{version}</span>
+        </div>
+        <button
+          type="button"
+          className="options-link-row"
+          onClick={() => openExternal(HOMEPAGE_URL)}
+        >
+          <span className="options-label">{chrome.i18n.getMessage('about_homepage')}</span>
+          <span className="options-link-meta">
+            <ExternalLinkIcon size={14} />
+          </span>
+        </button>
+        <button type="button" className="options-link-row" onClick={() => openExternal(GITHUB_URL)}>
+          <span className="options-label">{chrome.i18n.getMessage('about_github')}</span>
+          <span className="options-link-meta">
+            <ExternalLinkIcon size={14} />
+          </span>
+        </button>
+        <button type="button" className="options-link-row" onClick={() => openExternal(ISSUES_URL)}>
+          <span className="options-label">{chrome.i18n.getMessage('about_feedback')}</span>
+          <span className="options-link-meta">
+            <ExternalLinkIcon size={14} />
+          </span>
+        </button>
+        <div className="options-about-footer">MIT · yuhaofe</div>
       </section>
     </div>
   );

@@ -35,6 +35,21 @@
   "options_group_visibility": {
     "message": "Visibility"
   },
+  "options_group_about": {
+    "message": "About"
+  },
+  "about_version": {
+    "message": "Version"
+  },
+  "about_homepage": {
+    "message": "Homepage"
+  },
+  "about_github": {
+    "message": "GitHub"
+  },
+  "about_feedback": {
+    "message": "Feedback"
+  },
   "open_in": {
     "message": "Left click"
   },
