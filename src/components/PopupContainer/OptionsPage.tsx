@@ -5,6 +5,7 @@ import {
   type HoverEnterSpeed,
   type LayoutMode,
   type OpenTarget,
+  type SortOrder,
   type ThemeMode,
 } from '../../utils/config';
 import { applyTheme } from '../../utils/theme';
@@ -212,6 +213,21 @@ export default function OptionsPage() {
     void updateState({ startup: { folderId: nextRoot, itemCount: DEFAULT_STARTUP_COUNT } });
   };
 
+  const sortOptions: { value: SortOrder; label: string }[] = [
+    { value: 'default', label: chrome.i18n.getMessage('sort_default') },
+    { value: 'recent', label: chrome.i18n.getMessage('sort_recent') },
+    { value: 'name', label: chrome.i18n.getMessage('sort_name') },
+    { value: 'reverse', label: chrome.i18n.getMessage('sort_reverse') },
+  ];
+
+  const onSortOrderChange = (e: Event) => {
+    if (!(e.currentTarget instanceof HTMLSelectElement)) {
+      return;
+    }
+    const sortOrder = e.currentTarget.value as SortOrder;
+    void updatePreferences({ navigation: { sortOrder } });
+  };
+
   const onThemeChange = (theme: ThemeMode) => {
     void updatePreferences({ appearance: { theme } });
     applyTheme(theme);
@@ -290,6 +306,26 @@ export default function OptionsPage() {
         <div className="options-row" title={chrome.i18n.getMessage('startup_folder_hint')}>
           <span className="options-label">{chrome.i18n.getMessage('startup_folder')}</span>
           <span className="options-value-muted">{startupTitle}</span>
+        </div>
+        <div className="options-row">
+          <label className="options-label" for="sort-order-select">
+            {chrome.i18n.getMessage('sort_order')}
+          </label>
+          <div className="options-select-wrap">
+            <select
+              id="sort-order-select"
+              className="options-select"
+              value={preferences.navigation.sortOrder}
+              onChange={onSortOrderChange}
+            >
+              {sortOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDownIcon size={14} className="options-select-chevron" />
+          </div>
         </div>
       </section>
 

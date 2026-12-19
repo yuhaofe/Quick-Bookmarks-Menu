@@ -104,6 +104,21 @@
   "startup_folder_hint": {
     "message": "点击顶部的当前目录名称即可更改"
   },
+  "sort_order": {
+    "message": "排序方式"
+  },
+  "sort_default": {
+    "message": "默认"
+  },
+  "sort_recent": {
+    "message": "最近添加"
+  },
+  "sort_name": {
+    "message": "名称"
+  },
+  "sort_reverse": {
+    "message": "倒序"
+  },
   "color_theme": {
     "message": "主题"
   },

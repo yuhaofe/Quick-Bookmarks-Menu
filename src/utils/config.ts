@@ -1,3 +1,4 @@
+import { DEFAULT_SORT_ORDER, normalizeSortOrder, type SortOrder } from './sort';
 import {
   DEFAULT_FONT_FAMILY,
   DEFAULT_FONT_SIZE,
@@ -8,7 +9,7 @@ import {
   sanitizeFontFamily,
 } from './typography';
 
-export type { FontFamilyPreset, FontSizeOption };
+export type { FontFamilyPreset, FontSizeOption, SortOrder };
 
 export const STORAGE_SCHEMA_VERSION = 2;
 export const DEFAULT_STARTUP_COUNT = 18;
@@ -28,6 +29,7 @@ export interface OpeningPreferences {
 export interface NavigationPreferences {
   rootId: string;
   hoverEnter: HoverEnterSpeed;
+  sortOrder: SortOrder;
 }
 
 export interface AppearancePreferences {
@@ -106,6 +108,7 @@ export const DEFAULT_PREFERENCES: Readonly<PreferencesV2> = {
   navigation: {
     rootId: '0',
     hoverEnter: 'medium',
+    sortOrder: DEFAULT_SORT_ORDER,
   },
   appearance: {
     theme: 'auto',
@@ -236,6 +239,7 @@ function isSamePreferences(a: unknown, b: PreferencesV2): boolean {
     isRecord(navigation) &&
     Object.is(navigation.rootId, b.navigation.rootId) &&
     Object.is(navigation.hoverEnter, b.navigation.hoverEnter) &&
+    Object.is(navigation.sortOrder, b.navigation.sortOrder) &&
     isRecord(appearance) &&
     Object.is(appearance.theme, b.appearance.theme) &&
     Object.is(appearance.layout, b.appearance.layout) &&
@@ -306,6 +310,7 @@ export function migrateV1ToV2(stored: Record<string, unknown> | null | undefined
           ['off', 'slow', 'medium', 'fast'],
           DEFAULT_PREFERENCES.navigation.hoverEnter,
         ),
+        sortOrder: DEFAULT_PREFERENCES.navigation.sortOrder,
       },
       appearance: {
         theme: pick(source.theme, ['auto', 'light', 'dark'], DEFAULT_PREFERENCES.appearance.theme),
@@ -370,6 +375,7 @@ export function normalizeStorageV2(
           ['off', 'slow', 'medium', 'fast'],
           DEFAULT_PREFERENCES.navigation.hoverEnter,
         ),
+        sortOrder: normalizeSortOrder(rawNavigation.sortOrder),
       },
       appearance: {
         theme: pick(

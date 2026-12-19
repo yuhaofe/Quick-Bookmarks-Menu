@@ -58,6 +58,7 @@ describe('migrateV1ToV2 & normalizeStorageV2', () => {
         navigation: {
           rootId: '2',
           hoverEnter: 'medium',
+          sortOrder: 'default',
         },
         appearance: {
           theme: 'auto',
@@ -105,6 +106,7 @@ describe('migrateV1ToV2 & normalizeStorageV2', () => {
         navigation: {
           rootId: '1',
           hoverEnter: 'fast' as const,
+          sortOrder: 'recent' as const,
         },
         appearance: {
           theme: 'dark' as const,
@@ -268,7 +270,7 @@ describe('storage initialization, migration, and queued updates', () => {
       schemaVersion: 2,
       preferences: {
         opening: { openIn: 'current', openInMiddle: 'new', doNotClose: 'both' },
-        navigation: { rootId: '1', hoverEnter: 'fast' },
+        navigation: { rootId: '1', hoverEnter: 'fast', sortOrder: 'default' },
         appearance: {
           theme: 'dark',
           layout: 'x',
@@ -338,6 +340,7 @@ describe('storage initialization, migration, and queued updates', () => {
     };
 
     const initialized = await initStorage();
+    expect(initialized.preferences.navigation.sortOrder).toBe('default');
     expect(initialized.preferences.appearance).toEqual({
       theme: 'light',
       layout: 'y',
@@ -345,6 +348,17 @@ describe('storage initialization, migration, and queued updates', () => {
       customFontFamily: '',
       fontSize: 13,
     });
+
+    const updatedSort = await updatePreferences({
+      navigation: { sortOrder: 'reverse' },
+    });
+    expect(updatedSort.navigation.sortOrder).toBe('reverse');
+
+    const invalidSort = normalizeStorageV2({
+      schemaVersion: 2,
+      preferences: { navigation: { sortOrder: 'unknown' } },
+    });
+    expect(invalidSort.preferences.navigation.sortOrder).toBe('default');
 
     const updated = await updatePreferences({
       appearance: {
