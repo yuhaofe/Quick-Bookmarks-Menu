@@ -56,6 +56,21 @@
   "open_in_middle": {
     "message": "中键打开"
   },
+  "middle_click_bookmarks": {
+    "message": "书签"
+  },
+  "middle_click_folders": {
+    "message": "文件夹"
+  },
+  "middle_click_folder_off": {
+    "message": "关闭"
+  },
+  "middle_click_folder_tabs": {
+    "message": "打开全部"
+  },
+  "middle_click_folder_window": {
+    "message": "新窗口打开"
+  },
   "open_in_new": {
     "message": "新标签"
   },
@@ -208,6 +223,42 @@
   },
   "menu_open_in_background": {
     "message": "在后台打开"
+  },
+  "menu_open_all": {
+    "message": "打开全部书签"
+  },
+  "menu_open_all_window": {
+    "message": "在新窗口打开全部"
+  },
+  "folder_empty_openable": {
+    "message": "没有可打开的书签"
+  },
+  "folder_open_failed": {
+    "message": "打开失败，请重试"
+  },
+  "confirm_open_all": {
+    "message": "打开 $COUNT$ 个书签？",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "confirm_open_all_window": {
+    "message": "在新窗口打开 $COUNT$ 个书签？",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "confirm_open_action": {
+    "message": "打开"
+  },
+  "confirm_cancel_action": {
+    "message": "取消"
   },
   "menu_hide": {
     "message": "隐藏"

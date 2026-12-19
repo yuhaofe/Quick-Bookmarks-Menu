@@ -1,7 +1,13 @@
 import { useContext, useEffect, useRef } from 'preact/hooks';
 import { HOVER_ENTER_DELAY_MS } from '../../utils/interaction';
 import { faviconURL } from '../../utils/url';
-import { HideContext, NavContext, NotifyContext, StoreContext } from '../ContextWrapper';
+import {
+  FolderOpenContext,
+  HideContext,
+  NavContext,
+  NotifyContext,
+  StoreContext,
+} from '../ContextWrapper';
 import { BookmarkIcon, ChevronRightIcon, EyeIcon, EyeOffIcon, FolderIcon } from '../Icons';
 import './BookmarkItem.scss';
 
@@ -37,6 +43,7 @@ export default function BookmarkItem(props: BookmarkItemProps) {
   const navigate = useContext(NavContext);
   const { preferences } = useContext(StoreContext);
   const setItemHide = useContext(HideContext);
+  const openFolderBatch = useContext(FolderOpenContext);
   const notify = useContext(NotifyContext);
   const hoverTimeoutRef = useRef<number | null>(null);
 
@@ -107,6 +114,13 @@ export default function BookmarkItem(props: BookmarkItemProps) {
       return;
     }
     e.preventDefault();
+    if (props.type === 'folder') {
+      const mode = preferences.opening.middleClickFolder;
+      if (mode !== 'off') {
+        void openFolderBatch(props.id, props.title, mode);
+      }
+      return;
+    }
     openUrl('middle');
   };
 

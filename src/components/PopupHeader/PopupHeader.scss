@@ -222,3 +222,79 @@
     background-color: var(--surface-active);
   }
 }
+
+.confirm-banner {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px 0 12px;
+  background-color: var(--toast-bg);
+  border-bottom: 1px solid var(--border-hairline);
+  color: var(--toast-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  z-index: var(--z-index-overlay);
+}
+
+.confirm-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.confirm-actions {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.confirm-btn-primary,
+.confirm-btn-secondary {
+  height: 22px;
+  padding: 0 8px;
+  border: none;
+  border-radius: var(--radius-xs);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--motion-hover), filter var(--motion-hover);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--accent-ring);
+  }
+}
+
+.confirm-btn-primary {
+  background-color: var(--accent);
+  color: #ffffff;
+
+  &:hover {
+    filter: brightness(0.92);
+  }
+
+  &:active {
+    filter: brightness(0.86);
+  }
+}
+
+.confirm-btn-secondary {
+  background: transparent;
+  color: var(--toast-text);
+
+  &:hover {
+    background-color: var(--surface-active);
+  }
+}

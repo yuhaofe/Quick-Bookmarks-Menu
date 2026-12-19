@@ -53,6 +53,7 @@ describe('migrateV1ToV2 & normalizeStorageV2', () => {
         opening: {
           openIn: 'new',
           openInMiddle: 'background',
+          middleClickFolder: 'off',
           doNotClose: 'none',
         },
         navigation: {
@@ -101,6 +102,7 @@ describe('migrateV1ToV2 & normalizeStorageV2', () => {
         opening: {
           openIn: 'current' as const,
           openInMiddle: 'new' as const,
+          middleClickFolder: 'window' as const,
           doNotClose: 'both' as const,
         },
         navigation: {
@@ -269,7 +271,12 @@ describe('storage initialization, migration, and queued updates', () => {
     expect(storage).toEqual({
       schemaVersion: 2,
       preferences: {
-        opening: { openIn: 'current', openInMiddle: 'new', doNotClose: 'both' },
+        opening: {
+          openIn: 'current',
+          openInMiddle: 'new',
+          middleClickFolder: 'off',
+          doNotClose: 'both',
+        },
         navigation: { rootId: '1', hoverEnter: 'fast', sortOrder: 'default' },
         appearance: {
           theme: 'dark',
@@ -340,6 +347,7 @@ describe('storage initialization, migration, and queued updates', () => {
     };
 
     const initialized = await initStorage();
+    expect(initialized.preferences.opening.middleClickFolder).toBe('off');
     expect(initialized.preferences.navigation.sortOrder).toBe('default');
     expect(initialized.preferences.appearance).toEqual({
       theme: 'light',
@@ -348,6 +356,17 @@ describe('storage initialization, migration, and queued updates', () => {
       customFontFamily: '',
       fontSize: 13,
     });
+
+    const updatedFolderMode = await updatePreferences({
+      opening: { middleClickFolder: 'tabs' },
+    });
+    expect(updatedFolderMode.opening.middleClickFolder).toBe('tabs');
+
+    const invalidFolderMode = normalizeStorageV2({
+      schemaVersion: 2,
+      preferences: { opening: { middleClickFolder: 'group' } },
+    });
+    expect(invalidFolderMode.preferences.opening.middleClickFolder).toBe('off');
 
     const updatedSort = await updatePreferences({
       navigation: { sortOrder: 'reverse' },

@@ -1,7 +1,11 @@
 import { render } from 'preact';
 import { useState } from 'preact/hooks';
 import ContextMenu from '../../components/ContextMenu';
-import ContextWrapper, { type Message, type Page } from '../../components/ContextWrapper';
+import ContextWrapper, {
+  type Message,
+  type Page,
+  type PendingOpenFolder,
+} from '../../components/ContextWrapper';
 import PopupContainer from '../../components/PopupContainer';
 import PopupFooter from '../../components/PopupFooter';
 import PopupHeader from '../../components/PopupHeader';
@@ -15,6 +19,12 @@ import {
   type StatePatch,
   type StorageSchemaV2,
 } from '../../utils/config';
+import {
+  collectFolderBookmarkUrls,
+  FOLDER_OPEN_CONFIRM_THRESHOLD,
+  type FolderOpenTarget,
+  openFolderUrls,
+} from '../../utils/folder';
 import { applyPopupWidth, calcPopupLayout, countVisibleItems } from '../../utils/layout';
 import { applyTheme } from '../../utils/theme';
 import { applyTypography } from '../../utils/typography';
@@ -34,6 +44,7 @@ function Popup(props: PopupProps) {
   });
   const [lastFolderId, setLastFolderId] = useState(props.storage.state.startup.folderId);
   const [msgs, setMsgs] = useState<Message[]>([]);
+  const [pendingOpenFolder, setPendingOpenFolder] = useState<PendingOpenFolder | null>(null);
 
   const navigate = (type: Page['type'], key: Page['key']) => {
     if (type === 'folder') {
@@ -41,11 +52,13 @@ function Popup(props: PopupProps) {
     } else if (page.type === 'folder') {
       setLastFolderId(page.key);
     }
+    setPendingOpenFolder(null);
     setPage({ type, key });
   };
 
   const goBack = () => {
     const target = lastFolderId || state.startup.folderId || preferences.navigation.rootId || '0';
+    setPendingOpenFolder(null);
     setPage({ type: 'folder', key: target });
   };
 
@@ -76,12 +89,78 @@ function Popup(props: PopupProps) {
     void updateState({ hiddenIds });
   };
 
+  const executeOpenFolder = async (
+    folderTitle: string,
+    target: FolderOpenTarget,
+    urls: readonly string[],
+  ) => {
+    const keepOpen =
+      preferences.opening.doNotClose === 'background' || preferences.opening.doNotClose === 'both';
+    const result = await openFolderUrls(urls, target, keepOpen);
+    if (result.opened === 0 && urls.length > 0) {
+      notify({
+        target: folderTitle,
+        action: chrome.i18n.getMessage('folder_open_failed'),
+      });
+    }
+  };
+
+  const requestOpenFolder = async (
+    folderId: string,
+    folderTitle: string,
+    target: FolderOpenTarget,
+  ) => {
+    let children: chrome.bookmarks.BookmarkTreeNode[] = [];
+    try {
+      children = await chrome.bookmarks.getChildren(folderId);
+    } catch {
+      notify({
+        target: folderTitle,
+        action: chrome.i18n.getMessage('folder_open_failed'),
+      });
+      return;
+    }
+    const urls = collectFolderBookmarkUrls(children, {
+      hiddenIds: state.hiddenIds,
+      sortOrder: preferences.navigation.sortOrder,
+    });
+    if (urls.length === 0) {
+      setPendingOpenFolder(null);
+      notify({
+        target: folderTitle,
+        action: chrome.i18n.getMessage('folder_empty_openable'),
+      });
+      return;
+    }
+    if (urls.length > FOLDER_OPEN_CONFIRM_THRESHOLD) {
+      clearMsg();
+      setPendingOpenFolder({ folderId, folderTitle, target, urls });
+      return;
+    }
+    setPendingOpenFolder(null);
+    await executeOpenFolder(folderTitle, target, urls);
+  };
+
+  const confirmOpenFolder = () => {
+    if (!pendingOpenFolder) {
+      return;
+    }
+    const pending = pendingOpenFolder;
+    setPendingOpenFolder(null);
+    void executeOpenFolder(pending.folderTitle, pending.target, pending.urls);
+  };
+
+  const cancelOpenFolder = () => {
+    setPendingOpenFolder(null);
+  };
+
   return (
     <ContextWrapper
       nav={navigate}
       store={{ preferences, state, updatePreferences, updateState }}
       notify={notify}
       hide={setItemHide}
+      openFolder={requestOpenFolder}
     >
       <PopupHeader
         page={page}
@@ -89,6 +168,9 @@ function Popup(props: PopupProps) {
         clearMsg={clearMsg}
         goBack={goBack}
         horiz={preferences.appearance.layout === 'x'}
+        pendingOpenFolder={pendingOpenFolder}
+        onConfirmOpenFolder={confirmOpenFolder}
+        onCancelOpenFolder={cancelOpenFolder}
       />
       <PopupContainer page={page} hidden={state.hiddenIds} initialItems={props.initialItems} />
       <PopupFooter page={page} goBack={goBack} />
