@@ -337,7 +337,7 @@ export default function PopupContainer(props: PopupContainerProps) {
       </main>
       {thumb.overflow && (
         <div
-          className={`overlay-scrollbar ${isHorizontal ? 'is-horizontal' : 'is-vertical'}${scrolling ? ' is-visible' : isOptions ? ' is-hint' : ''}`}
+          className={`overlay-scrollbar ${isHorizontal ? 'is-horizontal' : 'is-vertical'}${scrolling ? ' is-visible' : ''}`}
           style={thumbStyle}
           aria-hidden="true"
         />

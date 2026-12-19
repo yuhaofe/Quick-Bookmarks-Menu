@@ -1,9 +1,5 @@
 .popup-container-wrap {
   position: relative;
-
-  &:hover .overlay-scrollbar {
-    opacity: 1;
-  }
 }
 
 .popup-container {
@@ -57,10 +53,6 @@
     left: 0;
     bottom: 2px;
     height: 3px;
-  }
-
-  &.is-hint {
-    opacity: 0.72;
   }
 
   &.is-visible {
