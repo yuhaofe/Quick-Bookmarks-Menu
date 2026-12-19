@@ -8,6 +8,14 @@ import {
   type ThemeMode,
 } from '../../utils/config';
 import { applyTheme } from '../../utils/theme';
+import {
+  applyTypography,
+  FONT_SIZE_OPTIONS,
+  type FontFamilyPreset,
+  type FontSizeOption,
+  MAX_CUSTOM_FONT_LENGTH,
+  sanitizeFontFamily,
+} from '../../utils/typography';
 import { NavContext, StoreContext } from '../ContextWrapper';
 import {
   AutoThemeIcon,
@@ -18,6 +26,7 @@ import {
   MoonIcon,
   SunIcon,
   VerticalLayoutIcon,
+  XIcon,
 } from '../Icons';
 import SegmentedControl from '../SegmentedControl';
 import ToggleSwitch from '../ToggleSwitch';
@@ -35,6 +44,11 @@ export default function OptionsPage() {
     { name: chrome.i18n.getMessage('home'), value: '0' },
   ]);
   const [startupTitle, setStartupTitle] = useState('');
+  const [customFontDraft, setCustomFontDraft] = useState(preferences.appearance.customFontFamily);
+
+  useEffect(() => {
+    setCustomFontDraft(preferences.appearance.customFontFamily);
+  }, [preferences.appearance.customFontFamily]);
 
   useEffect(() => {
     let cancelled = false;
@@ -135,6 +149,59 @@ export default function OptionsPage() {
       icon: <HorizontalLayoutIcon size={14} />,
     },
   ];
+
+  const fontSizeLabelKeys: Record<FontSizeOption, string> = {
+    12: 'font_size_s',
+    13: 'font_size_m',
+    14: 'font_size_l',
+    15: 'font_size_xl',
+  };
+
+  const fontSizeOptions = FONT_SIZE_OPTIONS.map((size) => ({
+    value: String(size),
+    label: chrome.i18n.getMessage(fontSizeLabelKeys[size]),
+    title: `${size}px`,
+  }));
+
+  const fontPresetOptions: { value: FontFamilyPreset; label: string }[] = [
+    { value: 'default', label: chrome.i18n.getMessage('font_preset_default') },
+    { value: 'yahei', label: chrome.i18n.getMessage('font_preset_yahei') },
+    { value: 'segoe', label: chrome.i18n.getMessage('font_preset_segoe') },
+    { value: 'noto', label: chrome.i18n.getMessage('font_preset_noto') },
+    { value: 'serif', label: chrome.i18n.getMessage('font_preset_serif') },
+    { value: 'mono', label: chrome.i18n.getMessage('font_preset_mono') },
+    { value: 'custom', label: chrome.i18n.getMessage('font_preset_custom') },
+  ];
+
+  const onFontSizeChange = (value: string) => {
+    const fontSize = Number(value) as FontSizeOption;
+    applyTypography({ ...preferences.appearance, fontSize });
+    void updatePreferences({ appearance: { fontSize } });
+  };
+
+  const onFontPresetChange = (e: Event) => {
+    if (!(e.currentTarget instanceof HTMLSelectElement)) {
+      return;
+    }
+    const fontFamily = e.currentTarget.value as FontFamilyPreset;
+    applyTypography({ ...preferences.appearance, fontFamily });
+    void updatePreferences({ appearance: { fontFamily } });
+  };
+
+  const commitCustomFont = (raw: string) => {
+    const customFontFamily = sanitizeFontFamily(raw);
+    setCustomFontDraft(customFontFamily);
+    applyTypography({ ...preferences.appearance, fontFamily: 'custom', customFontFamily });
+    void updatePreferences({ appearance: { fontFamily: 'custom', customFontFamily } });
+  };
+
+  const onCustomFontKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Enter' && e.currentTarget instanceof HTMLInputElement) {
+      e.preventDefault();
+      commitCustomFont(customFontDraft);
+      e.currentTarget.blur();
+    }
+  };
 
   const onRootChange = (e: Event) => {
     if (!(e.currentTarget instanceof HTMLSelectElement)) {
@@ -247,6 +314,69 @@ export default function OptionsPage() {
             options={layoutOptions}
             onChange={(val) => void updatePreferences({ appearance: { layout: val } })}
           />
+        </div>
+        <div className="options-row">
+          <span className="options-label">{chrome.i18n.getMessage('font_size')}</span>
+          <SegmentedControl
+            ariaLabel={chrome.i18n.getMessage('font_size')}
+            value={String(preferences.appearance.fontSize)}
+            options={fontSizeOptions}
+            onChange={onFontSizeChange}
+          />
+        </div>
+        <div className="options-row">
+          <label className="options-label" for="font-family-select">
+            {chrome.i18n.getMessage('font_family')}
+          </label>
+          <div className="options-select-wrap">
+            <select
+              id="font-family-select"
+              className="options-select"
+              value={preferences.appearance.fontFamily}
+              onChange={onFontPresetChange}
+            >
+              {fontPresetOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDownIcon size={14} className="options-select-chevron" />
+          </div>
+        </div>
+        {preferences.appearance.fontFamily === 'custom' && (
+          <div className="options-custom-font-wrap">
+            <input
+              type="text"
+              className="options-text-input"
+              maxLength={MAX_CUSTOM_FONT_LENGTH}
+              value={customFontDraft}
+              placeholder={chrome.i18n.getMessage('font_custom_placeholder')}
+              aria-label={chrome.i18n.getMessage('font_family')}
+              onInput={(e) => {
+                if (e.currentTarget instanceof HTMLInputElement) {
+                  setCustomFontDraft(e.currentTarget.value);
+                }
+              }}
+              onBlur={() => commitCustomFont(customFontDraft)}
+              onKeyDown={onCustomFontKeyDown}
+            />
+            {customFontDraft.length > 0 && (
+              <button
+                type="button"
+                className="options-input-clear"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => commitCustomFont('')}
+                title={chrome.i18n.getMessage('dismiss')}
+                aria-label={chrome.i18n.getMessage('dismiss')}
+              >
+                <XIcon size={12} />
+              </button>
+            )}
+          </div>
+        )}
+        <div className="options-font-preview" aria-hidden="true">
+          {chrome.i18n.getMessage('font_preview_sample')}
         </div>
       </section>
 

@@ -62,6 +62,9 @@ describe('migrateV1ToV2 & normalizeStorageV2', () => {
         appearance: {
           theme: 'auto',
           layout: 'y',
+          fontFamily: 'default',
+          customFontFamily: '',
+          fontSize: 13,
         },
         visibility: {
           showHidden: false,
@@ -106,6 +109,9 @@ describe('migrateV1ToV2 & normalizeStorageV2', () => {
         appearance: {
           theme: 'dark' as const,
           layout: 'x' as const,
+          fontFamily: 'mono' as const,
+          customFontFamily: 'MiSans',
+          fontSize: 14 as const,
         },
         visibility: {
           showHidden: false,
@@ -263,7 +269,13 @@ describe('storage initialization, migration, and queued updates', () => {
       preferences: {
         opening: { openIn: 'current', openInMiddle: 'new', doNotClose: 'both' },
         navigation: { rootId: '1', hoverEnter: 'fast' },
-        appearance: { theme: 'dark', layout: 'x' },
+        appearance: {
+          theme: 'dark',
+          layout: 'x',
+          fontFamily: 'default',
+          customFontFamily: '',
+          fontSize: 13,
+        },
         visibility: { showHidden: true },
       },
       state: {
@@ -311,5 +323,53 @@ describe('storage initialization, migration, and queued updates', () => {
     expect(db.schemaVersion).toBe(2);
     expect(Object.hasOwn(db, 'theme')).toBe(false);
     expect(Object.hasOwn(db, 'hidden')).toBe(false);
+  });
+
+  it('backfills typography defaults on older v2 storage and sanitizes invalid updates', async () => {
+    db = {
+      schemaVersion: 2,
+      preferences: {
+        opening: { openIn: 'new', openInMiddle: 'background', doNotClose: 'none' },
+        navigation: { rootId: '0', hoverEnter: 'medium' },
+        appearance: { theme: 'light', layout: 'y' },
+        visibility: { showHidden: false },
+      },
+      state: { startup: { folderId: '1', itemCount: 18 }, hiddenIds: [] },
+    };
+
+    const initialized = await initStorage();
+    expect(initialized.preferences.appearance).toEqual({
+      theme: 'light',
+      layout: 'y',
+      fontFamily: 'default',
+      customFontFamily: '',
+      fontSize: 13,
+    });
+
+    const updated = await updatePreferences({
+      appearance: {
+        fontFamily: 'custom',
+        customFontFamily: ' "MiSans" ; } ',
+        fontSize: 15,
+      },
+    });
+    expect(updated.appearance.fontFamily).toBe('custom');
+    expect(updated.appearance.customFontFamily).toBe('MiSans');
+    expect(updated.appearance.fontSize).toBe(15);
+
+    expect(
+      normalizeStorageV2({
+        schemaVersion: 2,
+        preferences: {
+          appearance: { fontFamily: 'comic-sans', fontSize: 22 },
+        },
+      }).preferences.appearance,
+    ).toEqual({
+      theme: 'auto',
+      layout: 'y',
+      fontFamily: 'default',
+      customFontFamily: '',
+      fontSize: 13,
+    });
   });
 });
