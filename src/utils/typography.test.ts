@@ -38,21 +38,21 @@ describe('normalizeFontSize', () => {
 
 describe('resolveFontStack', () => {
   it('returns curated preset stacks and quotes sanitized custom fonts with fallback', () => {
-    expect(resolveFontStack('default', '')).toBe('var(--font-sans)');
+    expect(resolveFontStack('default', '')).toBe('var(--font-sans-base)');
     expect(resolveFontStack('yahei', '')).toContain('Microsoft YaHei');
     expect(resolveFontStack('mono', '')).toContain('monospace');
     expect(resolveFontStack('custom', 'MiSans, LXGW WenKai')).toBe(
-      '"MiSans", "LXGW WenKai", var(--font-sans)',
+      '"MiSans", "LXGW WenKai", var(--font-sans-base)',
     );
-    expect(resolveFontStack('custom', '   ;"\n  ')).toBe('var(--font-sans)');
+    expect(resolveFontStack('custom', '   ;"\n  ')).toBe('var(--font-sans-base)');
   });
 });
 
 describe('applyTypography', () => {
-  it('writes bookmark typography CSS custom properties on documentElement', () => {
+  it('writes global font family and bookmark-scoped size CSS custom properties', () => {
     applyTypography({ fontFamily: 'custom', customFontFamily: 'MiSans', fontSize: 15 });
-    expect(document.documentElement.style.getPropertyValue('--bookmark-font-family')).toBe(
-      '"MiSans", var(--font-sans)',
+    expect(document.documentElement.style.getPropertyValue('--font-sans')).toBe(
+      '"MiSans", var(--font-sans-base)',
     );
     expect(document.documentElement.style.getPropertyValue('--bookmark-font-size')).toBe('15px');
     expect(document.documentElement.style.getPropertyValue('--bookmark-line-height')).toBe('21px');

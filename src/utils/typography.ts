@@ -26,10 +26,10 @@ export const FONT_LINE_HEIGHTS: Record<FontSizeOption, number> = {
 };
 
 const PRESET_FONT_STACKS: Record<Exclude<FontFamilyPreset, 'custom'>, string> = {
-  default: 'var(--font-sans)',
-  yahei: '"Microsoft YaHei", "Microsoft YaHei UI", var(--font-sans)',
-  segoe: '"Segoe UI", "Microsoft YaHei", var(--font-sans)',
-  noto: '"Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", var(--font-sans)',
+  default: 'var(--font-sans-base)',
+  yahei: '"Microsoft YaHei", "Microsoft YaHei UI", var(--font-sans-base)',
+  segoe: '"Segoe UI", "Microsoft YaHei", var(--font-sans-base)',
+  noto: '"Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", var(--font-sans-base)',
   serif: 'Georgia, "Songti SC", "SimSun", serif',
   mono: 'ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "Microsoft YaHei", monospace',
 };
@@ -74,13 +74,13 @@ export function resolveFontStack(preset: FontFamilyPreset, customFontFamily: str
     .filter((part) => part.length > 0)
     .map((part) => `"${part}"`)
     .join(', ');
-  return quoted ? `${quoted}, var(--font-sans)` : PRESET_FONT_STACKS.default;
+  return quoted ? `${quoted}, var(--font-sans-base)` : PRESET_FONT_STACKS.default;
 }
 
 export function applyTypography(settings: TypographySettings): void {
   const rootStyle = document.documentElement.style;
   rootStyle.setProperty(
-    '--bookmark-font-family',
+    '--font-sans',
     resolveFontStack(settings.fontFamily, settings.customFontFamily),
   );
   rootStyle.setProperty('--bookmark-font-size', `${settings.fontSize}px`);
