@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef } from 'preact/hooks';
-import { HOVER_ENTER_DELAY_MS } from '../../utils/interaction';
+import { HOVER_ENTER_DELAY_MS, isRecentKeyboardNavigation } from '../../utils/interaction';
 import { faviconURL } from '../../utils/url';
 import {
   FolderOpenContext,
@@ -92,7 +92,13 @@ export default function BookmarkItem(props: BookmarkItemProps) {
   };
 
   const handleMouseOver = () => {
-    if (preferences.navigation.hoverEnter === 'off' || props.type !== 'folder') return;
+    if (
+      preferences.navigation.hoverEnter === 'off' ||
+      props.type !== 'folder' ||
+      isRecentKeyboardNavigation()
+    ) {
+      return;
+    }
     if (hoverTimeoutRef.current !== null) {
       window.clearTimeout(hoverTimeoutRef.current);
     }
@@ -152,6 +158,7 @@ export default function BookmarkItem(props: BookmarkItemProps) {
       <button
         type="button"
         className="bookmark-item-button"
+        data-item-type={props.type}
         title={props.type === 'link' ? `${props.title}\n${props.url}` : props.title}
         onClick={handleClick}
         onMouseOver={handleMouseOver}

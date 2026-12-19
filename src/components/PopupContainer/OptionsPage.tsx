@@ -18,6 +18,7 @@ import {
   MAX_CUSTOM_FONT_LENGTH,
   sanitizeFontFamily,
 } from '../../utils/typography';
+import { getShortcutsSettingsUrl } from '../../utils/url';
 import { NavContext, StoreContext } from '../ContextWrapper';
 import {
   AutoThemeIcon,
@@ -304,6 +305,17 @@ export default function OptionsPage() {
             onChange={(val) => void updatePreferences({ opening: { doNotClose: val } })}
           />
         </div>
+        <button
+          type="button"
+          className="options-link-row"
+          title={chrome.i18n.getMessage('keyboard_shortcuts_hint')}
+          onClick={() => openExternal(getShortcutsSettingsUrl())}
+        >
+          <span className="options-label">{chrome.i18n.getMessage('keyboard_shortcuts')}</span>
+          <span className="options-link-meta">
+            <ExternalLinkIcon size={14} />
+          </span>
+        </button>
       </section>
 
       <section className="options-group">

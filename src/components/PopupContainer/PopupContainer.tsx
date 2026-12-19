@@ -1,3 +1,4 @@
+import type { RefObject } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { applyPopupWidth, calcPopupLayout, countVisibleItems } from '../../utils/layout';
 import { type Page, StoreContext } from '../ContextWrapper';
@@ -193,6 +194,9 @@ interface PopupContainerProps {
   page: Page;
   hidden: string[];
   initialItems: chrome.bookmarks.BookmarkTreeNode[];
+  focusFirstResultRef?: RefObject<(() => void) | null>;
+  onFocusSearchInput?: (appendChar?: string) => void;
+  onGoParent?: () => void;
 }
 
 export default function PopupContainer(props: PopupContainerProps) {
@@ -331,6 +335,11 @@ export default function PopupContainer(props: PopupContainerProps) {
               layout={layout}
               viewType={list.type}
               query={list.type === 'search' ? list.key : undefined}
+              focusFirstResultRef={
+                list.type === 'search' && list.active ? props.focusFirstResultRef : undefined
+              }
+              onFocusSearchInput={props.onFocusSearchInput}
+              onGoParent={props.onGoParent}
             />
           ))
         )}

@@ -1,4 +1,6 @@
+import type { RefObject } from 'preact';
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
+import { hasActiveOverlay, shouldStartTypeToSearch } from '../../utils/keyboard';
 import { shouldTriggerSearch } from '../../utils/search';
 import {
   type Message,
@@ -97,6 +99,10 @@ function ConfirmOpenBanner(props: ConfirmOpenBannerProps) {
   );
 }
 
+export interface SearchInputActions {
+  focus: (appendChar?: string) => void;
+}
+
 interface PopupHeaderProps {
   page: Page;
   horiz: boolean;
@@ -106,6 +112,9 @@ interface PopupHeaderProps {
   pendingOpenFolder: PendingOpenFolder | null;
   onConfirmOpenFolder: () => void;
   onCancelOpenFolder: () => void;
+  onParentFolderChange: (parentId: string | null) => void;
+  onFocusFirstResult: () => void;
+  searchActionsRef: RefObject<SearchInputActions | null>;
 }
 
 export default function PopupHeader(props: PopupHeaderProps) {
@@ -161,6 +170,8 @@ export default function PopupHeader(props: PopupHeaderProps) {
           lastPath.last = true;
         }
         setPaths(newPaths);
+        const parent = newPaths.length >= 2 ? newPaths[newPaths.length - 2] : undefined;
+        props.onParentFolderChange(parent ? parent.id : null);
         return;
       }
       await loadPath(first.parentId, newPaths);
@@ -168,6 +179,8 @@ export default function PopupHeader(props: PopupHeaderProps) {
 
     if (props.page.type === 'folder') {
       void loadPath(props.page.key, []);
+    } else {
+      props.onParentFolderChange(null);
     }
     if (props.page.type === 'search') {
       searchInput.current?.focus();
@@ -195,13 +208,11 @@ export default function PopupHeader(props: PopupHeaderProps) {
       return;
     }
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) {
+      if (!shouldStartTypeToSearch(e)) {
         return;
       }
-      if (e.key.length === 1) {
-        e.preventDefault();
-        enterSearch(e.key);
-      }
+      e.preventDefault();
+      enterSearch(e.key);
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => {
@@ -247,6 +258,39 @@ export default function PopupHeader(props: PopupHeaderProps) {
       inputTimeoutRef.current = null;
       navigate('search', trimmed);
     }, 300);
+  };
+
+  const onSearchKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowDown' && !e.isComposing && !hasActiveOverlay()) {
+      e.preventDefault();
+      props.onFocusFirstResult();
+    }
+  };
+
+  props.searchActionsRef.current = {
+    focus: (appendChar?: string) => {
+      if (appendChar) {
+        const nextText = `${searchText}${appendChar}`;
+        setSearchText(nextText);
+        clearSearchTimeout();
+        const trimmed = nextText.trim();
+        if (trimmed.length > 0 && shouldTriggerSearch(nextText)) {
+          inputTimeoutRef.current = window.setTimeout(() => {
+            inputTimeoutRef.current = null;
+            navigate('search', trimmed);
+          }, 300);
+        }
+      }
+      searchInput.current?.focus();
+      window.requestAnimationFrame(() => {
+        const input = searchInput.current;
+        if (input) {
+          input.focus();
+          const len = input.value.length;
+          input.setSelectionRange(len, len);
+        }
+      });
+    },
   };
 
   const onClearSearch = () => {
@@ -295,6 +339,7 @@ export default function PopupHeader(props: PopupHeaderProps) {
             type="text"
             placeholder={chrome.i18n.getMessage('search_placeholder')}
             onInput={onInput}
+            onKeyDown={onSearchKeyDown}
             value={searchText}
             ref={searchInput}
           />
