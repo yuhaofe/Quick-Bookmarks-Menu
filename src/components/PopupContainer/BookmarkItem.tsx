@@ -1,5 +1,6 @@
 import { useContext, useEffect, useRef } from 'preact/hooks';
 import { HOVER_ENTER_DELAY_MS, isRecentKeyboardNavigation } from '../../utils/interaction';
+import { openBookmarkUrl } from '../../utils/open';
 import { faviconURL } from '../../utils/url';
 import {
   FolderOpenContext,
@@ -13,7 +14,7 @@ import './BookmarkItem.scss';
 
 export interface BookmarkItemProps {
   id: string;
-  type: string;
+  type: 'link' | 'folder' | 'manage';
   title: string;
   url: string | undefined;
   active: boolean;
@@ -59,28 +60,7 @@ export default function BookmarkItem(props: BookmarkItemProps) {
   const openUrl = (button: 'left' | 'middle') => {
     const openIn =
       button === 'middle' ? preferences.opening.openInMiddle : preferences.opening.openIn;
-
-    switch (openIn) {
-      case 'new':
-      case 'background':
-        chrome.tabs.create({ url: props.url, active: openIn === 'new' });
-        if (
-          preferences.opening.doNotClose !== 'background' &&
-          preferences.opening.doNotClose !== 'both'
-        ) {
-          window.close();
-        }
-        break;
-      default:
-        chrome.tabs.update({ url: props.url });
-        if (
-          preferences.opening.doNotClose !== 'current' &&
-          preferences.opening.doNotClose !== 'both'
-        ) {
-          window.close();
-        }
-        break;
-    }
+    openBookmarkUrl(props.url, openIn, preferences.opening.doNotClose);
   };
 
   const handleClick = () => {

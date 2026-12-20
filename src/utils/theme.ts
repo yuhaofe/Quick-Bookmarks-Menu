@@ -1,6 +1,15 @@
 import { setToolbarIcon, type ThemePreference } from './colorScheme';
 
 let mql: MediaQueryList | null = null;
+let mqlListener: ((e: MediaQueryListEvent) => void) | null = null;
+
+function detachColorSchemeListener() {
+  if (mql && mqlListener) {
+    mql.removeEventListener('change', mqlListener);
+  }
+  mql = null;
+  mqlListener = null;
+}
 
 export function applyTheme(theme: ThemePreference) {
   const rootElm = document.documentElement;
@@ -19,9 +28,11 @@ export function applyTheme(theme: ThemePreference) {
 
   switch (theme) {
     case 'light':
+      detachColorSchemeListener();
       applyLightTheme();
       break;
     case 'dark':
+      detachColorSchemeListener();
       applyDarkTheme();
       break;
     default: {
@@ -32,9 +43,11 @@ export function applyTheme(theme: ThemePreference) {
           applyLightTheme();
         }
       };
-      if (!mql) {
+      if (!mql || !mqlListener) {
+        detachColorSchemeListener();
         mql = window.matchMedia('(prefers-color-scheme: dark)');
-        mql.addEventListener('change', colorSchemeTest);
+        mqlListener = colorSchemeTest;
+        mql.addEventListener('change', mqlListener);
       }
       colorSchemeTest(mql);
       break;

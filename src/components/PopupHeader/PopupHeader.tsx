@@ -126,6 +126,8 @@ interface PopupHeaderProps {
 export default function PopupHeader(props: PopupHeaderProps) {
   const [paths, setPaths] = useState<BookmarkPathProps[]>([]);
   const [searchText, setSearchText] = useState('');
+  const searchTextRef = useRef(searchText);
+  searchTextRef.current = searchText;
   const searchInput = useRef<HTMLInputElement>(null);
   const inputTimeoutRef = useRef<number | null>(null);
   const navigate = useContext(NavContext);
@@ -197,9 +199,33 @@ export default function PopupHeader(props: PopupHeaderProps) {
     return () => {
       cancelled = true;
     };
-  }, [props.page, rootId]);
+  }, [props.page, rootId, props.onParentFolderChange]);
+
+  useEffect(() => {
+    const handleChanged = (id: string, changeInfo: { title: string; url?: string }) => {
+      if (id === '0' || changeInfo.title === undefined) {
+        return;
+      }
+      setPaths((prev) => {
+        let changed = false;
+        const next = prev.map((item) => {
+          if (item.id !== id || item.title === changeInfo.title) {
+            return item;
+          }
+          changed = true;
+          return { ...item, title: changeInfo.title };
+        });
+        return changed ? next : prev;
+      });
+    };
+    chrome.bookmarks.onChanged.addListener(handleChanged);
+    return () => {
+      chrome.bookmarks.onChanged.removeListener(handleChanged);
+    };
+  }, []);
 
   const enterSearch = (initialText = '') => {
+    searchTextRef.current = initialText;
     setSearchText(initialText);
     clearSearchTimeout();
     if (initialText.length > 0 && shouldTriggerSearch(initialText)) {
@@ -248,6 +274,7 @@ export default function PopupHeader(props: PopupHeaderProps) {
       return;
     }
     const keyword = e.target.value;
+    searchTextRef.current = keyword;
     setSearchText(keyword);
     clearSearchTimeout();
 
@@ -276,7 +303,8 @@ export default function PopupHeader(props: PopupHeaderProps) {
   props.searchActionsRef.current = {
     focus: (appendChar?: string) => {
       if (appendChar) {
-        const nextText = `${searchText}${appendChar}`;
+        const nextText = `${searchTextRef.current}${appendChar}`;
+        searchTextRef.current = nextText;
         setSearchText(nextText);
         clearSearchTimeout();
         const trimmed = nextText.trim();
@@ -301,6 +329,7 @@ export default function PopupHeader(props: PopupHeaderProps) {
 
   const onClearSearch = () => {
     clearSearchTimeout();
+    searchTextRef.current = '';
     setSearchText('');
     navigate('search', '');
     searchInput.current?.focus();

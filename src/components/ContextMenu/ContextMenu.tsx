@@ -1,6 +1,7 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { canEditBookmarkNode } from '../../utils/edit';
 import { collectFolderBookmarkUrls, type FolderOpenTarget } from '../../utils/folder';
+import { openBookmarkUrl } from '../../utils/open';
 import {
   FolderOpenContext,
   HideContext,
@@ -60,6 +61,8 @@ export default function ContextMenu() {
   const [anchor, setAnchor] = useState<MenuAnchor>({ point: [0, 0], seq: 0 });
   const [pos, setPos] = useState<Position>([0, 0]);
   const [show, setShow] = useState(false);
+  const showRef = useRef(show);
+  showRef.current = show;
   const menuRef = useRef<HTMLDivElement>(null);
   const seqRef = useRef(0);
 
@@ -68,64 +71,71 @@ export default function ContextMenu() {
     const point: Position = [e.clientX, e.clientY];
 
     const elm = document.elementFromPoint(...point);
-    if (!elm) {
-      return;
-    }
-    const bmItem = elm.closest('.bookmark-item');
-    if (!bmItem) {
-      return;
-    }
-    const id = (bmItem as HTMLDivElement).dataset.id;
-    if (!id) {
+    const bmItem = elm?.closest('.bookmark-item');
+    const id = bmItem ? (bmItem as HTMLDivElement).dataset.id : undefined;
+    if (!bmItem || !id) {
+      seqRef.current += 1;
+      if (showRef.current) {
+        setShow(false);
+      }
       return;
     }
     const active = !bmItem.matches('.bookmark-item-hide');
     seqRef.current += 1;
     const currentSeq = seqRef.current;
-    chrome.bookmarks.get(id).then((results) => {
-      if (seqRef.current !== currentSeq) {
-        return;
-      }
-      const first = results[0];
-      if (!first) {
-        return;
-      }
-      setBookmark({
-        id: first.id,
-        title: first.title,
-        url: first.url,
-        active,
-        canEdit: canEditBookmarkNode(first),
+    chrome.bookmarks
+      .get(id)
+      .then((results) => {
+        if (seqRef.current !== currentSeq) {
+          return;
+        }
+        const first = results[0];
+        if (!first) {
+          setShow(false);
+          return;
+        }
+        setBookmark({
+          id: first.id,
+          title: first.title,
+          url: first.url,
+          active,
+          canEdit: canEditBookmarkNode(first),
+        });
+        setAnchor({ point, seq: currentSeq });
+        setShow(true);
+        if (!first.url) {
+          chrome.bookmarks
+            .getChildren(first.id)
+            .then((children) => {
+              if (seqRef.current !== currentSeq) {
+                return;
+              }
+              const openableCount = collectFolderBookmarkUrls(
+                children,
+                folderOptionsRef.current,
+              ).length;
+              setBookmark((prev) =>
+                prev.id === first.id && !prev.url ? { ...prev, openableCount } : prev,
+              );
+            })
+            .catch(() => {
+              if (seqRef.current !== currentSeq) {
+                return;
+              }
+              setBookmark((prev) =>
+                prev.id === first.id && !prev.url ? { ...prev, openableCount: 0 } : prev,
+              );
+            });
+        }
+      })
+      .catch(() => {
+        if (seqRef.current === currentSeq) {
+          setShow(false);
+        }
       });
-      if (!first.url) {
-        chrome.bookmarks
-          .getChildren(first.id)
-          .then((children) => {
-            if (seqRef.current !== currentSeq) {
-              return;
-            }
-            const openableCount = collectFolderBookmarkUrls(
-              children,
-              folderOptionsRef.current,
-            ).length;
-            setBookmark((prev) =>
-              prev.id === first.id && !prev.url ? { ...prev, openableCount } : prev,
-            );
-          })
-          .catch(() => {
-            if (seqRef.current !== currentSeq) {
-              return;
-            }
-            setBookmark((prev) =>
-              prev.id === first.id && !prev.url ? { ...prev, openableCount: 0 } : prev,
-            );
-          });
-      }
-    });
-
-    setAnchor({ point, seq: currentSeq });
-    setShow(true);
   };
+  const handleContextMenuRef = useRef(handleContextMenu);
+  handleContextMenuRef.current = handleContextMenu;
 
   useLayoutEffect(() => {
     if (!show || !menuRef.current) {
@@ -148,28 +158,31 @@ export default function ContextMenu() {
 
   useEffect(() => {
     const handleBlur = () => {
-      if (show) {
+      if (showRef.current) {
         setShow(false);
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (show && e.key === 'Escape') {
+      if (showRef.current && e.key === 'Escape') {
         e.preventDefault();
         setShow(false);
       }
     };
+    const onContextMenu = (e: MouseEvent) => {
+      handleContextMenuRef.current(e);
+    };
     document.addEventListener('click', handleBlur);
     document.addEventListener('wheel', handleBlur);
-    document.addEventListener('contextmenu', handleContextMenu);
+    document.addEventListener('contextmenu', onContextMenu);
     document.addEventListener('keydown', handleKeyDown, true);
 
     return () => {
       document.removeEventListener('click', handleBlur);
       document.removeEventListener('wheel', handleBlur);
-      document.removeEventListener('contextmenu', handleContextMenu);
+      document.removeEventListener('contextmenu', onContextMenu);
       document.removeEventListener('keydown', handleKeyDown, true);
     };
-  }, [show]);
+  }, []);
 
   const handleHideClick = () => {
     setItemHide(bookmark.id);
@@ -182,27 +195,7 @@ export default function ContextMenu() {
   };
 
   const handleOpenURL = (openIn: 'new' | 'background' | 'current') => {
-    switch (openIn) {
-      case 'new':
-      case 'background':
-        chrome.tabs.create({ url: bookmark.url, active: openIn === 'new' });
-        if (
-          preferences.opening.doNotClose !== 'background' &&
-          preferences.opening.doNotClose !== 'both'
-        ) {
-          window.close();
-        }
-        break;
-      default:
-        chrome.tabs.update({ url: bookmark.url });
-        if (
-          preferences.opening.doNotClose !== 'current' &&
-          preferences.opening.doNotClose !== 'both'
-        ) {
-          window.close();
-        }
-        break;
-    }
+    openBookmarkUrl(bookmark.url, openIn, preferences.opening.doNotClose);
   };
 
   const handleOpenFolder = (target: FolderOpenTarget) => {
