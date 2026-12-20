@@ -63,7 +63,7 @@ export function ArrowLeftIcon(props: IconProps) {
 
 export function ChevronRightIcon(props: IconProps) {
   return (
-    <Svg {...props} strokePx={1.45}>
+    <Svg {...props} strokePx={1.3}>
       <path d="M5.75 3.25 10.5 8l-4.75 4.75" />
     </Svg>
   );
@@ -71,7 +71,7 @@ export function ChevronRightIcon(props: IconProps) {
 
 export function ChevronDownIcon(props: IconProps) {
   return (
-    <Svg {...props} strokePx={1.45}>
+    <Svg {...props} strokePx={1.3}>
       <path d="M3.25 5.75 8 10.5l4.75-4.75" />
     </Svg>
   );

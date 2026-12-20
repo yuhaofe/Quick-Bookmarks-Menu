@@ -38,8 +38,8 @@ describe('Icons', () => {
       container,
     );
     const svgs = container.querySelectorAll('svg');
-    expect(svgs[0]?.getAttribute('stroke-width')).toBe('1.78');
-    expect(svgs[1]?.getAttribute('stroke-width')).toBe('1.66');
+    expect(svgs[0]?.getAttribute('stroke-width')).toBe('1.6');
+    expect(svgs[1]?.getAttribute('stroke-width')).toBe('1.49');
     expect(svgs[2]?.getAttribute('stroke-width')).toBe('1.47');
     expect(svgs[3]?.getAttribute('stroke-width')).toBe('1.5');
     expect(svgs[4]?.getAttribute('stroke-width')).toBe('1.5');
