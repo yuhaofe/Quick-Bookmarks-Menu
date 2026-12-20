@@ -1,5 +1,5 @@
-import { useContext, useEffect, useRef } from 'preact/hooks';
-import { HOVER_ENTER_DELAY_MS } from '../../utils/interaction';
+import { useContext } from 'preact/hooks';
+import { useHoverOpen } from '../../hooks/useHoverOpen';
 import { NavContext, NotifyContext, StoreContext } from '../ContextWrapper';
 import { ChevronRightIcon } from '../Icons';
 import './BookmarkPath.scss';
@@ -15,37 +15,16 @@ export default function BookmarkPath(props: BookmarkPathProps) {
   const navigate = useContext(NavContext);
   const { preferences, updateState } = useContext(StoreContext);
   const notify = useContext(NotifyContext);
-  const hoverTimeoutRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (hoverTimeoutRef.current !== null) {
-        window.clearTimeout(hoverTimeoutRef.current);
-      }
-    };
-  }, []);
 
   const openFolder = () => {
     navigate('folder', props.id);
   };
 
-  const onMouseOver = () => {
-    if (preferences.navigation.hoverEnter === 'off' || props.last) return;
-    if (hoverTimeoutRef.current !== null) {
-      window.clearTimeout(hoverTimeoutRef.current);
-    }
-    hoverTimeoutRef.current = window.setTimeout(() => {
-      hoverTimeoutRef.current = null;
-      openFolder();
-    }, HOVER_ENTER_DELAY_MS[preferences.navigation.hoverEnter]);
-  };
-
-  const onMouseOut = () => {
-    if (hoverTimeoutRef.current !== null) {
-      window.clearTimeout(hoverTimeoutRef.current);
-      hoverTimeoutRef.current = null;
-    }
-  };
+  const { handleMouseOver, handleMouseOut } = useHoverOpen({
+    speed: preferences.navigation.hoverEnter,
+    enabled: !props.last,
+    onOpen: openFolder,
+  });
 
   const onClick = async () => {
     if (props.last) {
@@ -64,8 +43,8 @@ export default function BookmarkPath(props: BookmarkPathProps) {
         type="button"
         className={`bookmark-path${props.last ? ' is-current' : ''}`}
         onClick={onClick}
-        onMouseOver={onMouseOver}
-        onMouseOut={onMouseOut}
+        onMouseOver={handleMouseOver}
+        onMouseOut={handleMouseOut}
         title={props.last ? chrome.i18n.getMessage('set_startup') : props.title}
       >
         <span className="bookmark-path-text">{props.title}</span>

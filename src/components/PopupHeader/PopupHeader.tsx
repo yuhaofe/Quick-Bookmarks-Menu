@@ -1,4 +1,4 @@
-import type { RefObject } from 'preact';
+import type { ComponentChildren, RefObject } from 'preact';
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { hasActiveOverlay, shouldStartTypeToSearch } from '../../utils/keyboard';
 import { shouldTriggerSearch } from '../../utils/search';
@@ -101,6 +101,35 @@ function ConfirmOpenBanner(props: ConfirmOpenBannerProps) {
         </button>
       </div>
     </div>
+  );
+}
+
+interface SubViewHeaderProps {
+  title: string;
+  badge?: number;
+  onBack: () => void;
+  rightSlot?: ComponentChildren;
+}
+
+function SubViewHeader({ title, badge, onBack, rightSlot }: SubViewHeaderProps) {
+  const backLabel = chrome.i18n.getMessage('back');
+  return (
+    <>
+      <button
+        type="button"
+        className="header-icon-btn"
+        onClick={onBack}
+        title={backLabel}
+        aria-label={backLabel}
+      >
+        <ArrowLeftIcon size={16} />
+      </button>
+      <div className="popup-header-title">
+        <span>{title}</span>
+        {badge !== undefined && <span className="popup-header-badge">{badge}</span>}
+      </div>
+      {rightSlot ?? <div className="header-spacer" />}
+    </>
   );
 }
 
@@ -401,66 +430,33 @@ export default function PopupHeader(props: PopupHeaderProps) {
       )}
 
       {props.page.type === 'hidden' && (
-        <>
-          <button
-            type="button"
-            className="header-icon-btn"
-            onClick={onExitSubView}
-            title={chrome.i18n.getMessage('back')}
-            aria-label={chrome.i18n.getMessage('back')}
-          >
-            <ArrowLeftIcon size={16} />
-          </button>
-          <div className="popup-header-title">
-            <span>{chrome.i18n.getMessage('hidden_list')}</span>
-            <span className="popup-header-badge">{state.hiddenIds.length}</span>
-          </div>
-          <button
-            type="button"
-            className="header-icon-btn"
-            onClick={() => enterSearch('')}
-            title={chrome.i18n.getMessage('toggle_search')}
-            aria-label={chrome.i18n.getMessage('toggle_search')}
-          >
-            <SearchIcon size={18} />
-          </button>
-        </>
+        <SubViewHeader
+          title={chrome.i18n.getMessage('hidden_list')}
+          badge={state.hiddenIds.length}
+          onBack={onExitSubView}
+          rightSlot={
+            <button
+              type="button"
+              className="header-icon-btn"
+              onClick={() => enterSearch('')}
+              title={chrome.i18n.getMessage('toggle_search')}
+              aria-label={chrome.i18n.getMessage('toggle_search')}
+            >
+              <SearchIcon size={18} />
+            </button>
+          }
+        />
       )}
 
       {props.page.type === 'options' && (
-        <>
-          <button
-            type="button"
-            className="header-icon-btn"
-            onClick={onExitSubView}
-            title={chrome.i18n.getMessage('back')}
-            aria-label={chrome.i18n.getMessage('back')}
-          >
-            <ArrowLeftIcon size={16} />
-          </button>
-          <div className="popup-header-title">
-            <span>{chrome.i18n.getMessage('options')}</span>
-          </div>
-          <div className="header-spacer" />
-        </>
+        <SubViewHeader title={chrome.i18n.getMessage('options')} onBack={onExitSubView} />
       )}
 
       {props.page.type === 'edit' && (
-        <>
-          <button
-            type="button"
-            className="header-icon-btn"
-            onClick={onExitSubView}
-            title={chrome.i18n.getMessage('back')}
-            aria-label={chrome.i18n.getMessage('back')}
-          >
-            <ArrowLeftIcon size={16} />
-          </button>
-          <div className="popup-header-title">
-            <span>{props.editTitle || chrome.i18n.getMessage('edit_bookmark_title')}</span>
-          </div>
-          <div className="header-spacer" />
-        </>
+        <SubViewHeader
+          title={props.editTitle || chrome.i18n.getMessage('edit_bookmark_title')}
+          onBack={onExitSubView}
+        />
       )}
 
       {props.pendingOpenFolder ? (

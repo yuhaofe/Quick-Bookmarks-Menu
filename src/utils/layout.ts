@@ -1,4 +1,4 @@
-import type { Page } from '../components/ContextWrapper';
+export type PageType = 'folder' | 'search' | 'hidden' | 'options' | 'edit';
 
 export const POPUP_MIN_WIDTH = 320;
 export const POPUP_MAX_WIDTH = 800;
@@ -41,7 +41,7 @@ export function countVisibleItems(
 }
 
 export function calcPopupLayout(options: {
-  pageType: Page['type'];
+  pageType: PageType;
   scroll: 'x' | 'y';
   itemCount: number;
 }): PopupLayout {

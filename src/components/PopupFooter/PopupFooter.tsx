@@ -1,8 +1,10 @@
 import { useContext } from 'preact/hooks';
+import { openBookmarkUrl } from '../../utils/open';
 import { NavContext, type Page, StoreContext } from '../ContextWrapper';
-import { EyeIcon, SettingsIcon } from '../Icons';
-import BookmarkItem, { type BookmarkItemProps } from '../PopupContainer/BookmarkItem';
+import { BookmarkIcon, EyeIcon, SettingsIcon } from '../Icons';
 import './PopupFooter.scss';
+
+const BOOKMARK_MANAGER_URL = 'chrome://bookmarks';
 
 interface PopupFooterProps {
   page: Page;
@@ -12,6 +14,31 @@ interface PopupFooterProps {
 export default function PopupFooter(props: PopupFooterProps) {
   const navigate = useContext(NavContext);
   const { preferences } = useContext(StoreContext);
+
+  const onManageClick = () => {
+    openBookmarkUrl(
+      BOOKMARK_MANAGER_URL,
+      preferences.opening.openIn,
+      preferences.opening.doNotClose,
+    );
+  };
+
+  const onManageMouseDown = (e: MouseEvent) => {
+    if (e.button === 1) {
+      e.preventDefault();
+    }
+  };
+
+  const onManageMouseUp = (e: MouseEvent) => {
+    if (e.button === 1) {
+      e.preventDefault();
+      openBookmarkUrl(
+        BOOKMARK_MANAGER_URL,
+        preferences.opening.openInMiddle,
+        preferences.opening.doNotClose,
+      );
+    }
+  };
 
   const onHiddenClick = (e: MouseEvent) => {
     if (e.currentTarget instanceof HTMLButtonElement) {
@@ -35,18 +62,24 @@ export default function PopupFooter(props: PopupFooterProps) {
     }
   };
 
-  const manageProps: BookmarkItemProps = {
-    id: '',
-    type: 'manage',
-    title: chrome.i18n.getMessage('manage'),
-    url: 'chrome://bookmarks',
-    active: true,
-  };
+  const manageLabel = chrome.i18n.getMessage('manage');
 
   return (
     <footer className="popup-footer">
       <div className="popup-footer-manage">
-        <BookmarkItem {...manageProps} />
+        <button
+          type="button"
+          className="footer-manage-btn"
+          title={manageLabel}
+          onClick={onManageClick}
+          onMouseDown={onManageMouseDown}
+          onMouseUp={onManageMouseUp}
+        >
+          <span className="footer-manage-icon">
+            <BookmarkIcon size={16} />
+          </span>
+          <span className="footer-manage-text">{manageLabel}</span>
+        </button>
       </div>
       <div className="popup-footer-actions">
         {preferences.visibility.showHidden && (

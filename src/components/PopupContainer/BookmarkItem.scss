@@ -4,30 +4,6 @@
   height: var(--row-height);
   padding: 0 var(--list-padding-x);
   min-width: 0;
-
-  &.is-manage {
-    padding: 0;
-    height: 24px;
-
-    .bookmark-item-button {
-      height: 24px;
-      padding: 0 6px;
-      gap: 6px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 500;
-      line-height: 16px;
-      color: var(--text-muted);
-
-      &:hover {
-        color: var(--text-primary);
-      }
-    }
-
-    .bookmark-item-text {
-      color: inherit;
-    }
-  }
 }
 
 .bookmark-item-button {
