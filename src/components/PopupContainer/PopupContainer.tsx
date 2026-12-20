@@ -75,16 +75,6 @@ const useBookmarks = (
   useEffect(() => {
     let cancelled = false;
 
-    const loadHiddenList = async () => {
-      const root = await chrome.bookmarks.getTree();
-      if (cancelled) {
-        return;
-      }
-      const hiddenItems: chrome.bookmarks.BookmarkTreeNode[] = [];
-      collectHiddenItems(root[0]?.children, hidden, hiddenItems);
-      setLists((prev) => upsertList(prev, 'hidden', '', hiddenItems));
-    };
-
     switch (page.type) {
       case 'folder': {
         const existing = listsRef.current.find(
@@ -139,10 +129,6 @@ const useBookmarks = (
           });
         break;
       }
-
-      case 'hidden':
-        void loadHiddenList();
-        break;
 
       default:
         break;
@@ -310,8 +296,9 @@ export default function PopupContainer(props: PopupContainerProps) {
     };
     const observer = new ResizeObserver(scheduleSync);
     observer.observe(el);
-    if (el.firstElementChild) {
-      observer.observe(el.firstElementChild);
+    const activeChild = el.querySelector('.show-grid, .show-flex') ?? el.firstElementChild;
+    if (activeChild) {
+      observer.observe(activeChild);
     }
     return () => {
       window.cancelAnimationFrame(rafId);

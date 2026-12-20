@@ -28,6 +28,7 @@ import {
 } from '../../utils/folder';
 import { clearKeyboardNavigation } from '../../utils/interaction';
 import { applyPopupWidth, calcPopupLayout, countVisibleItems } from '../../utils/layout';
+import { shouldKeepPopupOpen } from '../../utils/open';
 import { applyTheme } from '../../utils/theme';
 import { applyTypography } from '../../utils/typography';
 import './Popup.scss';
@@ -49,6 +50,14 @@ function Popup(props: PopupProps) {
   const [pendingOpenFolder, setPendingOpenFolder] = useState<PendingOpenFolder | null>(null);
   const [parentFolderId, setParentFolderId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState('');
+  const pageRef = useRef(page);
+  pageRef.current = page;
+  const lastFolderIdRef = useRef(lastFolderId);
+  lastFolderIdRef.current = lastFolderId;
+  const fallbackFolderIdRef = useRef(
+    state.startup.folderId || preferences.navigation.rootId || '0',
+  );
+  fallbackFolderIdRef.current = state.startup.folderId || preferences.navigation.rootId || '0';
   const editReturnPageRef = useRef<Page | null>(null);
   const searchActionsRef = useRef<SearchInputActions | null>(null);
   const focusFirstResultRef = useRef<(() => void) | null>(null);
@@ -60,38 +69,43 @@ function Popup(props: PopupProps) {
     };
   }, []);
 
-  const blurActiveListItem = () => {
+  const blurActiveListItem = useCallback(() => {
     if (
       document.activeElement instanceof HTMLElement &&
       document.activeElement.closest('.bookmark-list')
     ) {
       document.activeElement.blur();
     }
-  };
+  }, []);
 
-  const navigate = (type: Page['type'], key: Page['key']) => {
-    if (type === 'edit') {
-      if (page.type !== 'edit') {
-        editReturnPageRef.current = page;
+  const navigate = useCallback(
+    (type: Page['type'], key: Page['key']) => {
+      const currentPage = pageRef.current;
+      if (type === 'edit') {
+        if (currentPage.type !== 'edit') {
+          editReturnPageRef.current = currentPage;
+        }
+        setEditTitle(chrome.i18n.getMessage('edit_bookmark_title'));
+        blurActiveListItem();
+      } else if (type === 'folder') {
+        editReturnPageRef.current = null;
+        setLastFolderId(key);
+        blurActiveListItem();
+      } else {
+        editReturnPageRef.current = null;
+        if (currentPage.type === 'folder') {
+          setLastFolderId(currentPage.key);
+        }
       }
-      setEditTitle(chrome.i18n.getMessage('edit_bookmark_title'));
-      blurActiveListItem();
-    } else if (type === 'folder') {
-      editReturnPageRef.current = null;
-      setLastFolderId(key);
-      blurActiveListItem();
-    } else {
-      editReturnPageRef.current = null;
-      if (page.type === 'folder') {
-        setLastFolderId(page.key);
-      }
-    }
-    setPendingOpenFolder(null);
-    setPage({ type, key });
-  };
+      setPendingOpenFolder(null);
+      setPage({ type, key });
+    },
+    [blurActiveListItem],
+  );
 
-  const goBack = () => {
-    if (page.type === 'edit' && editReturnPageRef.current) {
+  const goBack = useCallback(() => {
+    const currentPage = pageRef.current;
+    if (currentPage.type === 'edit' && editReturnPageRef.current) {
       const returnPage = editReturnPageRef.current;
       editReturnPageRef.current = null;
       setPendingOpenFolder(null);
@@ -99,11 +113,11 @@ function Popup(props: PopupProps) {
       return;
     }
     editReturnPageRef.current = null;
-    const target = lastFolderId || state.startup.folderId || preferences.navigation.rootId || '0';
+    const target = lastFolderIdRef.current || fallbackFolderIdRef.current;
     blurActiveListItem();
     setPendingOpenFolder(null);
     setPage({ type: 'folder', key: target });
-  };
+  }, [blurActiveListItem]);
 
   const handleEditHeaderTitleChange = useCallback((nextTitle: string) => {
     setEditTitle(nextTitle);
@@ -151,22 +165,17 @@ function Popup(props: PopupProps) {
   }, []);
 
   const handleGoParent = useCallback(() => {
-    if (page.type === 'folder') {
+    const currentPage = pageRef.current;
+    if (currentPage.type === 'folder') {
       if (parentFolderId) {
         navigate('folder', parentFolderId);
       }
       return;
     }
-    if (page.type === 'hidden') {
+    if (currentPage.type === 'hidden') {
       goBack();
     }
-  }, [
-    page.type,
-    parentFolderId,
-    lastFolderId,
-    state.startup.folderId,
-    preferences.navigation.rootId,
-  ]);
+  }, [parentFolderId, navigate, goBack]);
 
   const notify = (msg: Message) => {
     setMsgs((prev) => [...prev, msg]);
@@ -200,8 +209,7 @@ function Popup(props: PopupProps) {
     target: FolderOpenTarget,
     urls: readonly string[],
   ) => {
-    const keepOpen =
-      preferences.opening.doNotClose === 'background' || preferences.opening.doNotClose === 'both';
+    const keepOpen = shouldKeepPopupOpen(preferences.opening.doNotClose, 'background');
     const result = await openFolderUrls(urls, target, keepOpen);
     if (result.opened === 0 && urls.length > 0) {
       notify({
