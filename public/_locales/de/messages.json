@@ -1,0 +1,350 @@
+{
+  "extname": {
+    "message": "Quick Bookmarks Menu"
+  },
+  "extdesc": {
+    "message": "Schneller Zugriff auf deine Lesezeichen und Favoriten."
+  },
+  "tooltip": {
+    "message": "Quick Bookmarks Menu"
+  },
+  "home": {
+    "message": "Stamm"
+  },
+  "manage": {
+    "message": "Lesezeichen-Manager"
+  },
+  "set_startup": {
+    "message": "Als Startordner festlegen"
+  },
+  "set_startup_done": {
+    "message": "als Startordner festgelegt"
+  },
+  "options": {
+    "message": "Optionen"
+  },
+  "options_group_opening": {
+    "message": "Öffnen"
+  },
+  "options_group_navigation": {
+    "message": "Navigation"
+  },
+  "options_group_appearance": {
+    "message": "Darstellung"
+  },
+  "options_group_visibility": {
+    "message": "Sichtbarkeit"
+  },
+  "options_group_about": {
+    "message": "Über"
+  },
+  "about_version": {
+    "message": "Version"
+  },
+  "about_homepage": {
+    "message": "Webseite"
+  },
+  "about_github": {
+    "message": "GitHub"
+  },
+  "about_feedback": {
+    "message": "Feedback"
+  },
+  "open_in": {
+    "message": "Linksklick"
+  },
+  "open_in_middle": {
+    "message": "Mittelklick"
+  },
+  "middle_click_bookmarks": {
+    "message": "Lesezeichen"
+  },
+  "middle_click_folders": {
+    "message": "Ordner"
+  },
+  "middle_click_folder_off": {
+    "message": "Aus"
+  },
+  "middle_click_folder_tabs": {
+    "message": "Alle öffnen"
+  },
+  "middle_click_folder_window": {
+    "message": "Fenster"
+  },
+  "open_in_new": {
+    "message": "Neu"
+  },
+  "open_in_current": {
+    "message": "Aktiv"
+  },
+  "open_in_background": {
+    "message": "Hinten"
+  },
+  "do_not_close": {
+    "message": "Offen lassen"
+  },
+  "do_not_close_none": {
+    "message": "Aus"
+  },
+  "do_not_close_current": {
+    "message": "Aktiv"
+  },
+  "do_not_close_background": {
+    "message": "Hinten"
+  },
+  "do_not_close_both": {
+    "message": "Beide"
+  },
+  "keyboard_shortcuts": {
+    "message": "Tastenkürzel"
+  },
+  "keyboard_shortcuts_hint": {
+    "message": "Browser-Tastenkürzel zum Öffnen dieses Menüs festlegen"
+  },
+  "hover_enter": {
+    "message": "Bei Hover"
+  },
+  "hover_enter_off": {
+    "message": "Aus"
+  },
+  "hover_enter_slow": {
+    "message": "Langsam"
+  },
+  "hover_enter_medium": {
+    "message": "Mittel"
+  },
+  "hover_enter_fast": {
+    "message": "Schnell"
+  },
+  "root_folder": {
+    "message": "Stammordner"
+  },
+  "startup_folder": {
+    "message": "Startordner"
+  },
+  "startup_folder_hint": {
+    "message": "Zum Ändern oben auf den aktuellen Ordnernamen klicken"
+  },
+  "sort_order": {
+    "message": "Sortierung"
+  },
+  "sort_default": {
+    "message": "Standard"
+  },
+  "sort_recent": {
+    "message": "Zuletzt hinzugefügt"
+  },
+  "sort_name": {
+    "message": "Name"
+  },
+  "sort_reverse": {
+    "message": "Umgekehrt"
+  },
+  "color_theme": {
+    "message": "Design"
+  },
+  "auto": {
+    "message": "Auto"
+  },
+  "light": {
+    "message": "Hell"
+  },
+  "dark": {
+    "message": "Dunkel"
+  },
+  "scroll_layout": {
+    "message": "Layout"
+  },
+  "scroll_layout_y": {
+    "message": "Vertikal"
+  },
+  "scroll_layout_x": {
+    "message": "Horizontal"
+  },
+  "font_size": {
+    "message": "Schriftgröße"
+  },
+  "font_size_s": {
+    "message": "S"
+  },
+  "font_size_m": {
+    "message": "M"
+  },
+  "font_size_l": {
+    "message": "L"
+  },
+  "font_size_xl": {
+    "message": "XL"
+  },
+  "font_family": {
+    "message": "Schriftart"
+  },
+  "font_preset_default": {
+    "message": "Standard"
+  },
+  "font_preset_yahei": {
+    "message": "Microsoft YaHei"
+  },
+  "font_preset_segoe": {
+    "message": "Segoe UI"
+  },
+  "font_preset_noto": {
+    "message": "Noto Sans"
+  },
+  "font_preset_serif": {
+    "message": "Serif"
+  },
+  "font_preset_mono": {
+    "message": "Festbreite"
+  },
+  "font_preset_custom": {
+    "message": "Benutzerdefiniert…"
+  },
+  "font_custom_placeholder": {
+    "message": "Schriftname, z. B. Inter"
+  },
+  "font_preview_sample": {
+    "message": "AaBbCc Lesezeichen 123"
+  },
+  "show_hidden": {
+    "message": "Ausgeblendete zeigen"
+  },
+  "manage_hidden_items": {
+    "message": "Ausgeblendete verwalten"
+  },
+  "hidden_list": {
+    "message": "Ausgeblendet"
+  },
+  "set_hidden": {
+    "message": "ausgeblendet"
+  },
+  "set_hidden_off": {
+    "message": "wieder sichtbar"
+  },
+  "menu_open_in_new": {
+    "message": "In neuem Tab öffnen"
+  },
+  "menu_open_in_current": {
+    "message": "In aktuellem Tab öffnen"
+  },
+  "menu_open_in_background": {
+    "message": "Im Hintergrund öffnen"
+  },
+  "menu_open_all": {
+    "message": "Alle Lesezeichen öffnen"
+  },
+  "menu_open_all_window": {
+    "message": "Alle in neuem Fenster öffnen"
+  },
+  "menu_edit": {
+    "message": "Bearbeiten…"
+  },
+  "edit_bookmark_title": {
+    "message": "Lesezeichen bearbeiten"
+  },
+  "edit_folder_title": {
+    "message": "Ordner umbenennen"
+  },
+  "edit_name_label": {
+    "message": "Name"
+  },
+  "edit_url_label": {
+    "message": "URL"
+  },
+  "edit_save": {
+    "message": "Speichern"
+  },
+  "edit_cancel": {
+    "message": "Abbrechen"
+  },
+  "edit_saved": {
+    "message": "gespeichert"
+  },
+  "edit_undone": {
+    "message": "rückgängig"
+  },
+  "undo": {
+    "message": "Rückgängig"
+  },
+  "edit_folder_name_required": {
+    "message": "Ordnername darf nicht leer sein"
+  },
+  "edit_url_invalid": {
+    "message": "Gültige vollständige URL eingeben (z. B. https://…)"
+  },
+  "edit_save_failed": {
+    "message": "Änderungen konnten nicht gespeichert werden"
+  },
+  "edit_unavailable": {
+    "message": "Dieses Element kann nicht bearbeitet werden oder wurde gelöscht"
+  },
+  "folder_empty_openable": {
+    "message": "Keine öffenbaren Lesezeichen"
+  },
+  "folder_open_failed": {
+    "message": "Lesezeichen konnten nicht geöffnet werden"
+  },
+  "confirm_open_all": {
+    "message": "$COUNT$ Lesezeichen öffnen?",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "confirm_open_all_window": {
+    "message": "$COUNT$ im neuen Fenster?",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "confirm_open_action": {
+    "message": "Öffnen"
+  },
+  "confirm_cancel_action": {
+    "message": "Abbrechen"
+  },
+  "menu_hide": {
+    "message": "Ausblenden"
+  },
+  "menu_show": {
+    "message": "Einblenden"
+  },
+  "search_placeholder": {
+    "message": "Lesezeichen durchsuchen…"
+  },
+  "esc_hint": {
+    "message": "Esc"
+  },
+  "back": {
+    "message": "Zurück"
+  },
+  "clear_search": {
+    "message": "Suche leeren"
+  },
+  "dismiss": {
+    "message": "Schließen"
+  },
+  "toggle_search": {
+    "message": "Lesezeichen durchsuchen"
+  },
+  "breadcrumb_label": {
+    "message": "Ordnerpfad"
+  },
+  "empty_folder": {
+    "message": "Dieser Ordner ist leer"
+  },
+  "empty_search_prompt": {
+    "message": "Mindestens 2 Zeichen zum Suchen eingeben"
+  },
+  "empty_search": {
+    "message": "Keine passenden Lesezeichen"
+  },
+  "empty_hidden": {
+    "message": "Keine ausgeblendeten Elemente"
+  }
+}

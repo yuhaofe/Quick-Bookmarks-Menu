@@ -1,0 +1,350 @@
+{
+  "extname": {
+    "message": "Quick Bookmarks Menu"
+  },
+  "extdesc": {
+    "message": "Acceso rápido a tus marcadores o favoritos."
+  },
+  "tooltip": {
+    "message": "Quick Bookmarks Menu"
+  },
+  "home": {
+    "message": "Raíz"
+  },
+  "manage": {
+    "message": "Administrador de marcadores"
+  },
+  "set_startup": {
+    "message": "Establecer como carpeta inicial"
+  },
+  "set_startup_done": {
+    "message": "establecida como carpeta inicial"
+  },
+  "options": {
+    "message": "Opciones"
+  },
+  "options_group_opening": {
+    "message": "Apertura"
+  },
+  "options_group_navigation": {
+    "message": "Navegación"
+  },
+  "options_group_appearance": {
+    "message": "Apariencia"
+  },
+  "options_group_visibility": {
+    "message": "Visibilidad"
+  },
+  "options_group_about": {
+    "message": "Acerca de"
+  },
+  "about_version": {
+    "message": "Versión"
+  },
+  "about_homepage": {
+    "message": "Sitio web"
+  },
+  "about_github": {
+    "message": "GitHub"
+  },
+  "about_feedback": {
+    "message": "Comentarios"
+  },
+  "open_in": {
+    "message": "Clic izq."
+  },
+  "open_in_middle": {
+    "message": "Clic central"
+  },
+  "middle_click_bookmarks": {
+    "message": "Marcadores"
+  },
+  "middle_click_folders": {
+    "message": "Carpetas"
+  },
+  "middle_click_folder_off": {
+    "message": "No"
+  },
+  "middle_click_folder_tabs": {
+    "message": "Abrir todo"
+  },
+  "middle_click_folder_window": {
+    "message": "Ventana"
+  },
+  "open_in_new": {
+    "message": "Nueva"
+  },
+  "open_in_current": {
+    "message": "Actual"
+  },
+  "open_in_background": {
+    "message": "Fondo"
+  },
+  "do_not_close": {
+    "message": "Mantener"
+  },
+  "do_not_close_none": {
+    "message": "No"
+  },
+  "do_not_close_current": {
+    "message": "Actual"
+  },
+  "do_not_close_background": {
+    "message": "Fondo"
+  },
+  "do_not_close_both": {
+    "message": "Ambos"
+  },
+  "keyboard_shortcuts": {
+    "message": "Atajos de teclado"
+  },
+  "keyboard_shortcuts_hint": {
+    "message": "Configura el atajo del navegador para abrir este menú"
+  },
+  "hover_enter": {
+    "message": "Al pasar"
+  },
+  "hover_enter_off": {
+    "message": "No"
+  },
+  "hover_enter_slow": {
+    "message": "Lento"
+  },
+  "hover_enter_medium": {
+    "message": "Medio"
+  },
+  "hover_enter_fast": {
+    "message": "Rápido"
+  },
+  "root_folder": {
+    "message": "Carpeta raíz"
+  },
+  "startup_folder": {
+    "message": "Carpeta inicial"
+  },
+  "startup_folder_hint": {
+    "message": "Haz clic en el nombre de la carpeta actual arriba para cambiarla"
+  },
+  "sort_order": {
+    "message": "Orden"
+  },
+  "sort_default": {
+    "message": "Predeterminado"
+  },
+  "sort_recent": {
+    "message": "Recientes"
+  },
+  "sort_name": {
+    "message": "Nombre"
+  },
+  "sort_reverse": {
+    "message": "Inverso"
+  },
+  "color_theme": {
+    "message": "Tema"
+  },
+  "auto": {
+    "message": "Auto"
+  },
+  "light": {
+    "message": "Claro"
+  },
+  "dark": {
+    "message": "Oscuro"
+  },
+  "scroll_layout": {
+    "message": "Diseño"
+  },
+  "scroll_layout_y": {
+    "message": "Vertical"
+  },
+  "scroll_layout_x": {
+    "message": "Horizontal"
+  },
+  "font_size": {
+    "message": "Tamaño"
+  },
+  "font_size_s": {
+    "message": "S"
+  },
+  "font_size_m": {
+    "message": "M"
+  },
+  "font_size_l": {
+    "message": "L"
+  },
+  "font_size_xl": {
+    "message": "XL"
+  },
+  "font_family": {
+    "message": "Fuente"
+  },
+  "font_preset_default": {
+    "message": "Predeterminada"
+  },
+  "font_preset_yahei": {
+    "message": "Microsoft YaHei"
+  },
+  "font_preset_segoe": {
+    "message": "Segoe UI"
+  },
+  "font_preset_noto": {
+    "message": "Noto Sans"
+  },
+  "font_preset_serif": {
+    "message": "Serif"
+  },
+  "font_preset_mono": {
+    "message": "Monoespaciada"
+  },
+  "font_preset_custom": {
+    "message": "Personalizada…"
+  },
+  "font_custom_placeholder": {
+    "message": "Nombre de fuente, p. ej. Inter"
+  },
+  "font_preview_sample": {
+    "message": "AaBbCc Marcadores 123"
+  },
+  "show_hidden": {
+    "message": "Mostrar ocultos"
+  },
+  "manage_hidden_items": {
+    "message": "Gestionar ocultos"
+  },
+  "hidden_list": {
+    "message": "Elementos ocultos"
+  },
+  "set_hidden": {
+    "message": "ocultado"
+  },
+  "set_hidden_off": {
+    "message": "visible de nuevo"
+  },
+  "menu_open_in_new": {
+    "message": "Abrir en pestaña nueva"
+  },
+  "menu_open_in_current": {
+    "message": "Abrir en pestaña actual"
+  },
+  "menu_open_in_background": {
+    "message": "Abrir en segundo plano"
+  },
+  "menu_open_all": {
+    "message": "Abrir todos los marcadores"
+  },
+  "menu_open_all_window": {
+    "message": "Abrir todo en ventana nueva"
+  },
+  "menu_edit": {
+    "message": "Editar…"
+  },
+  "edit_bookmark_title": {
+    "message": "Editar marcador"
+  },
+  "edit_folder_title": {
+    "message": "Renombrar carpeta"
+  },
+  "edit_name_label": {
+    "message": "Nombre"
+  },
+  "edit_url_label": {
+    "message": "URL"
+  },
+  "edit_save": {
+    "message": "Guardar"
+  },
+  "edit_cancel": {
+    "message": "Cancelar"
+  },
+  "edit_saved": {
+    "message": "guardado"
+  },
+  "edit_undone": {
+    "message": "deshecho"
+  },
+  "undo": {
+    "message": "Deshacer"
+  },
+  "edit_folder_name_required": {
+    "message": "El nombre de la carpeta no puede estar vacío"
+  },
+  "edit_url_invalid": {
+    "message": "Introduce una URL completa válida (p. ej. https://…)"
+  },
+  "edit_save_failed": {
+    "message": "No se pudieron guardar los cambios"
+  },
+  "edit_unavailable": {
+    "message": "Este elemento no se puede editar o fue eliminado"
+  },
+  "folder_empty_openable": {
+    "message": "No hay marcadores para abrir"
+  },
+  "folder_open_failed": {
+    "message": "No se pudieron abrir los marcadores"
+  },
+  "confirm_open_all": {
+    "message": "¿Abrir $COUNT$ marcadores?",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "confirm_open_all_window": {
+    "message": "¿Abrir $COUNT$ en ventana nueva?",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "confirm_open_action": {
+    "message": "Abrir"
+  },
+  "confirm_cancel_action": {
+    "message": "Cancelar"
+  },
+  "menu_hide": {
+    "message": "Ocultar"
+  },
+  "menu_show": {
+    "message": "Mostrar"
+  },
+  "search_placeholder": {
+    "message": "Buscar marcadores…"
+  },
+  "esc_hint": {
+    "message": "Esc"
+  },
+  "back": {
+    "message": "Atrás"
+  },
+  "clear_search": {
+    "message": "Borrar búsqueda"
+  },
+  "dismiss": {
+    "message": "Cerrar"
+  },
+  "toggle_search": {
+    "message": "Buscar marcadores"
+  },
+  "breadcrumb_label": {
+    "message": "Ruta de carpetas"
+  },
+  "empty_folder": {
+    "message": "Esta carpeta está vacía"
+  },
+  "empty_search_prompt": {
+    "message": "Escribe al menos 2 caracteres para buscar"
+  },
+  "empty_search": {
+    "message": "No se encontraron marcadores"
+  },
+  "empty_hidden": {
+    "message": "No hay elementos ocultos"
+  }
+}

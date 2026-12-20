@@ -1,0 +1,350 @@
+{
+  "extname": {
+    "message": "Quick Bookmarks Menu"
+  },
+  "extdesc": {
+    "message": "북마크와 즐겨찾기에 빠르게 접근합니다."
+  },
+  "tooltip": {
+    "message": "Quick Bookmarks Menu"
+  },
+  "home": {
+    "message": "루트"
+  },
+  "manage": {
+    "message": "북마크 관리자"
+  },
+  "set_startup": {
+    "message": "시작 폴더로 설정"
+  },
+  "set_startup_done": {
+    "message": "시작 폴더로 설정됨"
+  },
+  "options": {
+    "message": "옵션"
+  },
+  "options_group_opening": {
+    "message": "열기 방식"
+  },
+  "options_group_navigation": {
+    "message": "탐색"
+  },
+  "options_group_appearance": {
+    "message": "모양"
+  },
+  "options_group_visibility": {
+    "message": "숨긴 항목"
+  },
+  "options_group_about": {
+    "message": "정보"
+  },
+  "about_version": {
+    "message": "버전"
+  },
+  "about_homepage": {
+    "message": "홈페이지"
+  },
+  "about_github": {
+    "message": "GitHub"
+  },
+  "about_feedback": {
+    "message": "피드백"
+  },
+  "open_in": {
+    "message": "왼쪽 클릭"
+  },
+  "open_in_middle": {
+    "message": "가운데 클릭"
+  },
+  "middle_click_bookmarks": {
+    "message": "북마크"
+  },
+  "middle_click_folders": {
+    "message": "폴더"
+  },
+  "middle_click_folder_off": {
+    "message": "끄기"
+  },
+  "middle_click_folder_tabs": {
+    "message": "모두 열기"
+  },
+  "middle_click_folder_window": {
+    "message": "새 창"
+  },
+  "open_in_new": {
+    "message": "새 탭"
+  },
+  "open_in_current": {
+    "message": "현재 탭"
+  },
+  "open_in_background": {
+    "message": "백그라운드"
+  },
+  "do_not_close": {
+    "message": "팝업 유지"
+  },
+  "do_not_close_none": {
+    "message": "끄기"
+  },
+  "do_not_close_current": {
+    "message": "현재 탭"
+  },
+  "do_not_close_background": {
+    "message": "백그라운드"
+  },
+  "do_not_close_both": {
+    "message": "모두"
+  },
+  "keyboard_shortcuts": {
+    "message": "단축키"
+  },
+  "keyboard_shortcuts_hint": {
+    "message": "팝업을 여는 브라우저 단축키를 설정합니다"
+  },
+  "hover_enter": {
+    "message": "호버로 열기"
+  },
+  "hover_enter_off": {
+    "message": "끄기"
+  },
+  "hover_enter_slow": {
+    "message": "느림"
+  },
+  "hover_enter_medium": {
+    "message": "보통"
+  },
+  "hover_enter_fast": {
+    "message": "빠름"
+  },
+  "root_folder": {
+    "message": "루트 폴더"
+  },
+  "startup_folder": {
+    "message": "시작 폴더"
+  },
+  "startup_folder_hint": {
+    "message": "상단의 현재 폴더 이름을 클릭하여 변경"
+  },
+  "sort_order": {
+    "message": "정렬 순서"
+  },
+  "sort_default": {
+    "message": "기본값"
+  },
+  "sort_recent": {
+    "message": "최근 추가순"
+  },
+  "sort_name": {
+    "message": "이름순"
+  },
+  "sort_reverse": {
+    "message": "역순"
+  },
+  "color_theme": {
+    "message": "테마"
+  },
+  "auto": {
+    "message": "자동"
+  },
+  "light": {
+    "message": "라이트"
+  },
+  "dark": {
+    "message": "다크"
+  },
+  "scroll_layout": {
+    "message": "레이아웃"
+  },
+  "scroll_layout_y": {
+    "message": "세로"
+  },
+  "scroll_layout_x": {
+    "message": "가로"
+  },
+  "font_size": {
+    "message": "글자 크기"
+  },
+  "font_size_s": {
+    "message": "작게"
+  },
+  "font_size_m": {
+    "message": "보통"
+  },
+  "font_size_l": {
+    "message": "크게"
+  },
+  "font_size_xl": {
+    "message": "특대"
+  },
+  "font_family": {
+    "message": "글꼴"
+  },
+  "font_preset_default": {
+    "message": "기본값"
+  },
+  "font_preset_yahei": {
+    "message": "Microsoft YaHei"
+  },
+  "font_preset_segoe": {
+    "message": "Segoe UI"
+  },
+  "font_preset_noto": {
+    "message": "Noto Sans"
+  },
+  "font_preset_serif": {
+    "message": "명조체"
+  },
+  "font_preset_mono": {
+    "message": "고정폭"
+  },
+  "font_preset_custom": {
+    "message": "사용자 지정…"
+  },
+  "font_custom_placeholder": {
+    "message": "글꼴 이름 (예: Malgun Gothic)"
+  },
+  "font_preview_sample": {
+    "message": "AaBbCc 북마크 미리보기 123"
+  },
+  "show_hidden": {
+    "message": "숨긴 항목 표시"
+  },
+  "manage_hidden_items": {
+    "message": "숨긴 항목 관리"
+  },
+  "hidden_list": {
+    "message": "숨긴 항목"
+  },
+  "set_hidden": {
+    "message": "숨김 처리됨"
+  },
+  "set_hidden_off": {
+    "message": "숨김 해제됨"
+  },
+  "menu_open_in_new": {
+    "message": "새 탭에서 열기"
+  },
+  "menu_open_in_current": {
+    "message": "현재 탭에서 열기"
+  },
+  "menu_open_in_background": {
+    "message": "백그라운드에서 열기"
+  },
+  "menu_open_all": {
+    "message": "모든 북마크 열기"
+  },
+  "menu_open_all_window": {
+    "message": "새 창에서 모두 열기"
+  },
+  "menu_edit": {
+    "message": "편집…"
+  },
+  "edit_bookmark_title": {
+    "message": "북마크 편집"
+  },
+  "edit_folder_title": {
+    "message": "폴더 이름 바꾸기"
+  },
+  "edit_name_label": {
+    "message": "이름"
+  },
+  "edit_url_label": {
+    "message": "URL"
+  },
+  "edit_save": {
+    "message": "저장"
+  },
+  "edit_cancel": {
+    "message": "취소"
+  },
+  "edit_saved": {
+    "message": "저장됨"
+  },
+  "edit_undone": {
+    "message": "실행 취소됨"
+  },
+  "undo": {
+    "message": "실행 취소"
+  },
+  "edit_folder_name_required": {
+    "message": "폴더 이름을 입력해 주세요"
+  },
+  "edit_url_invalid": {
+    "message": "유효한 전체 URL을 입력해 주세요 (예: https://…)"
+  },
+  "edit_save_failed": {
+    "message": "저장에 실패했습니다"
+  },
+  "edit_unavailable": {
+    "message": "이 항목은 편집할 수 없거나 삭제되었습니다"
+  },
+  "folder_empty_openable": {
+    "message": "열 수 있는 북마크가 없습니다"
+  },
+  "folder_open_failed": {
+    "message": "북마크를 열지 못했습니다"
+  },
+  "confirm_open_all": {
+    "message": "북마크 $COUNT$개를 열까요?",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "confirm_open_all_window": {
+    "message": "새 창에서 $COUNT$개를 열까요?",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "confirm_open_action": {
+    "message": "열기"
+  },
+  "confirm_cancel_action": {
+    "message": "취소"
+  },
+  "menu_hide": {
+    "message": "숨기기"
+  },
+  "menu_show": {
+    "message": "숨기기 해제"
+  },
+  "search_placeholder": {
+    "message": "북마크 검색…"
+  },
+  "esc_hint": {
+    "message": "Esc"
+  },
+  "back": {
+    "message": "뒤로"
+  },
+  "clear_search": {
+    "message": "검색 지우기"
+  },
+  "dismiss": {
+    "message": "닫기"
+  },
+  "toggle_search": {
+    "message": "북마크 검색"
+  },
+  "breadcrumb_label": {
+    "message": "경로 탐색"
+  },
+  "empty_folder": {
+    "message": "이 폴더는 비어 있습니다"
+  },
+  "empty_search_prompt": {
+    "message": "2글자 이상 또는 한글·한자 1글자 이상 입력"
+  },
+  "empty_search": {
+    "message": "일치하는 북마크가 없습니다"
+  },
+  "empty_hidden": {
+    "message": "숨긴 항목이 없습니다"
+  }
+}
