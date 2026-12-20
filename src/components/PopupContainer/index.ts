@@ -1,1 +1,1 @@
-export { default as default } from './PopupContainer';
+export { default } from './PopupContainer';

@@ -1,185 +1,392 @@
-import { h } from 'preact';
-import { useState, useEffect, useContext, useRef } from 'preact/hooks';
-import { ConfigContext, Page } from '../ContextWrapper';
+import type { RefObject } from 'preact';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { applyPopupWidth, calcPopupLayout, countVisibleItems } from '../../utils/layout';
+import { type Page, StoreContext } from '../ContextWrapper';
 import BookmarkListComponent from './BookmarkList';
+import EditBookmarkPage, { type BookmarkEditSavedInfo } from './EditBookmarkPage';
 import OptionsPage from './OptionsPage';
 import './PopupContainer.scss';
 
 interface BookmarkList {
-    type: 'folder' | 'hidden' | 'search';
-    key: string;
-    items: any[];
-    active: boolean;
+  type: 'folder' | 'hidden' | 'search';
+  key: string;
+  items: chrome.bookmarks.BookmarkTreeNode[];
+  active: boolean;
 }
 
-const useBookmarks = (initialPage: Page, initialHidden: string[], callback: Function): [BookmarkList[], Function] => {
-    const [lists, setLists] = useState<BookmarkList[]>([]);
-    const [page, setPage] = useState(initialPage);
-    const [hidden, setHidden] = useState(initialHidden);
+function collectHiddenItems(
+  nodes: readonly chrome.bookmarks.BookmarkTreeNode[] | undefined,
+  hiddenSet: ReadonlySet<string>,
+  result: chrome.bookmarks.BookmarkTreeNode[],
+): void {
+  if (!nodes) {
+    return;
+  }
+  for (const item of nodes) {
+    if (hiddenSet.has(item.id)) {
+      result.push(item);
+    }
+    collectHiddenItems(item.children, hiddenSet, result);
+  }
+}
 
-    const hideLists = () => {
-        lists.filter(list => list.active).forEach(list => list.active = false);
-    };
+function upsertList(
+  prev: BookmarkList[],
+  targetType: BookmarkList['type'],
+  targetKey: string,
+  items: chrome.bookmarks.BookmarkTreeNode[],
+): BookmarkList[] {
+  let found = false;
+  const next = prev.map((list) => {
+    const isMatch =
+      list.type === targetType && (targetType === 'folder' ? list.key === targetKey : true);
+    if (isMatch) {
+      found = true;
+      return { ...list, key: targetKey, items, active: true };
+    }
+    return list.active ? { ...list, active: false } : list;
+  });
 
-    const loadHiddenList = async () => {
-        let hiddenList = lists.find(list => list.type === 'hidden');
-        if (!hiddenList) {
-            hiddenList = {
-                type: 'hidden',
-                key: '',
-                items: [],
-                active: false
-            };
-            lists.push(hiddenList);
+  if (!found) {
+    next.push({
+      type: targetType,
+      key: targetKey,
+      items,
+      active: true,
+    });
+  }
+  return next;
+}
+
+const useBookmarks = (
+  page: Page,
+  hidden: string[],
+  initialItems: chrome.bookmarks.BookmarkTreeNode[],
+  onPageChange: () => void,
+): BookmarkList[] => {
+  const [lists, setLists] = useState<BookmarkList[]>(() =>
+    page.type === 'folder'
+      ? [{ type: 'folder', key: page.key, items: initialItems, active: true }]
+      : [],
+  );
+  const listsRef = useRef(lists);
+  listsRef.current = lists;
+
+  useEffect(() => {
+    let cancelled = false;
+
+    switch (page.type) {
+      case 'folder': {
+        const existing = listsRef.current.find(
+          (list) => list.type === 'folder' && list.key === page.key,
+        );
+        if (existing) {
+          setLists((prev) => {
+            let changed = false;
+            const next = prev.map((list) => {
+              const shouldBeActive = list.type === 'folder' && list.key === page.key;
+              if (list.active === shouldBeActive) {
+                return list;
+              }
+              changed = true;
+              return { ...list, active: shouldBeActive };
+            });
+            return changed ? next : prev;
+          });
+        } else {
+          chrome.bookmarks
+            .getChildren(page.key)
+            .then((results) => {
+              if (!cancelled) {
+                setLists((prev) => upsertList(prev, 'folder', page.key, results));
+              }
+            })
+            .catch(() => {
+              if (!cancelled) {
+                setLists((prev) => upsertList(prev, 'folder', page.key, []));
+              }
+            });
         }
-        const hiddenItems: any[] = [];
-        const searchHidden = (parent: any) => {
-            if (parent.children !== null && typeof parent.children == "object") {
-                parent.children.forEach((item: any) => {
-                    if (hidden.includes(item.id)) {
-                        hiddenItems.push(item);
-                    }
-                    searchHidden(item);
-                });
-            } else {
-                return;
+        break;
+      }
+
+      case 'search': {
+        if (page.key.trim().length === 0) {
+          setLists((prev) => upsertList(prev, 'search', page.key, []));
+          break;
+        }
+        chrome.bookmarks
+          .search(page.key)
+          .then((results) => {
+            if (!cancelled) {
+              setLists((prev) => upsertList(prev, 'search', page.key, results));
             }
-        };
+          })
+          .catch(() => {
+            if (!cancelled) {
+              setLists((prev) => upsertList(prev, 'search', page.key, []));
+            }
+          });
+        break;
+      }
 
-        const root = await chrome.bookmarks.getTree();
-        searchHidden(root[0]);
-        if (hiddenList) {
-            hiddenList.items = hiddenItems;
-            hideLists();
-            hiddenList.active = true;
-        }
-        setLists([...lists]);
+      default:
+        break;
+    }
+
+    onPageChange();
+    return () => {
+      cancelled = true;
+    };
+  }, [page]);
+
+  useEffect(() => {
+    const handleChanged = (id: string, changeInfo: { title: string; url?: string }) => {
+      setLists((prev) => {
+        let changed = false;
+        const next = prev.map((list) => {
+          let listChanged = false;
+          const items = list.items.map((item) => {
+            if (item.id !== id) {
+              return item;
+            }
+            const nextTitle = changeInfo.title !== undefined ? changeInfo.title : item.title;
+            const nextUrl = changeInfo.url !== undefined ? changeInfo.url : item.url;
+            if (nextTitle === item.title && nextUrl === item.url) {
+              return item;
+            }
+            listChanged = true;
+            return { ...item, title: nextTitle, url: nextUrl };
+          });
+          if (!listChanged) {
+            return list;
+          }
+          changed = true;
+          return { ...list, items };
+        });
+        return changed ? next : prev;
+      });
     };
 
-    useEffect(() => {
-        switch (page.type) {
-            case 'folder':
-                const existList = lists.find(list => list.key === page.key);
-                if (existList) {
-                    hideLists();
-                    existList.active = true;
-                    setLists([...lists]);
-                } else {
-                    (async () => {
-                        const results = await chrome.bookmarks.getChildren(page.key);
-                        const newList: BookmarkList = {
-                            type: 'folder',
-                            key: page.key,
-                            active: true,
-                            items: results
-                        }
-                        hideLists();
-                        setLists([...lists, newList]);
-                    })();
-                }
-                break;
+    chrome.bookmarks.onChanged.addListener(handleChanged);
+    return () => {
+      chrome.bookmarks.onChanged.removeListener(handleChanged);
+    };
+  }, []);
 
-            case 'search':
-                let searchList = lists.find(list => list.type === 'search');
-                if (!searchList) {
-                    searchList = {
-                        type: 'search',
-                        key: page.key,
-                        items: [],
-                        active: false
-                    }
-                    lists.push(searchList);
-                }
-                (async () => {
-                    const results = await chrome.bookmarks.search(page.key);
-                    if (searchList) {
-                        searchList.items = results;
-                        hideLists();
-                        searchList.active = true;
-                    }
-                    setLists([...lists]);
-                })();
-
-                break;
-
-            case 'hidden':
-                loadHiddenList();
-                break;
-            default:
-                break;
+  useEffect(() => {
+    if (page.type !== 'hidden') {
+      return;
+    }
+    let cancelled = false;
+    chrome.bookmarks
+      .getTree()
+      .then((root) => {
+        if (cancelled) {
+          return;
         }
+        const hiddenItems: chrome.bookmarks.BookmarkTreeNode[] = [];
+        collectHiddenItems(root[0]?.children, new Set(hidden), hiddenItems);
+        setLists((prev) => upsertList(prev, 'hidden', '', hiddenItems));
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLists((prev) => upsertList(prev, 'hidden', '', []));
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [hidden, page.type]);
 
-        callback();
-    }, [page]);
-
-    useEffect(() => {
-        if (page.type != 'hidden') return;
-        loadHiddenList();
-    }, [hidden]);
-
-    return [lists, (page: Page, hidden: string[]) => {
-        setPage(page);
-        setHidden(hidden);
-    }];
+  return lists;
 };
 
+interface ScrollThumbState {
+  overflow: boolean;
+  size: number;
+  offset: number;
+}
+
+const SCROLLBAR_INSET = 3;
+const SCROLLBAR_MIN_THUMB = 24;
+
 interface PopupContainerProps {
-    page: Page;
-    hidden: string[];
+  page: Page;
+  hidden: string[];
+  initialItems: chrome.bookmarks.BookmarkTreeNode[];
+  focusFirstResultRef?: RefObject<(() => void) | null>;
+  onFocusSearchInput?: (appendChar?: string) => void;
+  onGoParent?: () => void;
+  onEditHeaderTitleChange: (title: string) => void;
+  onEditSaved: (info: BookmarkEditSavedInfo) => void;
+  onEditCancel: () => void;
 }
 
 export default function PopupContainer(props: PopupContainerProps) {
-    const containerRef = useRef<HTMLDivElement>(null);
-    const [lists, loadBookmarks] = useBookmarks(props.page, props.hidden, () => {
-        containerRef.current && (containerRef.current.scrollTo(0, 0));
-    });
-    const [config, setConfig] = useContext(ConfigContext);
-    const horiz = config.scroll === 'x';
-    const calcWidth = () => {
-        if (props.page.type === 'options') {
-            return 300;
-        } else {
-            const activeList = lists.find(list => list.active);
-            const count = activeList ? activeList.items.length : 0;
-            return (Math.trunc((count - 1) / 18) + 1) * 200;
-        }
-    };
+  const containerRef = useRef<HTMLDivElement>(null);
+  const hideScrollRef = useRef<number | null>(null);
+  const [thumb, setThumb] = useState<ScrollThumbState>({ overflow: false, size: 0, offset: 0 });
+  const [scrolling, setScrolling] = useState(false);
+  const lists = useBookmarks(props.page, props.hidden, props.initialItems, () => {
+    containerRef.current?.scrollTo(0, 0);
+  });
+  const { preferences } = useContext(StoreContext);
 
-    const onWheel = (e: WheelEvent) => {
-        if (horiz) {
-            e.preventDefault();
-            containerRef.current && (containerRef.current.scrollLeft += e.deltaY);
-        }
-    };
+  const activeList = lists.find((list) => list.active);
+  const visibleItemCount = activeList
+    ? countVisibleItems(
+        activeList.items,
+        props.hidden,
+        preferences.visibility.showHidden || props.page.type === 'hidden',
+      )
+    : 0;
+  const layout = calcPopupLayout({
+    pageType: props.page.type,
+    scroll: preferences.appearance.layout,
+    itemCount: visibleItemCount,
+  });
 
-    let hideScroll: number | null = null;
-    const onScroll = () => {
-        containerRef.current && containerRef.current.setAttribute('scroll', '');
-        if (hideScroll) {
-            clearTimeout(hideScroll);
-        }
-        hideScroll = setTimeout(() => {
-            containerRef.current && containerRef.current.removeAttribute('scroll');
-        }, 400);
-    };
+  const isHorizontal = props.page.type !== 'options' && props.page.type !== 'edit' && layout.horiz;
+  const isOptions = props.page.type === 'options';
+  const isEdit = props.page.type === 'edit';
 
-    useEffect(() => {
-        if (lists.length === 1) {
-            document.body.classList.remove('startup');
-        }
-    }, [lists]);
-
-    loadBookmarks(props.page, props.hidden);
-    return (
-        <div className={`popup-container popup-container-${horiz ? 'horiz' : 'vert'}`} style={horiz ? { width: calcWidth() + 'px' } : {}}
-            onScroll={onScroll} onWheel={onWheel} ref={containerRef}>
-            {props.page.type === 'options'
-                ? <OptionsPage></OptionsPage>
-                : lists.map(list =>
-                    <BookmarkListComponent key={list.type === 'search' ? 'search' : list.key} active={list.active}
-                        horiz={horiz} list={list.items} hidden={props.hidden} />
-                )
-            }
-        </div>
+  const syncThumb = () => {
+    const el = containerRef.current;
+    if (!el) {
+      return;
+    }
+    const clientLen = isHorizontal ? el.clientWidth : el.clientHeight;
+    const scrollLen = isHorizontal ? el.scrollWidth : el.scrollHeight;
+    const scrollPos = isHorizontal ? el.scrollLeft : el.scrollTop;
+    const overflow = scrollLen > clientLen + 1;
+    if (!overflow) {
+      setThumb((prev) => (prev.overflow ? { overflow: false, size: 0, offset: 0 } : prev));
+      return;
+    }
+    const trackLen = Math.max(0, clientLen - SCROLLBAR_INSET * 2);
+    const size = Math.max(
+      SCROLLBAR_MIN_THUMB,
+      Math.min(trackLen, (clientLen / scrollLen) * trackLen),
     );
+    const maxScroll = scrollLen - clientLen;
+    const offset =
+      SCROLLBAR_INSET + (maxScroll > 0 ? (scrollPos / maxScroll) * (trackLen - size) : 0);
+    setThumb((prev) =>
+      prev.overflow && Math.abs(prev.size - size) < 0.5 && Math.abs(prev.offset - offset) < 0.5
+        ? prev
+        : { overflow: true, size, offset },
+    );
+  };
+
+  // Keep <html> and <body> pinned to the computed popup width so Chromium never sticks at 300px
+  useLayoutEffect(() => {
+    applyPopupWidth(layout.width);
+  }, [layout.width]);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) {
+      return;
+    }
+    let rafId = window.requestAnimationFrame(syncThumb);
+    const scheduleSync = () => {
+      window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(syncThumb);
+    };
+    const observer = new ResizeObserver(scheduleSync);
+    observer.observe(el);
+    const activeChild = el.querySelector('.show-grid, .show-flex') ?? el.firstElementChild;
+    if (activeChild) {
+      observer.observe(activeChild);
+    }
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
+  }, [isHorizontal, layout.width, layout.listHeight, visibleItemCount, props.page]);
+
+  useEffect(() => {
+    return () => {
+      if (hideScrollRef.current !== null) {
+        window.clearTimeout(hideScrollRef.current);
+      }
+    };
+  }, []);
+
+  const onWheel = (e: WheelEvent) => {
+    if (layout.horiz && containerRef.current) {
+      e.preventDefault();
+      containerRef.current.scrollLeft += e.deltaY;
+    }
+  };
+
+  const onScroll = () => {
+    syncThumb();
+    setScrolling(true);
+    if (hideScrollRef.current !== null) {
+      window.clearTimeout(hideScrollRef.current);
+    }
+    hideScrollRef.current = window.setTimeout(() => {
+      setScrolling(false);
+      hideScrollRef.current = null;
+    }, 600);
+  };
+
+  const containerStyle =
+    isOptions || isEdit
+      ? { width: `${layout.width}px` }
+      : { width: `${layout.width}px`, height: `${layout.listHeight ?? 0}px` };
+
+  const thumbStyle = isHorizontal
+    ? { width: `${thumb.size}px`, transform: `translateX(${thumb.offset}px)` }
+    : { height: `${thumb.size}px`, transform: `translateY(${thumb.offset}px)` };
+
+  return (
+    <div className="popup-container-wrap">
+      <main
+        className={`popup-container popup-container-${isOptions ? 'options' : isHorizontal ? 'horiz' : 'vert'}`}
+        style={containerStyle}
+        onScroll={onScroll}
+        onWheel={onWheel}
+        ref={containerRef}
+      >
+        {isOptions ? (
+          <OptionsPage />
+        ) : isEdit ? (
+          <EditBookmarkPage
+            bookmarkId={props.page.key}
+            onHeaderTitleChange={props.onEditHeaderTitleChange}
+            onSaved={props.onEditSaved}
+            onCancel={props.onEditCancel}
+          />
+        ) : (
+          lists.map((list) => (
+            <BookmarkListComponent
+              key={`${list.type}:${list.type === 'folder' ? list.key : ''}`}
+              active={list.active}
+              horiz={layout.horiz}
+              list={list.items}
+              hidden={props.hidden}
+              layout={layout}
+              viewType={list.type}
+              query={list.type === 'search' ? list.key : undefined}
+              focusFirstResultRef={
+                list.type === 'search' && list.active ? props.focusFirstResultRef : undefined
+              }
+              onFocusSearchInput={props.onFocusSearchInput}
+              onGoParent={props.onGoParent}
+            />
+          ))
+        )}
+      </main>
+      {thumb.overflow && (
+        <div
+          className={`overlay-scrollbar ${isHorizontal ? 'is-horizontal' : 'is-vertical'}${scrolling ? ' is-visible' : ''}`}
+          style={thumbStyle}
+          aria-hidden="true"
+        />
+      )}
+    </div>
+  );
 }

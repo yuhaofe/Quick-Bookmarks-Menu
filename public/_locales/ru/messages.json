@@ -1,0 +1,350 @@
+{
+  "extname": {
+    "message": "Quick Bookmarks Menu"
+  },
+  "extdesc": {
+    "message": "Быстрый доступ к закладкам и избранному."
+  },
+  "tooltip": {
+    "message": "Quick Bookmarks Menu"
+  },
+  "home": {
+    "message": "Корень"
+  },
+  "manage": {
+    "message": "Диспетчер закладок"
+  },
+  "set_startup": {
+    "message": "Сделать стартовой папкой"
+  },
+  "set_startup_done": {
+    "message": "— стартовая папка"
+  },
+  "options": {
+    "message": "Настройки"
+  },
+  "options_group_opening": {
+    "message": "Открытие"
+  },
+  "options_group_navigation": {
+    "message": "Навигация"
+  },
+  "options_group_appearance": {
+    "message": "Внешний вид"
+  },
+  "options_group_visibility": {
+    "message": "Видимость"
+  },
+  "options_group_about": {
+    "message": "О расширении"
+  },
+  "about_version": {
+    "message": "Версия"
+  },
+  "about_homepage": {
+    "message": "Сайт"
+  },
+  "about_github": {
+    "message": "GitHub"
+  },
+  "about_feedback": {
+    "message": "Обратная связь"
+  },
+  "open_in": {
+    "message": "Левый клик"
+  },
+  "open_in_middle": {
+    "message": "Средний клик"
+  },
+  "middle_click_bookmarks": {
+    "message": "Закладки"
+  },
+  "middle_click_folders": {
+    "message": "Папки"
+  },
+  "middle_click_folder_off": {
+    "message": "Выкл"
+  },
+  "middle_click_folder_tabs": {
+    "message": "Открыть все"
+  },
+  "middle_click_folder_window": {
+    "message": "Новое окно"
+  },
+  "open_in_new": {
+    "message": "Новая"
+  },
+  "open_in_current": {
+    "message": "Текущая"
+  },
+  "open_in_background": {
+    "message": "Фон"
+  },
+  "do_not_close": {
+    "message": "Не закрывать"
+  },
+  "do_not_close_none": {
+    "message": "Выкл"
+  },
+  "do_not_close_current": {
+    "message": "Текущ."
+  },
+  "do_not_close_background": {
+    "message": "Фон"
+  },
+  "do_not_close_both": {
+    "message": "Все"
+  },
+  "keyboard_shortcuts": {
+    "message": "Горячие клавиши"
+  },
+  "keyboard_shortcuts_hint": {
+    "message": "Настроить сочетание клавиш браузера для открытия меню"
+  },
+  "hover_enter": {
+    "message": "Наведение"
+  },
+  "hover_enter_off": {
+    "message": "Выкл"
+  },
+  "hover_enter_slow": {
+    "message": "Медл."
+  },
+  "hover_enter_medium": {
+    "message": "Сред."
+  },
+  "hover_enter_fast": {
+    "message": "Быстр."
+  },
+  "root_folder": {
+    "message": "Корневая папка"
+  },
+  "startup_folder": {
+    "message": "Стартовая папка"
+  },
+  "startup_folder_hint": {
+    "message": "Нажмите на имя текущей папки сверху, чтобы изменить"
+  },
+  "sort_order": {
+    "message": "Сортировка"
+  },
+  "sort_default": {
+    "message": "По умолчанию"
+  },
+  "sort_recent": {
+    "message": "Недавние"
+  },
+  "sort_name": {
+    "message": "По имени"
+  },
+  "sort_reverse": {
+    "message": "Обратная"
+  },
+  "color_theme": {
+    "message": "Тема"
+  },
+  "auto": {
+    "message": "Авто"
+  },
+  "light": {
+    "message": "Светлая"
+  },
+  "dark": {
+    "message": "Тёмная"
+  },
+  "scroll_layout": {
+    "message": "Макет"
+  },
+  "scroll_layout_y": {
+    "message": "Вертик."
+  },
+  "scroll_layout_x": {
+    "message": "Гориз."
+  },
+  "font_size": {
+    "message": "Размер"
+  },
+  "font_size_s": {
+    "message": "S"
+  },
+  "font_size_m": {
+    "message": "M"
+  },
+  "font_size_l": {
+    "message": "L"
+  },
+  "font_size_xl": {
+    "message": "XL"
+  },
+  "font_family": {
+    "message": "Шрифт"
+  },
+  "font_preset_default": {
+    "message": "По умолчанию"
+  },
+  "font_preset_yahei": {
+    "message": "Microsoft YaHei"
+  },
+  "font_preset_segoe": {
+    "message": "Segoe UI"
+  },
+  "font_preset_noto": {
+    "message": "Noto Sans"
+  },
+  "font_preset_serif": {
+    "message": "С засечками"
+  },
+  "font_preset_mono": {
+    "message": "Моноширинный"
+  },
+  "font_preset_custom": {
+    "message": "Свой…"
+  },
+  "font_custom_placeholder": {
+    "message": "Название шрифта, напр. Inter"
+  },
+  "font_preview_sample": {
+    "message": "АаБбВв Закладки 123"
+  },
+  "show_hidden": {
+    "message": "Показать скрытые"
+  },
+  "manage_hidden_items": {
+    "message": "Скрытые элементы"
+  },
+  "hidden_list": {
+    "message": "Скрытые"
+  },
+  "set_hidden": {
+    "message": "скрыто"
+  },
+  "set_hidden_off": {
+    "message": "снова видно"
+  },
+  "menu_open_in_new": {
+    "message": "Открыть в новой вкладке"
+  },
+  "menu_open_in_current": {
+    "message": "Открыть в текущей вкладке"
+  },
+  "menu_open_in_background": {
+    "message": "Открыть в фоне"
+  },
+  "menu_open_all": {
+    "message": "Открыть все закладки"
+  },
+  "menu_open_all_window": {
+    "message": "Открыть все в новом окне"
+  },
+  "menu_edit": {
+    "message": "Изменить…"
+  },
+  "edit_bookmark_title": {
+    "message": "Изменить закладку"
+  },
+  "edit_folder_title": {
+    "message": "Переименовать папку"
+  },
+  "edit_name_label": {
+    "message": "Название"
+  },
+  "edit_url_label": {
+    "message": "URL"
+  },
+  "edit_save": {
+    "message": "Сохранить"
+  },
+  "edit_cancel": {
+    "message": "Отмена"
+  },
+  "edit_saved": {
+    "message": "сохранено"
+  },
+  "edit_undone": {
+    "message": "отменено"
+  },
+  "undo": {
+    "message": "Отменить"
+  },
+  "edit_folder_name_required": {
+    "message": "Введите название папки"
+  },
+  "edit_url_invalid": {
+    "message": "Введите корректный полный URL (напр. https://…)"
+  },
+  "edit_save_failed": {
+    "message": "Не удалось сохранить изменения"
+  },
+  "edit_unavailable": {
+    "message": "Этот элемент нельзя изменить или он удалён"
+  },
+  "folder_empty_openable": {
+    "message": "Нет закладок для открытия"
+  },
+  "folder_open_failed": {
+    "message": "Не удалось открыть закладки"
+  },
+  "confirm_open_all": {
+    "message": "Открыть $COUNT$ закладок?",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "confirm_open_all_window": {
+    "message": "$COUNT$ в новом окне?",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "confirm_open_action": {
+    "message": "Открыть"
+  },
+  "confirm_cancel_action": {
+    "message": "Отмена"
+  },
+  "menu_hide": {
+    "message": "Скрыть"
+  },
+  "menu_show": {
+    "message": "Показать"
+  },
+  "search_placeholder": {
+    "message": "Поиск закладок…"
+  },
+  "esc_hint": {
+    "message": "Esc"
+  },
+  "back": {
+    "message": "Назад"
+  },
+  "clear_search": {
+    "message": "Очистить поиск"
+  },
+  "dismiss": {
+    "message": "Закрыть"
+  },
+  "toggle_search": {
+    "message": "Поиск закладок"
+  },
+  "breadcrumb_label": {
+    "message": "Путь к папке"
+  },
+  "empty_folder": {
+    "message": "Эта папка пуста"
+  },
+  "empty_search_prompt": {
+    "message": "Введите не менее 2 символов для поиска"
+  },
+  "empty_search": {
+    "message": "Ничего не найдено"
+  },
+  "empty_hidden": {
+    "message": "Нет скрытых элементов"
+  }
+}

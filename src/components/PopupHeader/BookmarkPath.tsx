@@ -1,55 +1,54 @@
-import { h } from 'preact';
 import { useContext } from 'preact/hooks';
-import { NavContext, ConfigContext, NotifyContext } from '../ContextWrapper';
+import { useHoverOpen } from '../../hooks/useHoverOpen';
+import { NavContext, NotifyContext, StoreContext } from '../ContextWrapper';
+import { ChevronRightIcon } from '../Icons';
 import './BookmarkPath.scss';
 
 export interface BookmarkPathProps {
-    id: string;
-    title: string;
-    last?: boolean;
+  id: string;
+  title: string;
+  first?: boolean;
+  last?: boolean;
 }
 
 export default function BookmarkPath(props: BookmarkPathProps) {
-    const naviage = useContext(NavContext);
-    const [config, setConfig] = useContext(ConfigContext);
-    const notify = useContext(NotifyContext);
+  const navigate = useContext(NavContext);
+  const { preferences, updateState } = useContext(StoreContext);
+  const notify = useContext(NotifyContext);
 
-    const hoverEnterSpeed = {
-        slow: 800,
-        medium: 500,
-        fast: 200
-    };
+  const openFolder = () => {
+    navigate('folder', props.id);
+  };
 
-    const openFolder = () => {
-        naviage('folder', props.id);
-    };
+  const { handleMouseOver, handleMouseOut } = useHoverOpen({
+    speed: preferences.navigation.hoverEnter,
+    enabled: !props.last,
+    onOpen: openFolder,
+  });
 
-    let clickTimeout: number | null = null;
-    const onMouseOver = () => {
-        if (config.hoverEnter === 'off' || props.last) return;
-        clickTimeout = setTimeout(() => openFolder(), hoverEnterSpeed[config.hoverEnter]);
-    };
+  const onClick = async () => {
+    if (props.last) {
+      const results = await chrome.bookmarks.getChildren(props.id);
+      await updateState({ startup: { folderId: props.id, itemCount: results.length } });
+      notify({ target: props.title, action: chrome.i18n.getMessage('set_startup_done') });
+    } else {
+      openFolder();
+    }
+  };
 
-    const onMouseOut = () => {
-        if (clickTimeout) {
-            clearTimeout(clickTimeout);
-        }
-    };
-
-    const onClick = async () => {
-        if (props.last) {
-            const results = await chrome.bookmarks.getChildren(props.id);
-            chrome.storage.local.set({ startup: [props.id, results.length] });
-            notify({ target: props.title, action: chrome.i18n.getMessage("set_startup_done") });
-        } else {
-            openFolder();
-        }
-    };
-
-    return (
-        <button className="bookmark-path" role="link" tabIndex={0} onClick={onClick} onMouseOver={onMouseOver}
-            onMouseOut={onMouseOut} title={props.last ? chrome.i18n.getMessage("set_startup") : ""}>
-            <a className="bookmark-path-text">{props.title}</a>
-        </button>
-    );
+  return (
+    <div className="bookmark-path-segment">
+      {!props.first && <ChevronRightIcon size={13} className="bookmark-path-sep" />}
+      <button
+        type="button"
+        className={`bookmark-path${props.last ? ' is-current' : ''}`}
+        onClick={onClick}
+        onMouseOver={handleMouseOver}
+        onMouseOut={handleMouseOut}
+        title={props.last ? chrome.i18n.getMessage('set_startup') : props.title}
+      >
+        <span className="bookmark-path-text">{props.title}</span>
+      </button>
+    </div>
+  );
 }

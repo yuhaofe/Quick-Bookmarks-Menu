@@ -1,58 +1,112 @@
 .popup-footer {
-    display: flex;
-
-    & > *:first-child {
-        flex: auto;
-    }
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--footer-height);
+  padding: 0 8px;
+  background-color: var(--surface-chrome);
+  border-top: 1px solid var(--border-hairline);
 }
 
-%button-shared {
-    flex: none;
-    height: 30px;
-    width: 30px;
-    border: none;
-    border-left: 1px solid var(--line-color);
-    background-color: var(--bg-color);
-    background-size: 18px 18px;
-    background-position: center;
-    background-repeat: no-repeat;
-
-    &:hover {
-        background-color: var(--hover-color);
-    }
-
-    &:focus {
-        outline: none;
-        background-color: var(--hover-color);
-    }
-
-    &:active {
-        background-color: var(--active-color);
-    }
+.popup-footer-manage {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
 }
 
-.hidden-button {
-    @extend %button-shared;
-    background-image: var(--eye-icon);
+.footer-manage-btn {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  cursor: pointer;
+  transition: background-color var(--motion-hover), color var(--motion-hover);
 
-    &-show {
-        display: inline;
-    }
+  &:hover {
+    background-color: var(--surface-hover);
+    color: var(--text-primary);
+  }
 
-    &-hide {
-        display: none;
-    }
+  &:focus-visible {
+    outline: none;
+    background-color: var(--surface-hover);
+    box-shadow: 0 0 0 2px var(--accent-ring);
+  }
+
+  &:active {
+    background-color: var(--surface-active);
+  }
 }
 
-.options-button {
-    @extend %button-shared;
-    background-image: var(--options-icon);
+.footer-manage-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: var(--icon-color);
+}
 
-    &-show {
-        display: inline;
-    }
+.footer-manage-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
 
-    &-hide {
-        display: none;
-    }
+.popup-footer-actions {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.footer-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--icon-color);
+  cursor: pointer;
+  transition: background-color var(--motion-hover), color var(--motion-hover);
+
+  &:hover {
+    background-color: var(--surface-hover);
+    color: var(--text-primary);
+  }
+
+  &:focus-visible {
+    outline: none;
+    background-color: var(--surface-hover);
+    box-shadow: 0 0 0 2px var(--accent-ring);
+  }
+
+  &:active {
+    background-color: var(--surface-active);
+  }
+
+  &.is-active {
+    background-color: var(--surface-active);
+    color: var(--accent);
+  }
 }

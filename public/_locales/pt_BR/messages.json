@@ -1,0 +1,350 @@
+{
+  "extname": {
+    "message": "Quick Bookmarks Menu"
+  },
+  "extdesc": {
+    "message": "Acesso rápido aos seus favoritos e marcadores."
+  },
+  "tooltip": {
+    "message": "Quick Bookmarks Menu"
+  },
+  "home": {
+    "message": "Raiz"
+  },
+  "manage": {
+    "message": "Gerenciador de favoritos"
+  },
+  "set_startup": {
+    "message": "Definir como pasta inicial"
+  },
+  "set_startup_done": {
+    "message": "definida como pasta inicial"
+  },
+  "options": {
+    "message": "Opções"
+  },
+  "options_group_opening": {
+    "message": "Abertura"
+  },
+  "options_group_navigation": {
+    "message": "Navegação"
+  },
+  "options_group_appearance": {
+    "message": "Aparência"
+  },
+  "options_group_visibility": {
+    "message": "Visibilidade"
+  },
+  "options_group_about": {
+    "message": "Sobre"
+  },
+  "about_version": {
+    "message": "Versão"
+  },
+  "about_homepage": {
+    "message": "Página inicial"
+  },
+  "about_github": {
+    "message": "GitHub"
+  },
+  "about_feedback": {
+    "message": "Feedback"
+  },
+  "open_in": {
+    "message": "Clique esq."
+  },
+  "open_in_middle": {
+    "message": "Clique do meio"
+  },
+  "middle_click_bookmarks": {
+    "message": "Favoritos"
+  },
+  "middle_click_folders": {
+    "message": "Pastas"
+  },
+  "middle_click_folder_off": {
+    "message": "Não"
+  },
+  "middle_click_folder_tabs": {
+    "message": "Abrir tudo"
+  },
+  "middle_click_folder_window": {
+    "message": "Nova janela"
+  },
+  "open_in_new": {
+    "message": "Nova"
+  },
+  "open_in_current": {
+    "message": "Atual"
+  },
+  "open_in_background": {
+    "message": "Fundo"
+  },
+  "do_not_close": {
+    "message": "Manter"
+  },
+  "do_not_close_none": {
+    "message": "Não"
+  },
+  "do_not_close_current": {
+    "message": "Atual"
+  },
+  "do_not_close_background": {
+    "message": "Fundo"
+  },
+  "do_not_close_both": {
+    "message": "Ambos"
+  },
+  "keyboard_shortcuts": {
+    "message": "Atalhos de teclado"
+  },
+  "keyboard_shortcuts_hint": {
+    "message": "Configure o atalho do navegador para abrir este menu"
+  },
+  "hover_enter": {
+    "message": "Ao passar"
+  },
+  "hover_enter_off": {
+    "message": "Não"
+  },
+  "hover_enter_slow": {
+    "message": "Lento"
+  },
+  "hover_enter_medium": {
+    "message": "Médio"
+  },
+  "hover_enter_fast": {
+    "message": "Rápido"
+  },
+  "root_folder": {
+    "message": "Pasta raiz"
+  },
+  "startup_folder": {
+    "message": "Pasta inicial"
+  },
+  "startup_folder_hint": {
+    "message": "Clique no nome da pasta atual no topo para alterar"
+  },
+  "sort_order": {
+    "message": "Ordenação"
+  },
+  "sort_default": {
+    "message": "Padrão"
+  },
+  "sort_recent": {
+    "message": "Recentes"
+  },
+  "sort_name": {
+    "message": "Nome"
+  },
+  "sort_reverse": {
+    "message": "Invertida"
+  },
+  "color_theme": {
+    "message": "Tema"
+  },
+  "auto": {
+    "message": "Auto"
+  },
+  "light": {
+    "message": "Claro"
+  },
+  "dark": {
+    "message": "Escuro"
+  },
+  "scroll_layout": {
+    "message": "Layout"
+  },
+  "scroll_layout_y": {
+    "message": "Vertical"
+  },
+  "scroll_layout_x": {
+    "message": "Horizontal"
+  },
+  "font_size": {
+    "message": "Tamanho"
+  },
+  "font_size_s": {
+    "message": "P"
+  },
+  "font_size_m": {
+    "message": "M"
+  },
+  "font_size_l": {
+    "message": "G"
+  },
+  "font_size_xl": {
+    "message": "GG"
+  },
+  "font_family": {
+    "message": "Fonte"
+  },
+  "font_preset_default": {
+    "message": "Padrão"
+  },
+  "font_preset_yahei": {
+    "message": "Microsoft YaHei"
+  },
+  "font_preset_segoe": {
+    "message": "Segoe UI"
+  },
+  "font_preset_noto": {
+    "message": "Noto Sans"
+  },
+  "font_preset_serif": {
+    "message": "Serif"
+  },
+  "font_preset_mono": {
+    "message": "Monoespaçada"
+  },
+  "font_preset_custom": {
+    "message": "Personalizada…"
+  },
+  "font_custom_placeholder": {
+    "message": "Nome da fonte, ex.: Inter"
+  },
+  "font_preview_sample": {
+    "message": "AaBbCc Favoritos 123"
+  },
+  "show_hidden": {
+    "message": "Mostrar ocultos"
+  },
+  "manage_hidden_items": {
+    "message": "Gerenciar ocultos"
+  },
+  "hidden_list": {
+    "message": "Itens ocultos"
+  },
+  "set_hidden": {
+    "message": "ocultado"
+  },
+  "set_hidden_off": {
+    "message": "visível novamente"
+  },
+  "menu_open_in_new": {
+    "message": "Abrir em nova guia"
+  },
+  "menu_open_in_current": {
+    "message": "Abrir na guia atual"
+  },
+  "menu_open_in_background": {
+    "message": "Abrir em segundo plano"
+  },
+  "menu_open_all": {
+    "message": "Abrir todos os favoritos"
+  },
+  "menu_open_all_window": {
+    "message": "Abrir tudo em nova janela"
+  },
+  "menu_edit": {
+    "message": "Editar…"
+  },
+  "edit_bookmark_title": {
+    "message": "Editar favorito"
+  },
+  "edit_folder_title": {
+    "message": "Renomear pasta"
+  },
+  "edit_name_label": {
+    "message": "Nome"
+  },
+  "edit_url_label": {
+    "message": "URL"
+  },
+  "edit_save": {
+    "message": "Salvar"
+  },
+  "edit_cancel": {
+    "message": "Cancelar"
+  },
+  "edit_saved": {
+    "message": "salvo"
+  },
+  "edit_undone": {
+    "message": "desfeito"
+  },
+  "undo": {
+    "message": "Desfazer"
+  },
+  "edit_folder_name_required": {
+    "message": "O nome da pasta não pode ficar vazio"
+  },
+  "edit_url_invalid": {
+    "message": "Informe uma URL completa válida (ex.: https://…)"
+  },
+  "edit_save_failed": {
+    "message": "Não foi possível salvar as alterações"
+  },
+  "edit_unavailable": {
+    "message": "Este item não pode ser editado ou foi excluído"
+  },
+  "folder_empty_openable": {
+    "message": "Não há favoritos para abrir"
+  },
+  "folder_open_failed": {
+    "message": "Não foi possível abrir os favoritos"
+  },
+  "confirm_open_all": {
+    "message": "Abrir $COUNT$ favoritos?",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "confirm_open_all_window": {
+    "message": "Abrir $COUNT$ em nova janela?",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "confirm_open_action": {
+    "message": "Abrir"
+  },
+  "confirm_cancel_action": {
+    "message": "Cancelar"
+  },
+  "menu_hide": {
+    "message": "Ocultar"
+  },
+  "menu_show": {
+    "message": "Mostrar"
+  },
+  "search_placeholder": {
+    "message": "Pesquisar favoritos…"
+  },
+  "esc_hint": {
+    "message": "Esc"
+  },
+  "back": {
+    "message": "Voltar"
+  },
+  "clear_search": {
+    "message": "Limpar pesquisa"
+  },
+  "dismiss": {
+    "message": "Fechar"
+  },
+  "toggle_search": {
+    "message": "Pesquisar favoritos"
+  },
+  "breadcrumb_label": {
+    "message": "Caminho de pastas"
+  },
+  "empty_folder": {
+    "message": "Esta pasta está vazia"
+  },
+  "empty_search_prompt": {
+    "message": "Digite ao menos 2 caracteres para pesquisar"
+  },
+  "empty_search": {
+    "message": "Nenhum favorito encontrado"
+  },
+  "empty_hidden": {
+    "message": "Nenhum item oculto"
+  }
+}

@@ -1,122 +1,350 @@
 {
-    "extname": {
-        "message": "Quick书签菜单"
-    },
-    "extdesc": {
-        "message": "快速访问书签或收藏夹。"
-    },
-    "tooltip": {
-        "message": "Quick书签菜单"
-    },
-    "home": {
-        "message": "根"
-    },
-    "manage": {
-        "message": "书签管理器"
-    },
-    "set_startup": {
-        "message": "设为起始目录"
-    },
-    "set_startup_done": {
-        "message": "已被设为起始目录"
-    },
-    "options": {
-        "message": "选项"
-    },
-    "open_in": {
-        "message": "在 ··· 打开书签"
-    },
-    "open_in_middle": {
-        "message": "中键 - 在 ··· 打开书签"
-    },
-    "open_in_new": {
-        "message": "新标签"
-    },
-    "open_in_current": {
-        "message": "当前页"
-    },
-    "open_in_background": {
-        "message": "后台"
-    },
-    "do_not_close": {
-        "message": "在 ··· 打开时保持显示"
-    },
-    "do_not_close_none": {
-        "message": "从不"
-    },
-    "do_not_close_current": {
-        "message": "当前页"
-    },
-    "do_not_close_background": {
-        "message": "后台"
-    },
-    "do_not_close_both": {
-        "message": "两者都有"
-    },
-    "hover_enter": {
-        "message": "目录悬停进入"
-    },
-    "hover_enter_off": {
-        "message": "关闭"
-    },
-    "hover_enter_slow": {
-        "message": "缓慢"
-    },
-    "hover_enter_medium": {
-        "message": "适中"
-    },
-    "hover_enter_fast": {
-        "message": "快速"
-    },
-    "root_folder": {
-        "message": "根目录"
-    },
-    "color_theme": {
-        "message": "主题色"
-    },
-    "auto": {
-        "message": "自动"
-    },
-    "light": {
-        "message": "浅色"
-    },
-    "dark": {
-        "message": "深色"
-    },
-    "scroll_layout": {
-        "message": "滚动布局"
-    },
-    "scroll_layout_y": {
-        "message": "纵向"
-    },
-    "scroll_layout_x": {
-        "message": "横向"
-    },
-    "show_hidden": {
-        "message": "显示隐藏项目"
-    },
-    "hidden_list": {
-        "message": "已隐藏的项目"
-    },
-    "set_hidden": {
-        "message": "已被隐藏"
-    },
-    "set_hidden_off": {
-        "message": "已取消隐藏"
-    },
-    "menu_open_in_new": {
-        "message": "在新标签中打开"
-    },
-    "menu_open_in_current": {
-        "message": "在当前页中打开"
-    },
-    "menu_open_in_background": {
-        "message": "在后台打开"
-    },
-    "menu_hide": {
-        "message": "隐藏书签"
-    },
-    "menu_show": {
-        "message": "显示书签"
+  "extname": {
+    "message": "Quick书签菜单"
+  },
+  "extdesc": {
+    "message": "快速访问书签或收藏夹。"
+  },
+  "tooltip": {
+    "message": "Quick书签菜单"
+  },
+  "home": {
+    "message": "根目录"
+  },
+  "manage": {
+    "message": "书签管理器"
+  },
+  "set_startup": {
+    "message": "设为起始目录"
+  },
+  "set_startup_done": {
+    "message": "已设为起始目录"
+  },
+  "options": {
+    "message": "选项"
+  },
+  "options_group_opening": {
+    "message": "打开方式"
+  },
+  "options_group_navigation": {
+    "message": "导航"
+  },
+  "options_group_appearance": {
+    "message": "外观"
+  },
+  "options_group_visibility": {
+    "message": "隐藏项"
+  },
+  "options_group_about": {
+    "message": "关于"
+  },
+  "about_version": {
+    "message": "版本"
+  },
+  "about_homepage": {
+    "message": "主页"
+  },
+  "about_github": {
+    "message": "GitHub"
+  },
+  "about_feedback": {
+    "message": "问题反馈"
+  },
+  "open_in": {
+    "message": "左键打开"
+  },
+  "open_in_middle": {
+    "message": "中键打开"
+  },
+  "middle_click_bookmarks": {
+    "message": "书签"
+  },
+  "middle_click_folders": {
+    "message": "文件夹"
+  },
+  "middle_click_folder_off": {
+    "message": "关闭"
+  },
+  "middle_click_folder_tabs": {
+    "message": "打开全部"
+  },
+  "middle_click_folder_window": {
+    "message": "新窗口打开"
+  },
+  "open_in_new": {
+    "message": "新标签"
+  },
+  "open_in_current": {
+    "message": "当前页"
+  },
+  "open_in_background": {
+    "message": "后台"
+  },
+  "do_not_close": {
+    "message": "保持打开"
+  },
+  "do_not_close_none": {
+    "message": "从不"
+  },
+  "do_not_close_current": {
+    "message": "当前页"
+  },
+  "do_not_close_background": {
+    "message": "后台"
+  },
+  "do_not_close_both": {
+    "message": "全部"
+  },
+  "keyboard_shortcuts": {
+    "message": "快捷键"
+  },
+  "keyboard_shortcuts_hint": {
+    "message": "设置打开弹窗的浏览器快捷键"
+  },
+  "hover_enter": {
+    "message": "悬停展开"
+  },
+  "hover_enter_off": {
+    "message": "关闭"
+  },
+  "hover_enter_slow": {
+    "message": "慢"
+  },
+  "hover_enter_medium": {
+    "message": "中"
+  },
+  "hover_enter_fast": {
+    "message": "快"
+  },
+  "root_folder": {
+    "message": "根目录"
+  },
+  "startup_folder": {
+    "message": "起始目录"
+  },
+  "startup_folder_hint": {
+    "message": "点击顶部的当前目录名称即可更改"
+  },
+  "sort_order": {
+    "message": "排序方式"
+  },
+  "sort_default": {
+    "message": "默认"
+  },
+  "sort_recent": {
+    "message": "最近添加"
+  },
+  "sort_name": {
+    "message": "名称"
+  },
+  "sort_reverse": {
+    "message": "倒序"
+  },
+  "color_theme": {
+    "message": "主题"
+  },
+  "auto": {
+    "message": "自动"
+  },
+  "light": {
+    "message": "浅色"
+  },
+  "dark": {
+    "message": "深色"
+  },
+  "scroll_layout": {
+    "message": "布局"
+  },
+  "scroll_layout_y": {
+    "message": "纵向"
+  },
+  "scroll_layout_x": {
+    "message": "横向"
+  },
+  "font_size": {
+    "message": "字号"
+  },
+  "font_size_s": {
+    "message": "小"
+  },
+  "font_size_m": {
+    "message": "中"
+  },
+  "font_size_l": {
+    "message": "大"
+  },
+  "font_size_xl": {
+    "message": "特大"
+  },
+  "font_family": {
+    "message": "字体"
+  },
+  "font_preset_default": {
+    "message": "默认"
+  },
+  "font_preset_yahei": {
+    "message": "微软雅黑"
+  },
+  "font_preset_segoe": {
+    "message": "Segoe UI"
+  },
+  "font_preset_noto": {
+    "message": "思源黑体"
+  },
+  "font_preset_serif": {
+    "message": "衬线"
+  },
+  "font_preset_mono": {
+    "message": "等宽"
+  },
+  "font_preset_custom": {
+    "message": "自定义…"
+  },
+  "font_custom_placeholder": {
+    "message": "输入字体名，如 MiSans"
+  },
+  "font_preview_sample": {
+    "message": "AaBbCc 书签预览 123"
+  },
+  "show_hidden": {
+    "message": "显示隐藏项"
+  },
+  "manage_hidden_items": {
+    "message": "管理隐藏项"
+  },
+  "hidden_list": {
+    "message": "隐藏项"
+  },
+  "set_hidden": {
+    "message": "已隐藏"
+  },
+  "set_hidden_off": {
+    "message": "已取消隐藏"
+  },
+  "menu_open_in_new": {
+    "message": "在新标签页打开"
+  },
+  "menu_open_in_current": {
+    "message": "在当前页打开"
+  },
+  "menu_open_in_background": {
+    "message": "在后台打开"
+  },
+  "menu_open_all": {
+    "message": "打开全部书签"
+  },
+  "menu_open_all_window": {
+    "message": "在新窗口打开全部"
+  },
+  "menu_edit": {
+    "message": "编辑…"
+  },
+  "edit_bookmark_title": {
+    "message": "编辑书签"
+  },
+  "edit_folder_title": {
+    "message": "重命名文件夹"
+  },
+  "edit_name_label": {
+    "message": "名称"
+  },
+  "edit_url_label": {
+    "message": "网址"
+  },
+  "edit_save": {
+    "message": "保存"
+  },
+  "edit_cancel": {
+    "message": "取消"
+  },
+  "edit_saved": {
+    "message": "已保存"
+  },
+  "edit_undone": {
+    "message": "已撤销"
+  },
+  "undo": {
+    "message": "撤销"
+  },
+  "edit_folder_name_required": {
+    "message": "文件夹名称不能为空"
+  },
+  "edit_url_invalid": {
+    "message": "请输入有效的完整网址（如 https://…）"
+  },
+  "edit_save_failed": {
+    "message": "保存失败，请重试"
+  },
+  "edit_unavailable": {
+    "message": "此项目不可编辑或已删除"
+  },
+  "folder_empty_openable": {
+    "message": "没有可打开的书签"
+  },
+  "folder_open_failed": {
+    "message": "打开失败，请重试"
+  },
+  "confirm_open_all": {
+    "message": "打开 $COUNT$ 个书签？",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
     }
+  },
+  "confirm_open_all_window": {
+    "message": "在新窗口打开 $COUNT$ 个书签？",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "confirm_open_action": {
+    "message": "打开"
+  },
+  "confirm_cancel_action": {
+    "message": "取消"
+  },
+  "menu_hide": {
+    "message": "隐藏"
+  },
+  "menu_show": {
+    "message": "取消隐藏"
+  },
+  "search_placeholder": {
+    "message": "搜索书签…"
+  },
+  "esc_hint": {
+    "message": "Esc"
+  },
+  "back": {
+    "message": "返回"
+  },
+  "clear_search": {
+    "message": "清空搜索"
+  },
+  "dismiss": {
+    "message": "关闭"
+  },
+  "toggle_search": {
+    "message": "搜索书签"
+  },
+  "breadcrumb_label": {
+    "message": "路径导航"
+  },
+  "empty_folder": {
+    "message": "此文件夹为空"
+  },
+  "empty_search_prompt": {
+    "message": "输入至少 2 个字符或 1 个中日韩字符"
+  },
+  "empty_search": {
+    "message": "没有匹配的书签"
+  },
+  "empty_hidden": {
+    "message": "暂无隐藏项"
+  }
 }

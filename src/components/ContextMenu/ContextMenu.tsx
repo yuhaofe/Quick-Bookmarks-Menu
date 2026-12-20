@@ -1,139 +1,297 @@
-import { h, Fragment } from 'preact';
-import { useEffect, useState, useContext, useRef } from 'preact/hooks';
-import { HideContext, NotifyContext, ConfigContext } from '../ContextWrapper';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { canEditBookmarkNode } from '../../utils/edit';
+import { collectFolderBookmarkUrls, type FolderOpenTarget } from '../../utils/folder';
+import { openBookmarkUrl } from '../../utils/open';
+import {
+  FolderOpenContext,
+  HideContext,
+  NavContext,
+  NotifyContext,
+  StoreContext,
+} from '../ContextWrapper';
+import {
+  AppWindowIcon,
+  CopyIcon,
+  ExternalLinkIcon,
+  EyeIcon,
+  EyeOffIcon,
+  PencilIcon,
+} from '../Icons';
 import './ContextMenu.scss';
 
-interface ContextMenuProps { };
-
 interface Bookmark {
-    id: string;
-    title: string;
-    url?: string;
-    active: boolean;
-};
+  id: string;
+  title: string;
+  url?: string;
+  active: boolean;
+  canEdit: boolean;
+  openableCount?: number;
+}
 
 type Position = [x: number, y: number];
 
-export default function ContextMenu({ }: ContextMenuProps) {
-    const notify = useContext(NotifyContext);
-    const setItemHide = useContext(HideContext);
-    const [config] = useContext(ConfigContext);
+interface MenuAnchor {
+  point: Position;
+  seq: number;
+}
 
-    const [bookmark, setBookmark] = useState<Bookmark>({ id: '0', title: '', active: true });
-    const [pos, setPos] = useState<Position>([0, 0]);
-    const [show, setShow] = useState(false);
-    const menuRef = useRef<HTMLUListElement>(null);
+const VIEWPORT_PADDING = 6;
 
-    const handleContextMenu = (e: MouseEvent) => {
-        e.preventDefault();
-        let point: Position = [e.clientX, e.clientY];
+export default function ContextMenu() {
+  const notify = useContext(NotifyContext);
+  const navigate = useContext(NavContext);
+  const setItemHide = useContext(HideContext);
+  const openFolderBatch = useContext(FolderOpenContext);
+  const { preferences, state } = useContext(StoreContext);
+  const folderOptionsRef = useRef({
+    hiddenIds: state.hiddenIds,
+    sortOrder: preferences.navigation.sortOrder,
+  });
+  folderOptionsRef.current = {
+    hiddenIds: state.hiddenIds,
+    sortOrder: preferences.navigation.sortOrder,
+  };
 
-        // get bookmark of the pos
-        const elm = document.elementFromPoint(...point);
-        if (!elm) {
-            return;
+  const [bookmark, setBookmark] = useState<Bookmark>({
+    id: '0',
+    title: '',
+    active: true,
+    canEdit: false,
+  });
+  const [anchor, setAnchor] = useState<MenuAnchor>({ point: [0, 0], seq: 0 });
+  const [pos, setPos] = useState<Position>([0, 0]);
+  const [show, setShow] = useState(false);
+  const showRef = useRef(show);
+  showRef.current = show;
+  const menuRef = useRef<HTMLDivElement>(null);
+  const seqRef = useRef(0);
+
+  const handleContextMenu = (e: MouseEvent) => {
+    e.preventDefault();
+    const point: Position = [e.clientX, e.clientY];
+
+    const elm = document.elementFromPoint(...point);
+    const bmItem = elm?.closest('.bookmark-item');
+    const id = bmItem ? (bmItem as HTMLDivElement).dataset.id : undefined;
+    if (!bmItem || !id) {
+      seqRef.current += 1;
+      if (showRef.current) {
+        setShow(false);
+      }
+      return;
+    }
+    const active = !bmItem.matches('.bookmark-item-hide');
+    seqRef.current += 1;
+    const currentSeq = seqRef.current;
+    chrome.bookmarks
+      .get(id)
+      .then((results) => {
+        if (seqRef.current !== currentSeq) {
+          return;
         }
-        const bmItem = elm.closest('.bookmark-item');
-        if (!bmItem) {
-            return;
+        const first = results[0];
+        if (!first) {
+          setShow(false);
+          return;
         }
-        const id = (bmItem as HTMLDivElement).dataset.id;
-        if (!id) {
-            return;
-        }
-        const active = !bmItem.matches('.bookmark-item-hide');
-        chrome.bookmarks.get(id)
-            .then(results => {
-                if (results.length === 0) {
-                    return;
-                }
-                let { id, title, url } = results[0];
-                setBookmark({ id, title, url, active });
-            });
-
-        // make sure menu is not out of viewport
-        let menu: any = menuRef.current;
-        if (!menu || !menu.clientWidth || !menu.clientHeight) {
-            menu = { clientWidth: 140, clientHeight: 120 };
-        }
-        const deltaX = window.innerWidth - menu.clientWidth - point[0];
-        const deltaY = window.innerHeight - menu.clientHeight - point[1];
-        if (deltaX <= 5) {
-            point[0] = window.innerWidth - 5 - menu.clientWidth;
-        }
-        if (deltaY <= 5) {
-            point[1] = window.innerHeight - 5 - menu.clientHeight;
-        }
-        setPos(point);
-
-        if (!show) {
-            setShow(true);
-        }
-    };
-
-    const handleBlur = (e: Event) => {
-        if (show) {
-            setShow(false);
-        }
-    };
-
-    useEffect(() => {
-        document.addEventListener('click', handleBlur);
-        document.addEventListener('wheel', handleBlur);
-        document.addEventListener('contextmenu', handleContextMenu);
-
-        return () => {
-            document.removeEventListener('click', handleBlur);
-            document.removeEventListener('wheel', handleBlur);
-            document.removeEventListener('contextmenu', handleContextMenu);
-        };
-        // re register event listener when active is modified
-    }, [show, menuRef]);
-
-    const handleHideClick = () => {
-        setItemHide(bookmark.id);
-        notify({
-            target: bookmark.title,
-            action: bookmark.active ?
-                chrome.i18n.getMessage("set_hidden") :
-                chrome.i18n.getMessage("set_hidden_off")
+        setBookmark({
+          id: first.id,
+          title: first.title,
+          url: first.url,
+          active,
+          canEdit: canEditBookmarkNode(first),
         });
-    };
-
-    const handleOpenURL = (openIn: 'new' | 'background' | 'current') => {
-        let active = false;
-        switch (openIn) {
-            case 'new':
-                active = true;
-            case 'background':
-                chrome.tabs.create({ url: bookmark.url, active });
-                if (config.doNotClose != 'background' && config.doNotClose != 'both') {
-                    window.close();
-                }
-                break;
-            case 'current':
-            default:
-                chrome.tabs.update({ url: bookmark.url });
-                if (config.doNotClose != 'current' && config.doNotClose != 'both') {
-                    window.close();
-                }
-                break;
+        setAnchor({ point, seq: currentSeq });
+        setShow(true);
+        if (!first.url) {
+          chrome.bookmarks
+            .getChildren(first.id)
+            .then((children) => {
+              if (seqRef.current !== currentSeq) {
+                return;
+              }
+              const openableCount = collectFolderBookmarkUrls(
+                children,
+                folderOptionsRef.current,
+              ).length;
+              setBookmark((prev) =>
+                prev.id === first.id && !prev.url ? { ...prev, openableCount } : prev,
+              );
+            })
+            .catch(() => {
+              if (seqRef.current !== currentSeq) {
+                return;
+              }
+              setBookmark((prev) =>
+                prev.id === first.id && !prev.url ? { ...prev, openableCount: 0 } : prev,
+              );
+            });
         }
-    };
+      })
+      .catch(() => {
+        if (seqRef.current === currentSeq) {
+          setShow(false);
+        }
+      });
+  };
+  const handleContextMenuRef = useRef(handleContextMenu);
+  handleContextMenuRef.current = handleContextMenu;
 
-    return (
-        <ul className={`context-menu ${show ? 'show' : 'hide'}`} style={{ top: pos[1], left: pos[0] }} ref={menuRef}>
-            {
-                // if url is undefined, the bookmark is a folder
-                bookmark.url &&
-                <>
-                    <li onClick={() => handleOpenURL('new')}>{chrome.i18n.getMessage('menu_open_in_new')}</li>
-                    <li onClick={() => handleOpenURL('current')}>{chrome.i18n.getMessage('menu_open_in_current')}</li>
-                    <li onClick={() => handleOpenURL('background')}>{chrome.i18n.getMessage('menu_open_in_background')}</li>
-                    <li className="divider"></li>
-                </>
-            }
-            <li onClick={handleHideClick}>{bookmark.active ? chrome.i18n.getMessage('menu_hide') : chrome.i18n.getMessage('menu_show')}</li>
-        </ul>
+  useLayoutEffect(() => {
+    if (!show || !menuRef.current) {
+      return;
+    }
+    const { offsetWidth, offsetHeight } = menuRef.current;
+    const width = offsetWidth || 168;
+    const height = offsetHeight || 128;
+    const boundsWidth = Math.min(window.innerWidth, document.body.offsetWidth || window.innerWidth);
+    const boundsHeight = Math.min(
+      window.innerHeight,
+      document.body.offsetHeight || window.innerHeight,
     );
+    const maxX = Math.max(VIEWPORT_PADDING, boundsWidth - VIEWPORT_PADDING - width);
+    const maxY = Math.max(VIEWPORT_PADDING, boundsHeight - VIEWPORT_PADDING - height);
+    const nextX = Math.min(Math.max(VIEWPORT_PADDING, anchor.point[0]), maxX);
+    const nextY = Math.min(Math.max(VIEWPORT_PADDING, anchor.point[1]), maxY);
+    setPos((prev) => (prev[0] === nextX && prev[1] === nextY ? prev : [nextX, nextY]));
+  }, [show, anchor, bookmark.id, bookmark.url, bookmark.canEdit]);
+
+  useEffect(() => {
+    const handleBlur = () => {
+      if (showRef.current) {
+        setShow(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (showRef.current && e.key === 'Escape') {
+        e.preventDefault();
+        setShow(false);
+      }
+    };
+    const onContextMenu = (e: MouseEvent) => {
+      handleContextMenuRef.current(e);
+    };
+    document.addEventListener('click', handleBlur);
+    document.addEventListener('wheel', handleBlur);
+    document.addEventListener('contextmenu', onContextMenu);
+    document.addEventListener('keydown', handleKeyDown, true);
+
+    return () => {
+      document.removeEventListener('click', handleBlur);
+      document.removeEventListener('wheel', handleBlur);
+      document.removeEventListener('contextmenu', onContextMenu);
+      document.removeEventListener('keydown', handleKeyDown, true);
+    };
+  }, []);
+
+  const handleHideClick = () => {
+    setItemHide(bookmark.id);
+    notify({
+      target: bookmark.title,
+      action: bookmark.active
+        ? chrome.i18n.getMessage('set_hidden')
+        : chrome.i18n.getMessage('set_hidden_off'),
+    });
+  };
+
+  const handleOpenURL = (openIn: 'new' | 'background' | 'current') => {
+    openBookmarkUrl(bookmark.url, openIn, preferences.opening.doNotClose);
+  };
+
+  const handleOpenFolder = (target: FolderOpenTarget) => {
+    void openFolderBatch(bookmark.id, bookmark.title, target);
+  };
+
+  const handleEditClick = () => {
+    navigate('edit', bookmark.id);
+  };
+
+  return (
+    <div
+      className={`context-menu ${show ? 'show-flex' : 'hide'}`}
+      style={{ top: pos[1], left: pos[0] }}
+      role="menu"
+      ref={menuRef}
+    >
+      {bookmark.url ? (
+        <>
+          <button
+            type="button"
+            role="menuitem"
+            className="context-menu-btn"
+            onClick={() => handleOpenURL('new')}
+          >
+            <ExternalLinkIcon size={15} className="context-menu-icon" />
+            <span>{chrome.i18n.getMessage('menu_open_in_new')}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="context-menu-btn"
+            onClick={() => handleOpenURL('current')}
+          >
+            <AppWindowIcon size={15} className="context-menu-icon" />
+            <span>{chrome.i18n.getMessage('menu_open_in_current')}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="context-menu-btn"
+            onClick={() => handleOpenURL('background')}
+          >
+            <CopyIcon size={15} className="context-menu-icon" />
+            <span>{chrome.i18n.getMessage('menu_open_in_background')}</span>
+          </button>
+          <div className="divider" role="separator" />
+        </>
+      ) : (
+        <>
+          <button
+            type="button"
+            role="menuitem"
+            className="context-menu-btn"
+            disabled={bookmark.openableCount === 0}
+            onClick={() => handleOpenFolder('tabs')}
+          >
+            <CopyIcon size={15} className="context-menu-icon" />
+            <span>{chrome.i18n.getMessage('menu_open_all')}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="context-menu-btn"
+            disabled={bookmark.openableCount === 0}
+            onClick={() => handleOpenFolder('window')}
+          >
+            <AppWindowIcon size={15} className="context-menu-icon" />
+            <span>{chrome.i18n.getMessage('menu_open_all_window')}</span>
+          </button>
+          <div className="divider" role="separator" />
+        </>
+      )}
+      {bookmark.canEdit && (
+        <button
+          type="button"
+          role="menuitem"
+          className="context-menu-btn"
+          onClick={handleEditClick}
+        >
+          <PencilIcon size={15} className="context-menu-icon" />
+          <span>{chrome.i18n.getMessage('menu_edit')}</span>
+        </button>
+      )}
+      <button type="button" role="menuitem" className="context-menu-btn" onClick={handleHideClick}>
+        {bookmark.active ? (
+          <EyeOffIcon size={15} className="context-menu-icon" />
+        ) : (
+          <EyeIcon size={15} className="context-menu-icon" />
+        )}
+        <span>
+          {bookmark.active
+            ? chrome.i18n.getMessage('menu_hide')
+            : chrome.i18n.getMessage('menu_show')}
+        </span>
+      </button>
+    </div>
+  );
 }

@@ -1,18 +1,23 @@
 {
   "name": "quick-bookmarks-menu",
-  "version": "0.7.1",
+  "version": "1.0.0",
   "description": "A chrome extension gives you quick access to your bookmarks.",
   "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "predev": "npm run clean && npm run type-check",
-    "dev": "npm run build:static && NODE_ENV=development node build.js",
-    "prebuild": "npm run clean && npm run type-check",
-    "build": "npm run build:static && NODE_ENV=production node build.js",
-    "prepack": "npm run build",
-    "pack": "7z a build/build.zip ./build/*",
-    "clean": "rm -rf build/*",
-    "build:static": "cp -r public/. build/",
-    "type-check": "tsc -noEmit"
+    "dev": "wxt",
+    "dev:edge": "wxt -b edge",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "postinstall": "wxt prepare"
   },
   "keywords": [
     "chrome-extension",
@@ -32,9 +37,13 @@
     "preact": "^10.27.2"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@preact/preset-vite": "^2.10.6",
     "@types/chrome": "^0.1.24",
-    "esbuild": "^0.25.11",
+    "happy-dom": "^21.0.4",
     "sass-embedded": "^1.93.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "wxt": "^0.21.5"
   }
 }

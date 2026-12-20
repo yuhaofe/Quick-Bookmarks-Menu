@@ -1,64 +1,110 @@
-import { h } from 'preact';
-import { useState, useContext } from 'preact/hooks';
-import { NavContext, ConfigContext, Configuration, Page } from '../ContextWrapper';
-import BookmarkItem, { BookmarkItemProps } from '../PopupContainer/BookmarkItem';
+import { useContext } from 'preact/hooks';
+import { openBookmarkUrl } from '../../utils/open';
+import { NavContext, type Page, StoreContext } from '../ContextWrapper';
+import { BookmarkIcon, EyeIcon, SettingsIcon } from '../Icons';
 import './PopupFooter.scss';
 
+const BOOKMARK_MANAGER_URL = 'chrome://bookmarks';
+
 interface PopupFooterProps {
-    page: Page;
-    hidden: string[];
+  page: Page;
+  goBack: () => void;
 }
 
 export default function PopupFooter(props: PopupFooterProps) {
-    const [lastId, setLastId] = useState('0');
-    const navigate = useContext(NavContext);
-    const [config, setConfig] = useContext(ConfigContext);
+  const navigate = useContext(NavContext);
+  const { preferences } = useContext(StoreContext);
 
-    const onHiddenClick = (e: MouseEvent) => {
-        if (e.currentTarget instanceof HTMLButtonElement) {
-            e.currentTarget.blur();
-        }
-        if (props.page.type != 'hidden') {
-            if (props.page.type === 'folder') {
-                setLastId(props.page.key);
-            }
-            navigate('hidden', '');
-        } else {
-            navigate('folder', lastId);
-        }
-    };
-
-    const onOptionsClick = async (e: MouseEvent) => {
-        if (e.currentTarget instanceof HTMLButtonElement) {
-            e.currentTarget.blur();
-        }
-        if (props.page.type != 'options') {
-            if (props.page.type === 'folder') {
-                setLastId(props.page.key);
-            }
-            navigate('options', '');
-        } else {
-            const result = await chrome.storage.local.get(['openIn', 'openInMiddle', 'doNotClose', 'hoverEnter', 'startup', 'root', 'theme', 'scroll', 'hidden', 'showHidden']);
-            setConfig(result as Configuration);
-            navigate('folder', (result as Configuration).startup[0]);
-        }
-    };
-
-    const manageProps: BookmarkItemProps = {
-        id: '',
-        type: 'manage',
-        title: chrome.i18n.getMessage('manage'),
-        url: 'chrome://bookmarks',
-        active: !(props.hidden && props.hidden.includes('manage'))
-    };
-
-    return (
-        <div className="popup-footer">
-            <BookmarkItem {...manageProps} />
-            <button className={`hidden-button hidden-button-${config.showHidden ? 'show' : 'hide'}`}
-                onClick={onHiddenClick} title={chrome.i18n.getMessage('hidden_list')} />
-            <button className={`options-button options-button-show`}
-                onClick={onOptionsClick} title={chrome.i18n.getMessage('options')} />
-        </div>
+  const onManageClick = () => {
+    openBookmarkUrl(
+      BOOKMARK_MANAGER_URL,
+      preferences.opening.openIn,
+      preferences.opening.doNotClose,
     );
+  };
+
+  const onManageMouseDown = (e: MouseEvent) => {
+    if (e.button === 1) {
+      e.preventDefault();
+    }
+  };
+
+  const onManageMouseUp = (e: MouseEvent) => {
+    if (e.button === 1) {
+      e.preventDefault();
+      openBookmarkUrl(
+        BOOKMARK_MANAGER_URL,
+        preferences.opening.openInMiddle,
+        preferences.opening.doNotClose,
+      );
+    }
+  };
+
+  const onHiddenClick = (e: MouseEvent) => {
+    if (e.currentTarget instanceof HTMLButtonElement) {
+      e.currentTarget.blur();
+    }
+    if (props.page.type !== 'hidden') {
+      navigate('hidden', '');
+    } else {
+      props.goBack();
+    }
+  };
+
+  const onOptionsClick = (e: MouseEvent) => {
+    if (e.currentTarget instanceof HTMLButtonElement) {
+      e.currentTarget.blur();
+    }
+    if (props.page.type !== 'options') {
+      navigate('options', '');
+    } else {
+      props.goBack();
+    }
+  };
+
+  const manageLabel = chrome.i18n.getMessage('manage');
+
+  return (
+    <footer className="popup-footer">
+      <div className="popup-footer-manage">
+        <button
+          type="button"
+          className="footer-manage-btn"
+          title={manageLabel}
+          onClick={onManageClick}
+          onMouseDown={onManageMouseDown}
+          onMouseUp={onManageMouseUp}
+        >
+          <span className="footer-manage-icon">
+            <BookmarkIcon size={16} />
+          </span>
+          <span className="footer-manage-text">{manageLabel}</span>
+        </button>
+      </div>
+      <div className="popup-footer-actions">
+        {preferences.visibility.showHidden && (
+          <button
+            type="button"
+            className={`footer-icon-btn${props.page.type === 'hidden' ? ' is-active' : ''}`}
+            onClick={onHiddenClick}
+            title={chrome.i18n.getMessage('hidden_list')}
+            aria-label={chrome.i18n.getMessage('hidden_list')}
+            aria-pressed={props.page.type === 'hidden'}
+          >
+            <EyeIcon size={16} />
+          </button>
+        )}
+        <button
+          type="button"
+          className={`footer-icon-btn${props.page.type === 'options' ? ' is-active' : ''}`}
+          onClick={onOptionsClick}
+          title={chrome.i18n.getMessage('options')}
+          aria-label={chrome.i18n.getMessage('options')}
+          aria-pressed={props.page.type === 'options'}
+        >
+          <SettingsIcon size={16} />
+        </button>
+      </div>
+    </footer>
+  );
 }

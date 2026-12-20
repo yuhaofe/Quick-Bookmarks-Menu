@@ -1,39 +1,41 @@
-let mql: MediaQueryList | null = null;
+import { setToolbarIcon, type ThemePreference } from './colorScheme';
 
-export function applyTheme(theme: 'auto' | 'light' | 'dark') {
+let mql: MediaQueryList | null = null;
+let mqlListener: ((e: MediaQueryListEvent) => void) | null = null;
+
+function detachColorSchemeListener() {
+  if (mql && mqlListener) {
+    mql.removeEventListener('change', mqlListener);
+  }
+  mql = null;
+  mqlListener = null;
+}
+
+export function applyTheme(theme: ThemePreference) {
   const rootElm = document.documentElement;
 
   const applyDarkTheme = () => {
     rootElm.classList.add('theme-dark');
     rootElm.classList.remove('theme-light');
-    chrome.action.setIcon({
-      path: {
-        "16": "/icons/qbm16-dark.png",
-        "32": "/icons/qbm32-dark.png"
-      }
-    });
-  }
+    setToolbarIcon('dark');
+  };
 
   const applyLightTheme = () => {
     rootElm.classList.add('theme-light');
     rootElm.classList.remove('theme-dark');
-    chrome.action.setIcon({
-      path: {
-        "16": "/icons/qbm16.png",
-        "32": "/icons/qbm32.png"
-      }
-    });
-  }
+    setToolbarIcon('light');
+  };
 
   switch (theme) {
     case 'light':
+      detachColorSchemeListener();
       applyLightTheme();
       break;
     case 'dark':
+      detachColorSchemeListener();
       applyDarkTheme();
       break;
-    case 'auto':
-    default:
+    default: {
       const colorSchemeTest = (e: MediaQueryListEvent | MediaQueryList) => {
         if (e.matches) {
           applyDarkTheme();
@@ -41,11 +43,14 @@ export function applyTheme(theme: 'auto' | 'light' | 'dark') {
           applyLightTheme();
         }
       };
-      if(!mql) {
+      if (!mql || !mqlListener) {
+        detachColorSchemeListener();
         mql = window.matchMedia('(prefers-color-scheme: dark)');
-        mql.addEventListener("change", colorSchemeTest);
+        mqlListener = colorSchemeTest;
+        mql.addEventListener('change', mqlListener);
       }
       colorSchemeTest(mql);
       break;
+    }
   }
 }

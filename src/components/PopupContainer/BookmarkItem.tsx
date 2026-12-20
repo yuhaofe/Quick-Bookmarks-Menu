@@ -1,112 +1,153 @@
-import { h } from 'preact';
 import { useContext } from 'preact/hooks';
-import { NavContext, ConfigContext } from '../ContextWrapper';
+import { useHoverOpen } from '../../hooks/useHoverOpen';
+import { isRecentKeyboardNavigation } from '../../utils/interaction';
+import { openBookmarkUrl } from '../../utils/open';
 import { faviconURL } from '../../utils/url';
+import {
+  FolderOpenContext,
+  HideContext,
+  NavContext,
+  NotifyContext,
+  StoreContext,
+} from '../ContextWrapper';
+import { ChevronRightIcon, EyeIcon, EyeOffIcon, FolderIcon } from '../Icons';
 import './BookmarkItem.scss';
 
 export interface BookmarkItemProps {
-    id: string;
-    type: string;
-    title: string;
-    url: string | undefined;
-    active: boolean;
-};
+  id: string;
+  type: 'link' | 'folder';
+  title: string;
+  url: string | undefined;
+  active: boolean;
+  viewType?: 'folder' | 'search' | 'hidden';
+  highlight?: string;
+}
+
+function renderTitle(title: string, highlight?: string) {
+  const needle = highlight?.trim();
+  if (!needle) {
+    return title;
+  }
+  const index = title.toLowerCase().indexOf(needle.toLowerCase());
+  if (index === -1) {
+    return title;
+  }
+  return (
+    <>
+      {title.slice(0, index)}
+      <mark className="bookmark-item-mark">{title.slice(index, index + needle.length)}</mark>
+      {title.slice(index + needle.length)}
+    </>
+  );
+}
 
 export default function BookmarkItem(props: BookmarkItemProps) {
-    const navigate = useContext(NavContext);
-    const [config] = useContext(ConfigContext);
+  const navigate = useContext(NavContext);
+  const { preferences } = useContext(StoreContext);
+  const setItemHide = useContext(HideContext);
+  const openFolderBatch = useContext(FolderOpenContext);
+  const notify = useContext(NotifyContext);
 
-    const hoverEnterSpeed = {
-        slow: 750,
-        medium: 450,
-        fast: 200
-    };
+  const openFolder = () => navigate('folder', props.id);
+  const { handleMouseOver, handleMouseOut } = useHoverOpen({
+    speed: preferences.navigation.hoverEnter,
+    enabled: props.type === 'folder',
+    onOpen: openFolder,
+    shouldSuppress: isRecentKeyboardNavigation,
+  });
 
-    const openFolder = () => navigate('folder', props.id);
-    const openUrl = (button: 'left' | 'middle') => {
-        let openIn = 'new';
-        switch (button) {
-            case 'middle':
-                openIn = config.openInMiddle;
-                break;
-            case 'left':
-                openIn = config.openIn;
-                break;
-            default:
-                break;
-        }
+  const openUrl = (button: 'left' | 'middle') => {
+    const openIn =
+      button === 'middle' ? preferences.opening.openInMiddle : preferences.opening.openIn;
+    openBookmarkUrl(props.url, openIn, preferences.opening.doNotClose);
+  };
 
-        let active = false;
-        switch (openIn) {
-            case 'new':
-                active = true;
-            case 'background':
-                chrome.tabs.create({ url: props.url, active });
-                if (config.doNotClose != 'background' && config.doNotClose != 'both') {
-                    window.close();
-                }
-                break;
-            case 'current':
-            default:
-                chrome.tabs.update({ url: props.url });
-                if (config.doNotClose != 'current' && config.doNotClose != 'both') {
-                    window.close();
-                }
-                break;
-        }
-    };
+  const handleClick = () => {
+    if (props.type === 'folder') {
+      openFolder();
+    } else {
+      openUrl('left');
+    }
+  };
 
-    const handleClick = () => {
-        switch (props.type) {
-            case "folder":
-                openFolder();
-                break;
-            case "link":
-            case "manage":
-            default:
-                openUrl('left');
-                break;
-        }
-    };
+  const handleMouseUp = (e: MouseEvent) => {
+    if (e.button !== 1) {
+      return;
+    }
+    e.preventDefault();
+    if (props.type === 'folder') {
+      const mode = preferences.opening.middleClickFolder;
+      if (mode !== 'off') {
+        void openFolderBatch(props.id, props.title, mode);
+      }
+      return;
+    }
+    openUrl('middle');
+  };
 
-    let clickTimeout: number | null = null;
-    const handleMouseOver = () => {
-        if (config.hoverEnter === 'off' || props.type != 'folder') return;
-        clickTimeout = setTimeout(() => openFolder(), hoverEnterSpeed[config.hoverEnter]);
-    };
+  const handleMouseDown = (e: MouseEvent) => {
+    if (e.button === 1) {
+      e.preventDefault();
+    }
+  };
 
-    const handleMouseOut = () => {
-        if (clickTimeout) {
-            clearTimeout(clickTimeout);
-        }
-    };
+  const handleUnhide = (e: MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    setItemHide(props.id);
+    notify({
+      target: props.title,
+      action: chrome.i18n.getMessage('set_hidden_off'),
+    });
+  };
 
-    const handleMouseUp = (e: MouseEvent) => {
-        if (e.button != 1) {    // check if it is middle button
-            return;
-        }
-        e.preventDefault();
-        openUrl('middle');
-    };
+  const isHiddenInList = !props.active;
+  const visible = props.active || preferences.visibility.showHidden || props.viewType === 'hidden';
+  const showInlineUnhide = props.viewType === 'hidden' && props.id.length > 0;
 
-    const handleMouseDown = (e: MouseEvent) => {
-        if (e.button === 1) {
-            e.preventDefault();
-        }
-    };
-
-    return (
-        <div className={`bookmark-item${!props.active ? ' bookmark-item-hide' : ''} ${props.active || config.showHidden ? 'show-flex' : 'hide'}`}
-            data-id={props.id}>
-            <button className="bookmark-item-button" role="link" tabIndex={0} title={props.type === 'link' ? props.title + "\n" + props.url : ""}
-                onClick={handleClick} onMouseOver={handleMouseOver} onMouseOut={handleMouseOut} onWheel={handleMouseOut}
-                onMouseUp={handleMouseUp} onMouseDown={handleMouseDown}>
-                <img className={`bookmark-item-icon bookmark-item-icon-${props.type}`} src={props.type === 'link' && props.url ? faviconURL(props.url)
-                    : "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="} />
-                <span className="bookmark-item-text">
-                    {props.title}
-                </span>
-            </button>
-        </div>
-    );
+  return (
+    <div
+      className={`bookmark-item${isHiddenInList ? ' bookmark-item-hide' : ''} ${visible ? 'show-flex' : 'hide'}`}
+      data-id={props.id}
+    >
+      <button
+        type="button"
+        className="bookmark-item-button"
+        data-item-type={props.type}
+        title={props.type === 'link' ? `${props.title}\n${props.url}` : props.title}
+        onClick={handleClick}
+        onMouseOver={handleMouseOver}
+        onMouseOut={handleMouseOut}
+        onWheel={handleMouseOut}
+        onMouseUp={handleMouseUp}
+        onMouseDown={handleMouseDown}
+      >
+        <span className="bookmark-item-icon-wrap">
+          {props.type === 'link' && props.url ? (
+            <img alt="" className="bookmark-item-favicon" src={faviconURL(props.url)} />
+          ) : (
+            <FolderIcon size={16} className="bookmark-item-svg" />
+          )}
+        </span>
+        <span className="bookmark-item-text">{renderTitle(props.title, props.highlight)}</span>
+        {isHiddenInList && !showInlineUnhide && (
+          <EyeOffIcon size={15} className="bookmark-item-hidden-mark" />
+        )}
+        {props.type === 'folder' && !isHiddenInList && (
+          <ChevronRightIcon size={14} className="bookmark-item-chevron" />
+        )}
+      </button>
+      {showInlineUnhide && (
+        <button
+          type="button"
+          className="bookmark-item-unhide"
+          onClick={handleUnhide}
+          title={chrome.i18n.getMessage('menu_show')}
+          aria-label={chrome.i18n.getMessage('menu_show')}
+        >
+          <EyeIcon size={16} />
+        </button>
+      )}
+    </div>
+  );
 }

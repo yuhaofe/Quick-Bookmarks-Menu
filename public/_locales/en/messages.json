@@ -1,122 +1,350 @@
 {
-    "extname": {
-        "message": "Quick Bookmarks Menu"
-    },
-    "extdesc": {
-        "message": "Quick access to bookmarks or favorites."
-    },
-    "tooltip": {
-        "message": "Quick Bookmarks Menu"
-    },
-    "home": {
-        "message": "Root"
-    },
-    "manage": {
-        "message": "Bookmarks manager"
-    },
-    "set_startup": {
-        "message": "Set as startup folder"
-    },
-    "set_startup_done": {
-        "message": "has been set as startup folder"
-    },
-    "options": {
-        "message": "Options"
-    },
-    "open_in": {
-        "message": "Open bookmarks in"
-    },
-    "open_in_middle": {
-        "message": "Middle button - Open bookmarks in"
-    },
-    "open_in_new": {
-        "message": "New tab"
-    },
-    "open_in_current": {
-        "message": "Current tab"
-    },
-    "open_in_background": {
-        "message": "Background"
-    },
-    "do_not_close": {
-        "message": "Keep showing when opening in"
-    },
-    "do_not_close_none": {
-        "message": "None"
-    },
-    "do_not_close_current": {
-        "message": "Current tab"
-    },
-    "do_not_close_background": {
-        "message": "Background"
-    },
-    "do_not_close_both": {
-        "message": "Both"
-    },
-    "hover_enter": {
-        "message": "Open folders by hovering"
-    },
-    "hover_enter_off": {
-        "message": "Off"
-    },
-    "hover_enter_slow": {
-        "message": "Slow"
-    },
-    "hover_enter_medium": {
-        "message": "Medium"
-    },
-    "hover_enter_fast": {
-        "message": "Fast"
-    },
-    "root_folder": {
-        "message": "Root folder"
-    },
-    "color_theme": {
-        "message": "Theme"
-    },
-    "auto": {
-        "message": "Auto"
-    },
-    "light": {
-        "message": "Light"
-    },
-    "dark": {
-        "message": "Dark"
-    },
-    "scroll_layout": {
-        "message": "Scroll layout"
-    },
-    "scroll_layout_y": {
-        "message": "Vertical"
-    },
-    "scroll_layout_x": {
-        "message": "Horizontal"
-    },
-    "show_hidden": {
-        "message": "Show hidden items"
-    },
-    "hidden_list": {
-        "message": "Hidden Items"
-    },
-    "set_hidden": {
-        "message": "has been hidden."
-    },
-    "set_hidden_off": {
-        "message": "has been visible."
-    },
-    "menu_open_in_new": {
-        "message": "Open in new tab"
-    },
-    "menu_open_in_current": {
-        "message": "Open in current tab"
-    },
-    "menu_open_in_background": {
-        "message": "Open in background"
-    },
-    "menu_hide": {
-        "message": "Hide bookmark"
-    },
-    "menu_show": {
-        "message": "Show bookmark"
+  "extname": {
+    "message": "Quick Bookmarks Menu"
+  },
+  "extdesc": {
+    "message": "Quick access to bookmarks or favorites."
+  },
+  "tooltip": {
+    "message": "Quick Bookmarks Menu"
+  },
+  "home": {
+    "message": "Root"
+  },
+  "manage": {
+    "message": "Bookmark manager"
+  },
+  "set_startup": {
+    "message": "Set as startup folder"
+  },
+  "set_startup_done": {
+    "message": "set as startup folder"
+  },
+  "options": {
+    "message": "Options"
+  },
+  "options_group_opening": {
+    "message": "Opening"
+  },
+  "options_group_navigation": {
+    "message": "Navigation"
+  },
+  "options_group_appearance": {
+    "message": "Appearance"
+  },
+  "options_group_visibility": {
+    "message": "Visibility"
+  },
+  "options_group_about": {
+    "message": "About"
+  },
+  "about_version": {
+    "message": "Version"
+  },
+  "about_homepage": {
+    "message": "Homepage"
+  },
+  "about_github": {
+    "message": "GitHub"
+  },
+  "about_feedback": {
+    "message": "Feedback"
+  },
+  "open_in": {
+    "message": "Left click"
+  },
+  "open_in_middle": {
+    "message": "Middle click"
+  },
+  "middle_click_bookmarks": {
+    "message": "Bookmarks"
+  },
+  "middle_click_folders": {
+    "message": "Folders"
+  },
+  "middle_click_folder_off": {
+    "message": "Off"
+  },
+  "middle_click_folder_tabs": {
+    "message": "Open all"
+  },
+  "middle_click_folder_window": {
+    "message": "New window"
+  },
+  "open_in_new": {
+    "message": "New"
+  },
+  "open_in_current": {
+    "message": "Current"
+  },
+  "open_in_background": {
+    "message": "Background"
+  },
+  "do_not_close": {
+    "message": "Keep open"
+  },
+  "do_not_close_none": {
+    "message": "Off"
+  },
+  "do_not_close_current": {
+    "message": "Current"
+  },
+  "do_not_close_background": {
+    "message": "Background"
+  },
+  "do_not_close_both": {
+    "message": "Both"
+  },
+  "keyboard_shortcuts": {
+    "message": "Keyboard shortcuts"
+  },
+  "keyboard_shortcuts_hint": {
+    "message": "Set the browser shortcut to open this popup"
+  },
+  "hover_enter": {
+    "message": "Hover to open"
+  },
+  "hover_enter_off": {
+    "message": "Off"
+  },
+  "hover_enter_slow": {
+    "message": "Slow"
+  },
+  "hover_enter_medium": {
+    "message": "Medium"
+  },
+  "hover_enter_fast": {
+    "message": "Fast"
+  },
+  "root_folder": {
+    "message": "Root folder"
+  },
+  "startup_folder": {
+    "message": "Startup folder"
+  },
+  "startup_folder_hint": {
+    "message": "Click the current folder name at the top to change"
+  },
+  "sort_order": {
+    "message": "Sort order"
+  },
+  "sort_default": {
+    "message": "Default"
+  },
+  "sort_recent": {
+    "message": "Recently added"
+  },
+  "sort_name": {
+    "message": "Name"
+  },
+  "sort_reverse": {
+    "message": "Reverse"
+  },
+  "color_theme": {
+    "message": "Theme"
+  },
+  "auto": {
+    "message": "Auto"
+  },
+  "light": {
+    "message": "Light"
+  },
+  "dark": {
+    "message": "Dark"
+  },
+  "scroll_layout": {
+    "message": "Layout"
+  },
+  "scroll_layout_y": {
+    "message": "Vertical"
+  },
+  "scroll_layout_x": {
+    "message": "Horizontal"
+  },
+  "font_size": {
+    "message": "Font size"
+  },
+  "font_size_s": {
+    "message": "S"
+  },
+  "font_size_m": {
+    "message": "M"
+  },
+  "font_size_l": {
+    "message": "L"
+  },
+  "font_size_xl": {
+    "message": "XL"
+  },
+  "font_family": {
+    "message": "Font"
+  },
+  "font_preset_default": {
+    "message": "Default"
+  },
+  "font_preset_yahei": {
+    "message": "Microsoft YaHei"
+  },
+  "font_preset_segoe": {
+    "message": "Segoe UI"
+  },
+  "font_preset_noto": {
+    "message": "Noto Sans"
+  },
+  "font_preset_serif": {
+    "message": "Serif"
+  },
+  "font_preset_mono": {
+    "message": "Monospace"
+  },
+  "font_preset_custom": {
+    "message": "Custom…"
+  },
+  "font_custom_placeholder": {
+    "message": "Font name, e.g. MiSans"
+  },
+  "font_preview_sample": {
+    "message": "AaBbCc Bookmarks 123"
+  },
+  "show_hidden": {
+    "message": "Show hidden"
+  },
+  "manage_hidden_items": {
+    "message": "Manage hidden"
+  },
+  "hidden_list": {
+    "message": "Hidden items"
+  },
+  "set_hidden": {
+    "message": "hidden"
+  },
+  "set_hidden_off": {
+    "message": "visible again"
+  },
+  "menu_open_in_new": {
+    "message": "Open in new tab"
+  },
+  "menu_open_in_current": {
+    "message": "Open in current tab"
+  },
+  "menu_open_in_background": {
+    "message": "Open in background"
+  },
+  "menu_open_all": {
+    "message": "Open all bookmarks"
+  },
+  "menu_open_all_window": {
+    "message": "Open all in new window"
+  },
+  "menu_edit": {
+    "message": "Edit…"
+  },
+  "edit_bookmark_title": {
+    "message": "Edit bookmark"
+  },
+  "edit_folder_title": {
+    "message": "Rename folder"
+  },
+  "edit_name_label": {
+    "message": "Name"
+  },
+  "edit_url_label": {
+    "message": "URL"
+  },
+  "edit_save": {
+    "message": "Save"
+  },
+  "edit_cancel": {
+    "message": "Cancel"
+  },
+  "edit_saved": {
+    "message": "saved"
+  },
+  "edit_undone": {
+    "message": "undone"
+  },
+  "undo": {
+    "message": "Undo"
+  },
+  "edit_folder_name_required": {
+    "message": "Folder name cannot be empty"
+  },
+  "edit_url_invalid": {
+    "message": "Enter a valid full URL (e.g. https://…)"
+  },
+  "edit_save_failed": {
+    "message": "Failed to save changes"
+  },
+  "edit_unavailable": {
+    "message": "This item cannot be edited or was deleted"
+  },
+  "folder_empty_openable": {
+    "message": "No openable bookmarks"
+  },
+  "folder_open_failed": {
+    "message": "Failed to open bookmarks"
+  },
+  "confirm_open_all": {
+    "message": "Open $COUNT$ bookmarks?",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
     }
+  },
+  "confirm_open_all_window": {
+    "message": "Open $COUNT$ bookmarks in new window?",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "confirm_open_action": {
+    "message": "Open"
+  },
+  "confirm_cancel_action": {
+    "message": "Cancel"
+  },
+  "menu_hide": {
+    "message": "Hide"
+  },
+  "menu_show": {
+    "message": "Unhide"
+  },
+  "search_placeholder": {
+    "message": "Search bookmarks…"
+  },
+  "esc_hint": {
+    "message": "Esc"
+  },
+  "back": {
+    "message": "Back"
+  },
+  "clear_search": {
+    "message": "Clear search"
+  },
+  "dismiss": {
+    "message": "Dismiss"
+  },
+  "toggle_search": {
+    "message": "Search bookmarks"
+  },
+  "breadcrumb_label": {
+    "message": "Breadcrumb"
+  },
+  "empty_folder": {
+    "message": "This folder is empty"
+  },
+  "empty_search_prompt": {
+    "message": "Enter 2+ characters or 1 CJK character"
+  },
+  "empty_search": {
+    "message": "No matching bookmarks"
+  },
+  "empty_hidden": {
+    "message": "No hidden items"
+  }
 }
