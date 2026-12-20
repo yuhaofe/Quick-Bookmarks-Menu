@@ -3,6 +3,7 @@ import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact
 import { applyPopupWidth, calcPopupLayout, countVisibleItems } from '../../utils/layout';
 import { type Page, StoreContext } from '../ContextWrapper';
 import BookmarkListComponent from './BookmarkList';
+import EditBookmarkPage, { type BookmarkEditSavedInfo } from './EditBookmarkPage';
 import OptionsPage from './OptionsPage';
 import './PopupContainer.scss';
 
@@ -154,6 +155,40 @@ const useBookmarks = (
   }, [page]);
 
   useEffect(() => {
+    const handleChanged = (id: string, changeInfo: { title: string; url?: string }) => {
+      setLists((prev) => {
+        let changed = false;
+        const next = prev.map((list) => {
+          let listChanged = false;
+          const items = list.items.map((item) => {
+            if (item.id !== id) {
+              return item;
+            }
+            const nextTitle = changeInfo.title !== undefined ? changeInfo.title : item.title;
+            const nextUrl = changeInfo.url !== undefined ? changeInfo.url : item.url;
+            if (nextTitle === item.title && nextUrl === item.url) {
+              return item;
+            }
+            listChanged = true;
+            return { ...item, title: nextTitle, url: nextUrl };
+          });
+          if (!listChanged) {
+            return list;
+          }
+          changed = true;
+          return { ...list, items };
+        });
+        return changed ? next : prev;
+      });
+    };
+
+    chrome.bookmarks.onChanged.addListener(handleChanged);
+    return () => {
+      chrome.bookmarks.onChanged.removeListener(handleChanged);
+    };
+  }, []);
+
+  useEffect(() => {
     if (page.type !== 'hidden') {
       return;
     }
@@ -197,6 +232,9 @@ interface PopupContainerProps {
   focusFirstResultRef?: RefObject<(() => void) | null>;
   onFocusSearchInput?: (appendChar?: string) => void;
   onGoParent?: () => void;
+  onEditHeaderTitleChange: (title: string) => void;
+  onEditSaved: (info: BookmarkEditSavedInfo) => void;
+  onEditCancel: () => void;
 }
 
 export default function PopupContainer(props: PopupContainerProps) {
@@ -223,8 +261,9 @@ export default function PopupContainer(props: PopupContainerProps) {
     itemCount: visibleItemCount,
   });
 
-  const isHorizontal = props.page.type !== 'options' && layout.horiz;
+  const isHorizontal = props.page.type !== 'options' && props.page.type !== 'edit' && layout.horiz;
   const isOptions = props.page.type === 'options';
+  const isEdit = props.page.type === 'edit';
 
   const syncThumb = () => {
     const el = containerRef.current;
@@ -305,9 +344,10 @@ export default function PopupContainer(props: PopupContainerProps) {
     }, 600);
   };
 
-  const containerStyle = isOptions
-    ? { width: `${layout.width}px` }
-    : { width: `${layout.width}px`, height: `${layout.listHeight ?? 0}px` };
+  const containerStyle =
+    isOptions || isEdit
+      ? { width: `${layout.width}px` }
+      : { width: `${layout.width}px`, height: `${layout.listHeight ?? 0}px` };
 
   const thumbStyle = isHorizontal
     ? { width: `${thumb.size}px`, transform: `translateX(${thumb.offset}px)` }
@@ -324,6 +364,13 @@ export default function PopupContainer(props: PopupContainerProps) {
       >
         {isOptions ? (
           <OptionsPage />
+        ) : isEdit ? (
+          <EditBookmarkPage
+            bookmarkId={props.page.key}
+            onHeaderTitleChange={props.onEditHeaderTitleChange}
+            onSaved={props.onEditSaved}
+            onCancel={props.onEditCancel}
+          />
         ) : (
           lists.map((list) => (
             <BookmarkListComponent

@@ -201,3 +201,12 @@ export function InfoIcon(props: IconProps) {
     </Svg>
   );
 }
+
+export function PencilIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M11.35 2.4a1.65 1.65 0 0 1 2.33 2.33L5.6 12.8l-3.2.8.8-3.2Z" />
+      <path d="m9.85 3.9 2.33 2.33" />
+    </Svg>
+  );
+}

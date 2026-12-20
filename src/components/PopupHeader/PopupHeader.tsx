@@ -25,7 +25,7 @@ function PopupMessage(props: PopupMessageProps) {
   useEffect(() => {
     const closeTimer = window.setTimeout(() => {
       onCloseRef.current();
-    }, 1600);
+    }, props.msg.durationMs ?? 1600);
     return () => {
       window.clearTimeout(closeTimer);
     };
@@ -38,6 +38,11 @@ function PopupMessage(props: PopupMessageProps) {
         {props.msg.target && <strong className="msg-target">{props.msg.target}</strong>}
         <span>{props.msg.action}</span>
       </span>
+      {props.msg.actionLabel && props.msg.onAction && (
+        <button type="button" className="msg-action-btn" onClick={() => props.msg.onAction?.()}>
+          {props.msg.actionLabel}
+        </button>
+      )}
       <button
         type="button"
         className="msg-dismiss"
@@ -115,6 +120,7 @@ interface PopupHeaderProps {
   onParentFolderChange: (parentId: string | null) => void;
   onFocusFirstResult: () => void;
   searchActionsRef: RefObject<SearchInputActions | null>;
+  editTitle?: string;
 }
 
 export default function PopupHeader(props: PopupHeaderProps) {
@@ -405,6 +411,24 @@ export default function PopupHeader(props: PopupHeaderProps) {
           </button>
           <div className="popup-header-title">
             <span>{chrome.i18n.getMessage('options')}</span>
+          </div>
+          <div className="header-spacer" />
+        </>
+      )}
+
+      {props.page.type === 'edit' && (
+        <>
+          <button
+            type="button"
+            className="header-icon-btn"
+            onClick={onExitSubView}
+            title={chrome.i18n.getMessage('back')}
+            aria-label={chrome.i18n.getMessage('back')}
+          >
+            <ArrowLeftIcon size={16} />
+          </button>
+          <div className="popup-header-title">
+            <span>{props.editTitle || chrome.i18n.getMessage('edit_bookmark_title')}</span>
           </div>
           <div className="header-spacer" />
         </>

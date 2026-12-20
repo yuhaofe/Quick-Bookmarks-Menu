@@ -236,6 +236,48 @@
   "menu_open_all_window": {
     "message": "在新窗口打开全部"
   },
+  "menu_edit": {
+    "message": "编辑…"
+  },
+  "edit_bookmark_title": {
+    "message": "编辑书签"
+  },
+  "edit_folder_title": {
+    "message": "重命名文件夹"
+  },
+  "edit_name_label": {
+    "message": "名称"
+  },
+  "edit_url_label": {
+    "message": "网址"
+  },
+  "edit_save": {
+    "message": "保存"
+  },
+  "edit_cancel": {
+    "message": "取消"
+  },
+  "edit_saved": {
+    "message": "已保存"
+  },
+  "edit_undone": {
+    "message": "已撤销"
+  },
+  "undo": {
+    "message": "撤销"
+  },
+  "edit_folder_name_required": {
+    "message": "文件夹名称不能为空"
+  },
+  "edit_url_invalid": {
+    "message": "请输入有效的完整网址（如 https://…）"
+  },
+  "edit_save_failed": {
+    "message": "保存失败，请重试"
+  },
+  "edit_unavailable": {
+    "message": "此项目不可编辑或已删除"
+  },
   "folder_empty_openable": {
     "message": "没有可打开的书签"
   },

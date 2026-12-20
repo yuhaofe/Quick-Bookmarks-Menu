@@ -47,7 +47,7 @@ export function calcPopupLayout(options: {
 }): PopupLayout {
   const { pageType, scroll, itemCount } = options;
 
-  if (pageType === 'options') {
+  if (pageType === 'options' || pageType === 'edit') {
     return {
       width: POPUP_MIN_WIDTH,
       contentWidth: POPUP_MIN_WIDTH,

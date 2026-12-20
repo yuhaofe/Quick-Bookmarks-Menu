@@ -198,10 +198,36 @@
 }
 
 .msg-target {
-  max-width: 160px;
+  max-width: 140px;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.msg-action-btn {
+  flex: 0 0 auto;
+  height: 20px;
+  padding: 0 6px;
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--motion-hover);
+
+  &:hover {
+    background-color: var(--surface-active);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--accent-ring);
+  }
 }
 
 .msg-dismiss {
@@ -209,8 +235,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
   border: none;
   border-radius: var(--radius-xs);
   background: transparent;
