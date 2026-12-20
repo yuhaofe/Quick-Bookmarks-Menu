@@ -1,15 +1,12 @@
 import { render } from 'preact';
-import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import ContextMenu from '../../components/ContextMenu';
-import ContextWrapper, {
-  type Message,
-  type Page,
-  type PendingOpenFolder,
-} from '../../components/ContextWrapper';
+import ContextWrapper, { type Message, type Page } from '../../components/ContextWrapper';
 import PopupContainer from '../../components/PopupContainer';
 import type { BookmarkEditSavedInfo } from '../../components/PopupContainer/EditBookmarkPage';
 import PopupFooter from '../../components/PopupFooter';
 import PopupHeader, { type SearchInputActions } from '../../components/PopupHeader';
+import { useFolderBatchOpen } from '../../hooks/useFolderBatchOpen';
 import {
   initStorage,
   loadStorage,
@@ -20,15 +17,8 @@ import {
   type StatePatch,
   type StorageSchemaV2,
 } from '../../utils/config';
-import {
-  collectFolderBookmarkUrls,
-  FOLDER_OPEN_CONFIRM_THRESHOLD,
-  type FolderOpenTarget,
-  openFolderUrls,
-} from '../../utils/folder';
 import { clearKeyboardNavigation } from '../../utils/interaction';
 import { applyPopupWidth, calcPopupLayout, countVisibleItems } from '../../utils/layout';
-import { shouldKeepPopupOpen } from '../../utils/open';
 import { applyTheme } from '../../utils/theme';
 import { applyTypography } from '../../utils/typography';
 import './Popup.scss';
@@ -47,17 +37,20 @@ function Popup(props: PopupProps) {
   });
   const [lastFolderId, setLastFolderId] = useState(props.storage.state.startup.folderId);
   const [msgs, setMsgs] = useState<Message[]>([]);
-  const [pendingOpenFolder, setPendingOpenFolder] = useState<PendingOpenFolder | null>(null);
   const [parentFolderId, setParentFolderId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState('');
+
   const pageRef = useRef(page);
   pageRef.current = page;
   const lastFolderIdRef = useRef(lastFolderId);
   lastFolderIdRef.current = lastFolderId;
+  const hiddenIdsRef = useRef(state.hiddenIds);
+  hiddenIdsRef.current = state.hiddenIds;
   const fallbackFolderIdRef = useRef(
     state.startup.folderId || preferences.navigation.rootId || '0',
   );
   fallbackFolderIdRef.current = state.startup.folderId || preferences.navigation.rootId || '0';
+
   const editReturnPageRef = useRef<Page | null>(null);
   const searchActionsRef = useRef<SearchInputActions | null>(null);
   const focusFirstResultRef = useRef<(() => void) | null>(null);
@@ -68,6 +61,23 @@ function Popup(props: PopupProps) {
       window.removeEventListener('pointermove', clearKeyboardNavigation);
     };
   }, []);
+
+  const notify = useCallback((msg: Message) => {
+    setMsgs((prev) => [...prev, msg]);
+  }, []);
+
+  const clearMsg = useCallback(() => {
+    setMsgs([]);
+  }, []);
+
+  const { pendingOpenFolder, requestOpenFolder, confirmOpenFolder, cancelOpenFolder } =
+    useFolderBatchOpen({
+      hiddenIds: state.hiddenIds,
+      sortOrder: preferences.navigation.sortOrder,
+      doNotClose: preferences.opening.doNotClose,
+      notify,
+      clearMsg,
+    });
 
   const blurActiveListItem = useCallback(() => {
     if (
@@ -97,10 +107,10 @@ function Popup(props: PopupProps) {
           setLastFolderId(currentPage.key);
         }
       }
-      setPendingOpenFolder(null);
+      cancelOpenFolder();
       setPage({ type, key });
     },
-    [blurActiveListItem],
+    [blurActiveListItem, cancelOpenFolder],
   );
 
   const goBack = useCallback(() => {
@@ -108,49 +118,52 @@ function Popup(props: PopupProps) {
     if (currentPage.type === 'edit' && editReturnPageRef.current) {
       const returnPage = editReturnPageRef.current;
       editReturnPageRef.current = null;
-      setPendingOpenFolder(null);
+      cancelOpenFolder();
       setPage(returnPage);
       return;
     }
     editReturnPageRef.current = null;
     const target = lastFolderIdRef.current || fallbackFolderIdRef.current;
     blurActiveListItem();
-    setPendingOpenFolder(null);
+    cancelOpenFolder();
     setPage({ type: 'folder', key: target });
-  }, [blurActiveListItem]);
+  }, [blurActiveListItem, cancelOpenFolder]);
 
   const handleEditHeaderTitleChange = useCallback((nextTitle: string) => {
     setEditTitle(nextTitle);
   }, []);
 
-  const handleEditSaved = (info: BookmarkEditSavedInfo) => {
-    const undo = async () => {
-      clearMsg();
-      try {
-        await chrome.bookmarks.update(info.id, info.undoChanges);
-        notify({
-          target: info.undoChanges.title ?? info.title,
-          action: chrome.i18n.getMessage('edit_undone'),
-        });
-      } catch {
-        notify({
-          target: info.title,
-          action: chrome.i18n.getMessage('edit_save_failed'),
-        });
-      }
-    };
+  const handleEditSaved = useCallback(
+    (info: BookmarkEditSavedInfo) => {
+      const undo = async () => {
+        clearMsg();
+        try {
+          await chrome.bookmarks.update(info.id, info.undoChanges);
+          notify({
+            target: info.undoChanges.title ?? info.title,
+            action: chrome.i18n.getMessage('edit_undone'),
+          });
+        } catch {
+          notify({
+            target: info.title,
+            action: chrome.i18n.getMessage('edit_save_failed'),
+          });
+        }
+      };
 
-    goBack();
-    setMsgs([
-      {
-        target: info.title,
-        action: chrome.i18n.getMessage('edit_saved'),
-        actionLabel: chrome.i18n.getMessage('undo'),
-        onAction: () => void undo(),
-        durationMs: 5000,
-      },
-    ]);
-  };
+      goBack();
+      setMsgs([
+        {
+          target: info.title,
+          action: chrome.i18n.getMessage('edit_saved'),
+          actionLabel: chrome.i18n.getMessage('undo'),
+          onAction: () => void undo(),
+          durationMs: 5000,
+        },
+      ]);
+    },
+    [clearMsg, goBack, notify],
+  );
 
   const handleParentFolderChange = useCallback((nextParentId: string | null) => {
     setParentFolderId(nextParentId);
@@ -177,101 +190,38 @@ function Popup(props: PopupProps) {
     }
   }, [parentFolderId, navigate, goBack]);
 
-  const notify = (msg: Message) => {
-    setMsgs((prev) => [...prev, msg]);
-  };
-
-  const clearMsg = () => {
-    setMsgs([]);
-  };
-
-  const updatePreferences = async (patch: PreferencesPatch) => {
+  const updatePreferences = useCallback(async (patch: PreferencesPatch) => {
     const next = await persistPreferences(patch);
     setPreferences(next);
     return next;
-  };
+  }, []);
 
-  const updateState = async (patch: StatePatch) => {
+  const updateState = useCallback(async (patch: StatePatch) => {
     const next = await persistState(patch);
     setState(next);
     return next;
-  };
+  }, []);
 
-  const setItemHide = (key: string) => {
-    const hiddenIds = state.hiddenIds.includes(key)
-      ? state.hiddenIds.filter((e) => e !== key)
-      : state.hiddenIds.concat([key]);
-    void updateState({ hiddenIds });
-  };
+  const setItemHide = useCallback(
+    (key: string) => {
+      const currentHidden = hiddenIdsRef.current;
+      const hiddenIds = currentHidden.includes(key)
+        ? currentHidden.filter((e) => e !== key)
+        : currentHidden.concat([key]);
+      void updateState({ hiddenIds });
+    },
+    [updateState],
+  );
 
-  const executeOpenFolder = async (
-    folderTitle: string,
-    target: FolderOpenTarget,
-    urls: readonly string[],
-  ) => {
-    const keepOpen = shouldKeepPopupOpen(preferences.opening.doNotClose, 'background');
-    const result = await openFolderUrls(urls, target, keepOpen);
-    if (result.opened === 0 && urls.length > 0) {
-      notify({
-        target: folderTitle,
-        action: chrome.i18n.getMessage('folder_open_failed'),
-      });
-    }
-  };
-
-  const requestOpenFolder = async (
-    folderId: string,
-    folderTitle: string,
-    target: FolderOpenTarget,
-  ) => {
-    let children: chrome.bookmarks.BookmarkTreeNode[] = [];
-    try {
-      children = await chrome.bookmarks.getChildren(folderId);
-    } catch {
-      notify({
-        target: folderTitle,
-        action: chrome.i18n.getMessage('folder_open_failed'),
-      });
-      return;
-    }
-    const urls = collectFolderBookmarkUrls(children, {
-      hiddenIds: state.hiddenIds,
-      sortOrder: preferences.navigation.sortOrder,
-    });
-    if (urls.length === 0) {
-      setPendingOpenFolder(null);
-      notify({
-        target: folderTitle,
-        action: chrome.i18n.getMessage('folder_empty_openable'),
-      });
-      return;
-    }
-    if (urls.length > FOLDER_OPEN_CONFIRM_THRESHOLD) {
-      clearMsg();
-      setPendingOpenFolder({ folderId, folderTitle, target, urls });
-      return;
-    }
-    setPendingOpenFolder(null);
-    await executeOpenFolder(folderTitle, target, urls);
-  };
-
-  const confirmOpenFolder = () => {
-    if (!pendingOpenFolder) {
-      return;
-    }
-    const pending = pendingOpenFolder;
-    setPendingOpenFolder(null);
-    void executeOpenFolder(pending.folderTitle, pending.target, pending.urls);
-  };
-
-  const cancelOpenFolder = () => {
-    setPendingOpenFolder(null);
-  };
+  const store = useMemo(
+    () => ({ preferences, state, updatePreferences, updateState }),
+    [preferences, state, updatePreferences, updateState],
+  );
 
   return (
     <ContextWrapper
       nav={navigate}
-      store={{ preferences, state, updatePreferences, updateState }}
+      store={store}
       notify={notify}
       hide={setItemHide}
       openFolder={requestOpenFolder}

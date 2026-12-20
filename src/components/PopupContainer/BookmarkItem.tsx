@@ -1,5 +1,6 @@
-import { useContext, useEffect, useRef } from 'preact/hooks';
-import { HOVER_ENTER_DELAY_MS, isRecentKeyboardNavigation } from '../../utils/interaction';
+import { useContext } from 'preact/hooks';
+import { useHoverOpen } from '../../hooks/useHoverOpen';
+import { isRecentKeyboardNavigation } from '../../utils/interaction';
 import { openBookmarkUrl } from '../../utils/open';
 import { faviconURL } from '../../utils/url';
 import {
@@ -9,12 +10,12 @@ import {
   NotifyContext,
   StoreContext,
 } from '../ContextWrapper';
-import { BookmarkIcon, ChevronRightIcon, EyeIcon, EyeOffIcon, FolderIcon } from '../Icons';
+import { ChevronRightIcon, EyeIcon, EyeOffIcon, FolderIcon } from '../Icons';
 import './BookmarkItem.scss';
 
 export interface BookmarkItemProps {
   id: string;
-  type: 'link' | 'folder' | 'manage';
+  type: 'link' | 'folder';
   title: string;
   url: string | undefined;
   active: boolean;
@@ -46,17 +47,15 @@ export default function BookmarkItem(props: BookmarkItemProps) {
   const setItemHide = useContext(HideContext);
   const openFolderBatch = useContext(FolderOpenContext);
   const notify = useContext(NotifyContext);
-  const hoverTimeoutRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (hoverTimeoutRef.current !== null) {
-        window.clearTimeout(hoverTimeoutRef.current);
-      }
-    };
-  }, []);
 
   const openFolder = () => navigate('folder', props.id);
+  const { handleMouseOver, handleMouseOut } = useHoverOpen({
+    speed: preferences.navigation.hoverEnter,
+    enabled: props.type === 'folder',
+    onOpen: openFolder,
+    shouldSuppress: isRecentKeyboardNavigation,
+  });
+
   const openUrl = (button: 'left' | 'middle') => {
     const openIn =
       button === 'middle' ? preferences.opening.openInMiddle : preferences.opening.openIn;
@@ -68,30 +67,6 @@ export default function BookmarkItem(props: BookmarkItemProps) {
       openFolder();
     } else {
       openUrl('left');
-    }
-  };
-
-  const handleMouseOver = () => {
-    if (
-      preferences.navigation.hoverEnter === 'off' ||
-      props.type !== 'folder' ||
-      isRecentKeyboardNavigation()
-    ) {
-      return;
-    }
-    if (hoverTimeoutRef.current !== null) {
-      window.clearTimeout(hoverTimeoutRef.current);
-    }
-    hoverTimeoutRef.current = window.setTimeout(() => {
-      hoverTimeoutRef.current = null;
-      openFolder();
-    }, HOVER_ENTER_DELAY_MS[preferences.navigation.hoverEnter]);
-  };
-
-  const handleMouseOut = () => {
-    if (hoverTimeoutRef.current !== null) {
-      window.clearTimeout(hoverTimeoutRef.current);
-      hoverTimeoutRef.current = null;
     }
   };
 
@@ -132,7 +107,7 @@ export default function BookmarkItem(props: BookmarkItemProps) {
 
   return (
     <div
-      className={`bookmark-item${isHiddenInList ? ' bookmark-item-hide' : ''}${props.type === 'manage' ? ' is-manage' : ''} ${visible ? 'show-flex' : 'hide'}`}
+      className={`bookmark-item${isHiddenInList ? ' bookmark-item-hide' : ''} ${visible ? 'show-flex' : 'hide'}`}
       data-id={props.id}
     >
       <button
@@ -150,10 +125,8 @@ export default function BookmarkItem(props: BookmarkItemProps) {
         <span className="bookmark-item-icon-wrap">
           {props.type === 'link' && props.url ? (
             <img alt="" className="bookmark-item-favicon" src={faviconURL(props.url)} />
-          ) : props.type === 'folder' ? (
-            <FolderIcon size={16} className="bookmark-item-svg" />
           ) : (
-            <BookmarkIcon size={16} className="bookmark-item-svg" />
+            <FolderIcon size={16} className="bookmark-item-svg" />
           )}
         </span>
         <span className="bookmark-item-text">{renderTitle(props.title, props.highlight)}</span>

@@ -16,17 +16,17 @@ interface BookmarkList {
 
 function collectHiddenItems(
   nodes: readonly chrome.bookmarks.BookmarkTreeNode[] | undefined,
-  hidden: readonly string[],
+  hiddenSet: ReadonlySet<string>,
   result: chrome.bookmarks.BookmarkTreeNode[],
 ): void {
   if (!nodes) {
     return;
   }
   for (const item of nodes) {
-    if (hidden.includes(item.id)) {
+    if (hiddenSet.has(item.id)) {
       result.push(item);
     }
-    collectHiddenItems(item.children, hidden, result);
+    collectHiddenItems(item.children, hiddenSet, result);
   }
 }
 
@@ -186,7 +186,7 @@ const useBookmarks = (
           return;
         }
         const hiddenItems: chrome.bookmarks.BookmarkTreeNode[] = [];
-        collectHiddenItems(root[0]?.children, hidden, hiddenItems);
+        collectHiddenItems(root[0]?.children, new Set(hidden), hiddenItems);
         setLists((prev) => upsertList(prev, 'hidden', '', hiddenItems));
       })
       .catch(() => {

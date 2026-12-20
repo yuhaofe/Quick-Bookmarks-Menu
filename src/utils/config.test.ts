@@ -316,6 +316,25 @@ describe('storage initialization, migration, and queued updates', () => {
     expect(storage).toEqual(createDefaultStorage());
   });
 
+  it('initStorage rewrites v2 storage when unexpected stale properties are present', async () => {
+    const clean = createDefaultStorage();
+    db = {
+      ...clean,
+      preferences: {
+        ...clean.preferences,
+        appearance: {
+          ...clean.preferences.appearance,
+          deprecatedOption: true,
+        },
+      },
+    };
+
+    const storage = await initStorage();
+
+    expect(storageSet).toHaveBeenCalledWith({ preferences: clean.preferences });
+    expect(storage).toEqual(clean);
+  });
+
   it('serializes concurrent updatePreferences and updateState calls without losing fields', async () => {
     db = { theme: 'dark', hidden: ['1'] };
 

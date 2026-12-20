@@ -26,6 +26,7 @@ export default function BookmarkList(props: BookmarkListProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const isEmpty = props.list.length === 0;
   const sortOrder = preferences.navigation.sortOrder;
+  const hiddenSet = useMemo(() => new Set(props.hidden), [props.hidden]);
   const displayedItems = useMemo(() => {
     if (props.viewType === 'search') {
       return props.list;
@@ -187,7 +188,7 @@ export default function BookmarkList(props: BookmarkListProps) {
           url={item.url}
           key={item.id}
           type={item.url ? 'link' : 'folder'}
-          active={!props.hidden.includes(item.id)}
+          active={!hiddenSet.has(item.id)}
           viewType={props.viewType}
           highlight={props.viewType === 'search' ? props.query : undefined}
         />

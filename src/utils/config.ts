@@ -19,11 +19,17 @@ export type { FontFamilyPreset, FontSizeOption, MiddleClickFolderMode, SortOrder
 export const STORAGE_SCHEMA_VERSION = 2;
 export const DEFAULT_STARTUP_COUNT = 18;
 
-export type OpenTarget = 'new' | 'current' | 'background';
-export type DoNotCloseMode = 'none' | 'current' | 'background' | 'both';
-export type HoverEnterSpeed = 'off' | 'slow' | 'medium' | 'fast';
-export type ThemeMode = 'auto' | 'light' | 'dark';
-export type LayoutMode = 'x' | 'y';
+export const OPEN_TARGETS = ['new', 'current', 'background'] as const;
+export const DO_NOT_CLOSE_MODES = ['none', 'current', 'background', 'both'] as const;
+export const HOVER_ENTER_SPEEDS = ['off', 'slow', 'medium', 'fast'] as const;
+export const THEME_MODES = ['auto', 'light', 'dark'] as const;
+export const LAYOUT_MODES = ['x', 'y'] as const;
+
+export type OpenTarget = (typeof OPEN_TARGETS)[number];
+export type DoNotCloseMode = (typeof DO_NOT_CLOSE_MODES)[number];
+export type HoverEnterSpeed = (typeof HOVER_ENTER_SPEEDS)[number];
+export type ThemeMode = (typeof THEME_MODES)[number];
+export type LayoutMode = (typeof LAYOUT_MODES)[number];
 
 export interface OpeningPreferences {
   openIn: OpenTarget;
@@ -220,51 +226,104 @@ function normalizeHiddenIds(value: unknown): string[] {
     : [];
 }
 
-function isSameStartup(a: unknown, b: StartupState): boolean {
-  return isRecord(a) && Object.is(a.folderId, b.folderId) && Object.is(a.itemCount, b.itemCount);
-}
-
-function isSameStringArray(a: unknown, b: string[]): boolean {
-  return (
-    Array.isArray(a) && a.length === b.length && a.every((item, index) => Object.is(item, b[index]))
-  );
-}
-
-function isSamePreferences(a: unknown, b: PreferencesV2): boolean {
-  if (!isRecord(a)) {
+function isDeepEqual(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) {
+    return true;
+  }
+  if (Array.isArray(a) || Array.isArray(b)) {
+    return (
+      Array.isArray(a) &&
+      Array.isArray(b) &&
+      a.length === b.length &&
+      a.every((item, index) => isDeepEqual(item, b[index]))
+    );
+  }
+  if (!isRecord(a) || !isRecord(b)) {
     return false;
   }
-  const opening = a.opening;
-  const navigation = a.navigation;
-  const appearance = a.appearance;
-  const visibility = a.visibility;
-  return (
-    isRecord(opening) &&
-    Object.is(opening.openIn, b.opening.openIn) &&
-    Object.is(opening.openInMiddle, b.opening.openInMiddle) &&
-    Object.is(opening.middleClickFolder, b.opening.middleClickFolder) &&
-    Object.is(opening.doNotClose, b.opening.doNotClose) &&
-    isRecord(navigation) &&
-    Object.is(navigation.rootId, b.navigation.rootId) &&
-    Object.is(navigation.hoverEnter, b.navigation.hoverEnter) &&
-    Object.is(navigation.sortOrder, b.navigation.sortOrder) &&
-    isRecord(appearance) &&
-    Object.is(appearance.theme, b.appearance.theme) &&
-    Object.is(appearance.layout, b.appearance.layout) &&
-    Object.is(appearance.fontFamily, b.appearance.fontFamily) &&
-    Object.is(appearance.customFontFamily, b.appearance.customFontFamily) &&
-    Object.is(appearance.fontSize, b.appearance.fontSize) &&
-    isRecord(visibility) &&
-    Object.is(visibility.showHidden, b.visibility.showHidden)
-  );
+  const keysA = Object.keys(a);
+  const keysB = Object.keys(b);
+  if (keysA.length !== keysB.length) {
+    return false;
+  }
+  return keysB.every((key) => Object.hasOwn(a, key) && isDeepEqual(a[key], b[key]));
 }
 
-function isSameState(a: unknown, b: StateV2): boolean {
-  return (
-    isRecord(a) &&
-    isSameStartup(a.startup, b.startup) &&
-    isSameStringArray(a.hiddenIds, b.hiddenIds)
-  );
+function normalizePreferences(
+  rawPrefs: Record<string, unknown>,
+  legacySource: Record<string, unknown>,
+): PreferencesV2 {
+  const rawOpening = isRecord(rawPrefs.opening) ? rawPrefs.opening : {};
+  const rawNavigation = isRecord(rawPrefs.navigation) ? rawPrefs.navigation : {};
+  const rawAppearance = isRecord(rawPrefs.appearance) ? rawPrefs.appearance : {};
+  const rawVisibility = isRecord(rawPrefs.visibility) ? rawPrefs.visibility : {};
+
+  return {
+    opening: {
+      openIn: pick(
+        rawOpening.openIn ?? legacySource.openIn,
+        OPEN_TARGETS,
+        DEFAULT_PREFERENCES.opening.openIn,
+      ),
+      openInMiddle: pick(
+        rawOpening.openInMiddle ?? legacySource.openInMiddle,
+        OPEN_TARGETS,
+        DEFAULT_PREFERENCES.opening.openInMiddle,
+      ),
+      middleClickFolder: normalizeMiddleClickFolder(rawOpening.middleClickFolder),
+      doNotClose: pick(
+        rawOpening.doNotClose ?? legacySource.doNotClose,
+        DO_NOT_CLOSE_MODES,
+        DEFAULT_PREFERENCES.opening.doNotClose,
+      ),
+    },
+    navigation: {
+      rootId: normalizeRootId(rawNavigation.rootId ?? legacySource.root),
+      hoverEnter: pick(
+        rawNavigation.hoverEnter ?? legacySource.hoverEnter,
+        HOVER_ENTER_SPEEDS,
+        DEFAULT_PREFERENCES.navigation.hoverEnter,
+      ),
+      sortOrder: normalizeSortOrder(rawNavigation.sortOrder),
+    },
+    appearance: {
+      theme: pick(
+        rawAppearance.theme ?? legacySource.theme,
+        THEME_MODES,
+        DEFAULT_PREFERENCES.appearance.theme,
+      ),
+      layout: pick(
+        rawAppearance.layout ?? legacySource.scroll,
+        LAYOUT_MODES,
+        DEFAULT_PREFERENCES.appearance.layout,
+      ),
+      fontFamily: pick(
+        rawAppearance.fontFamily,
+        FONT_FAMILY_PRESETS,
+        DEFAULT_PREFERENCES.appearance.fontFamily,
+      ),
+      customFontFamily: sanitizeFontFamily(rawAppearance.customFontFamily),
+      fontSize: normalizeFontSize(rawAppearance.fontSize),
+    },
+    visibility: {
+      showHidden:
+        typeof rawVisibility.showHidden === 'boolean'
+          ? rawVisibility.showHidden
+          : typeof legacySource.showHidden === 'boolean'
+            ? legacySource.showHidden
+            : DEFAULT_PREFERENCES.visibility.showHidden,
+    },
+  };
+}
+
+function normalizeState(
+  rawState: Record<string, unknown>,
+  legacySource: Record<string, unknown>,
+): StateV2 {
+  return {
+    startup: normalizeStartup(rawState.startup ?? legacySource.startup),
+    hiddenIds: normalizeHiddenIds(rawState.hiddenIds ?? legacySource.hidden),
+  };
 }
 
 function hasValidStartupValue(value: unknown): boolean {
@@ -293,52 +352,8 @@ export function migrateV1ToV2(stored: Record<string, unknown> | null | undefined
   const source: Record<string, unknown> = isRecord(stored) ? stored : {};
   return {
     schemaVersion: STORAGE_SCHEMA_VERSION,
-    preferences: {
-      opening: {
-        openIn: pick(
-          source.openIn,
-          ['new', 'current', 'background'],
-          DEFAULT_PREFERENCES.opening.openIn,
-        ),
-        openInMiddle: pick(
-          source.openInMiddle,
-          ['new', 'current', 'background'],
-          DEFAULT_PREFERENCES.opening.openInMiddle,
-        ),
-        middleClickFolder: DEFAULT_PREFERENCES.opening.middleClickFolder,
-        doNotClose: pick(
-          source.doNotClose,
-          ['none', 'current', 'background', 'both'],
-          DEFAULT_PREFERENCES.opening.doNotClose,
-        ),
-      },
-      navigation: {
-        rootId: normalizeRootId(source.root),
-        hoverEnter: pick(
-          source.hoverEnter,
-          ['off', 'slow', 'medium', 'fast'],
-          DEFAULT_PREFERENCES.navigation.hoverEnter,
-        ),
-        sortOrder: DEFAULT_PREFERENCES.navigation.sortOrder,
-      },
-      appearance: {
-        theme: pick(source.theme, ['auto', 'light', 'dark'], DEFAULT_PREFERENCES.appearance.theme),
-        layout: pick(source.scroll, ['x', 'y'], DEFAULT_PREFERENCES.appearance.layout),
-        fontFamily: DEFAULT_PREFERENCES.appearance.fontFamily,
-        customFontFamily: DEFAULT_PREFERENCES.appearance.customFontFamily,
-        fontSize: DEFAULT_PREFERENCES.appearance.fontSize,
-      },
-      visibility: {
-        showHidden:
-          typeof source.showHidden === 'boolean'
-            ? source.showHidden
-            : DEFAULT_PREFERENCES.visibility.showHidden,
-      },
-    },
-    state: {
-      startup: normalizeStartup(source.startup),
-      hiddenIds: normalizeHiddenIds(source.hidden),
-    },
+    preferences: normalizePreferences({}, source),
+    state: normalizeState({}, source),
   };
 }
 
@@ -351,74 +366,12 @@ export function normalizeStorageV2(
   }
 
   const rawPrefs = isRecord(source.preferences) ? source.preferences : {};
-  const rawOpening = isRecord(rawPrefs.opening) ? rawPrefs.opening : {};
-  const rawNavigation = isRecord(rawPrefs.navigation) ? rawPrefs.navigation : {};
-  const rawAppearance = isRecord(rawPrefs.appearance) ? rawPrefs.appearance : {};
-  const rawVisibility = isRecord(rawPrefs.visibility) ? rawPrefs.visibility : {};
   const rawState = isRecord(source.state) ? source.state : {};
 
   return {
     schemaVersion: STORAGE_SCHEMA_VERSION,
-    preferences: {
-      opening: {
-        openIn: pick(
-          rawOpening.openIn ?? source.openIn,
-          ['new', 'current', 'background'],
-          DEFAULT_PREFERENCES.opening.openIn,
-        ),
-        openInMiddle: pick(
-          rawOpening.openInMiddle ?? source.openInMiddle,
-          ['new', 'current', 'background'],
-          DEFAULT_PREFERENCES.opening.openInMiddle,
-        ),
-        middleClickFolder: normalizeMiddleClickFolder(rawOpening.middleClickFolder),
-        doNotClose: pick(
-          rawOpening.doNotClose ?? source.doNotClose,
-          ['none', 'current', 'background', 'both'],
-          DEFAULT_PREFERENCES.opening.doNotClose,
-        ),
-      },
-      navigation: {
-        rootId: normalizeRootId(rawNavigation.rootId ?? source.root),
-        hoverEnter: pick(
-          rawNavigation.hoverEnter ?? source.hoverEnter,
-          ['off', 'slow', 'medium', 'fast'],
-          DEFAULT_PREFERENCES.navigation.hoverEnter,
-        ),
-        sortOrder: normalizeSortOrder(rawNavigation.sortOrder),
-      },
-      appearance: {
-        theme: pick(
-          rawAppearance.theme ?? source.theme,
-          ['auto', 'light', 'dark'],
-          DEFAULT_PREFERENCES.appearance.theme,
-        ),
-        layout: pick(
-          rawAppearance.layout ?? source.scroll,
-          ['x', 'y'],
-          DEFAULT_PREFERENCES.appearance.layout,
-        ),
-        fontFamily: pick(
-          rawAppearance.fontFamily,
-          FONT_FAMILY_PRESETS,
-          DEFAULT_PREFERENCES.appearance.fontFamily,
-        ),
-        customFontFamily: sanitizeFontFamily(rawAppearance.customFontFamily),
-        fontSize: normalizeFontSize(rawAppearance.fontSize),
-      },
-      visibility: {
-        showHidden:
-          typeof rawVisibility.showHidden === 'boolean'
-            ? rawVisibility.showHidden
-            : typeof source.showHidden === 'boolean'
-              ? source.showHidden
-              : DEFAULT_PREFERENCES.visibility.showHidden,
-      },
-    },
-    state: {
-      startup: normalizeStartup(rawState.startup ?? source.startup),
-      hiddenIds: normalizeHiddenIds(rawState.hiddenIds ?? source.hidden),
-    },
+    preferences: normalizePreferences(rawPrefs, source),
+    state: normalizeState(rawState, source),
   };
 }
 
@@ -470,10 +423,10 @@ export function initStorage(): Promise<StorageSchemaV2> {
     if (stored.schemaVersion !== STORAGE_SCHEMA_VERSION) {
       updates.schemaVersion = STORAGE_SCHEMA_VERSION;
     }
-    if (!isSamePreferences(stored.preferences, next.preferences)) {
+    if (!isDeepEqual(stored.preferences, next.preferences)) {
       updates.preferences = next.preferences;
     }
-    if (!isSameState(stored.state, next.state)) {
+    if (!isDeepEqual(stored.state, next.state)) {
       updates.state = next.state;
     }
 
@@ -489,7 +442,7 @@ export function initStorage(): Promise<StorageSchemaV2> {
 
     if (!hasStoredStartup(stored)) {
       const startup = await detectStartup();
-      if (!isSameStartup(next.state.startup, startup)) {
+      if (!isDeepEqual(next.state.startup, startup)) {
         next.state = { ...next.state, startup };
         await chrome.storage.local.set({ state: next.state });
       }
@@ -514,63 +467,48 @@ function mergePreferences(current: PreferencesV2, patch: PreferencesPatch): Pref
   };
 }
 
-export function updatePreferences(patch: PreferencesPatch): Promise<PreferencesV2> {
+function mutateStorage<K extends 'preferences' | 'state'>(
+  section: K,
+  buildNext: (current: StorageSchemaV2) => StorageSchemaV2[K],
+): Promise<StorageSchemaV2[K]> {
   return enqueueStorageTask(async () => {
     const stored = await chrome.storage.local.get([...ALL_CONFIG_KEYS]);
     const current = normalizeStorageV2(stored);
     const legacyKeys = getPresentLegacyKeys(stored);
-    const preferences = normalizeStorageV2({
-      schemaVersion: STORAGE_SCHEMA_VERSION,
-      preferences: mergePreferences(current.preferences, patch),
-      state: current.state,
-    }).preferences;
+    const nextValue = buildNext(current);
 
     if (stored.schemaVersion !== STORAGE_SCHEMA_VERSION) {
       await chrome.storage.local.set({
         schemaVersion: STORAGE_SCHEMA_VERSION,
-        preferences,
-        state: current.state,
+        preferences: section === 'preferences' ? nextValue : current.preferences,
+        state: section === 'state' ? nextValue : current.state,
       });
-      await cleanupLegacyKeys(legacyKeys);
     } else {
-      await chrome.storage.local.set({ preferences });
-      if (legacyKeys.length > 0) {
-        await cleanupLegacyKeys(legacyKeys);
-      }
+      await chrome.storage.local.set({ [section]: nextValue });
     }
+    await cleanupLegacyKeys(legacyKeys);
 
-    return preferences;
+    return nextValue;
   });
 }
 
+export function updatePreferences(patch: PreferencesPatch): Promise<PreferencesV2> {
+  return mutateStorage('preferences', (current) =>
+    normalizePreferences(
+      mergePreferences(current.preferences, patch) as unknown as Record<string, unknown>,
+      {},
+    ),
+  );
+}
+
 export function updateState(patch: StatePatch): Promise<StateV2> {
-  return enqueueStorageTask(async () => {
-    const stored = await chrome.storage.local.get([...ALL_CONFIG_KEYS]);
-    const current = normalizeStorageV2(stored);
-    const legacyKeys = getPresentLegacyKeys(stored);
-    const state = normalizeStorageV2({
-      schemaVersion: STORAGE_SCHEMA_VERSION,
-      preferences: current.preferences,
-      state: {
+  return mutateStorage('state', (current) =>
+    normalizeState(
+      {
         startup: patch.startup ?? current.state.startup,
         hiddenIds: patch.hiddenIds ?? current.state.hiddenIds,
       },
-    }).state;
-
-    if (stored.schemaVersion !== STORAGE_SCHEMA_VERSION) {
-      await chrome.storage.local.set({
-        schemaVersion: STORAGE_SCHEMA_VERSION,
-        preferences: current.preferences,
-        state,
-      });
-      await cleanupLegacyKeys(legacyKeys);
-    } else {
-      await chrome.storage.local.set({ state });
-      if (legacyKeys.length > 0) {
-        await cleanupLegacyKeys(legacyKeys);
-      }
-    }
-
-    return state;
-  });
+      {},
+    ),
+  );
 }

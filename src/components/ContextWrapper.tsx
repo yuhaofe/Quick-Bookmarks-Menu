@@ -7,9 +7,10 @@ import {
   type StateV2,
 } from '../utils/config';
 import type { FolderOpenTarget } from '../utils/folder';
+import type { PageType } from '../utils/layout';
 
 export interface Page {
-  type: 'folder' | 'search' | 'hidden' | 'options' | 'edit';
+  type: PageType;
   key: string;
 }
 
