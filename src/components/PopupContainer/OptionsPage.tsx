@@ -483,7 +483,7 @@ export default function OptionsPage() {
           <span className="options-label">{chrome.i18n.getMessage('manage_hidden_items')}</span>
           <span className="options-link-meta">
             <span>{state.hiddenIds.length}</span>
-            <ChevronRightIcon size={15} />
+            <ChevronRightIcon size={15} className="options-link-chevron" />
           </span>
         </button>
       </section>

@@ -110,7 +110,7 @@
   position: absolute;
   right: 6px;
   pointer-events: none;
-  color: var(--icon-color);
+  color: var(--text-muted);
 }
 
 .options-link-row {
@@ -150,6 +150,10 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--icon-color);
+}
+
+.options-link-chevron {
+  color: var(--text-muted);
 }
 
 .options-version {
