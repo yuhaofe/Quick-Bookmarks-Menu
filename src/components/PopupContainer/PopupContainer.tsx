@@ -303,10 +303,12 @@ export default function PopupContainer(props: PopupContainerProps) {
     if (!el) {
       return;
     }
-    const rafId = window.requestAnimationFrame(syncThumb);
-    const observer = new ResizeObserver(() => {
-      syncThumb();
-    });
+    let rafId = window.requestAnimationFrame(syncThumb);
+    const scheduleSync = () => {
+      window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(syncThumb);
+    };
+    const observer = new ResizeObserver(scheduleSync);
     observer.observe(el);
     if (el.firstElementChild) {
       observer.observe(el.firstElementChild);
@@ -315,7 +317,7 @@ export default function PopupContainer(props: PopupContainerProps) {
       window.cancelAnimationFrame(rafId);
       observer.disconnect();
     };
-  }, [isHorizontal, isOptions, layout.width, layout.listHeight, visibleItemCount, props.page]);
+  }, [isHorizontal, layout.width, layout.listHeight, visibleItemCount, props.page]);
 
   useEffect(() => {
     return () => {
