@@ -25,6 +25,8 @@ export function useFolderBatchOpen({
   clearMsg,
 }: UseFolderBatchOpenOptions) {
   const [pendingOpenFolder, setPendingOpenFolder] = useState<PendingOpenFolder | null>(null);
+  const pendingRef = useRef(pendingOpenFolder);
+  pendingRef.current = pendingOpenFolder;
   const optionsRef = useRef({ hiddenIds, sortOrder, doNotClose });
   optionsRef.current = { hiddenIds, sortOrder, doNotClose };
 
@@ -78,15 +80,17 @@ export function useFolderBatchOpen({
   );
 
   const confirmOpenFolder = useCallback(() => {
-    setPendingOpenFolder((pending) => {
-      if (pending) {
-        void executeOpenFolder(pending.folderTitle, pending.target, pending.urls);
-      }
-      return null;
-    });
+    const pending = pendingRef.current;
+    if (!pending) {
+      return;
+    }
+    pendingRef.current = null;
+    setPendingOpenFolder(null);
+    void executeOpenFolder(pending.folderTitle, pending.target, pending.urls);
   }, [executeOpenFolder]);
 
   const cancelOpenFolder = useCallback(() => {
+    pendingRef.current = null;
     setPendingOpenFolder(null);
   }, []);
 
