@@ -1,0 +1,350 @@
+{
+  "extname": {
+    "message": "Quick Bookmarks Menu"
+  },
+  "extdesc": {
+    "message": "ブックマークやお気に入りにすばやくアクセスできます。"
+  },
+  "tooltip": {
+    "message": "Quick Bookmarks Menu"
+  },
+  "home": {
+    "message": "ルート"
+  },
+  "manage": {
+    "message": "ブックマーク マネージャー"
+  },
+  "set_startup": {
+    "message": "起動フォルダに設定"
+  },
+  "set_startup_done": {
+    "message": "を起動フォルダに設定しました"
+  },
+  "options": {
+    "message": "オプション"
+  },
+  "options_group_opening": {
+    "message": "開き方"
+  },
+  "options_group_navigation": {
+    "message": "ナビゲーション"
+  },
+  "options_group_appearance": {
+    "message": "外観"
+  },
+  "options_group_visibility": {
+    "message": "非表示項目"
+  },
+  "options_group_about": {
+    "message": "この拡張機能について"
+  },
+  "about_version": {
+    "message": "バージョン"
+  },
+  "about_homepage": {
+    "message": "ホームページ"
+  },
+  "about_github": {
+    "message": "GitHub"
+  },
+  "about_feedback": {
+    "message": "フィードバック"
+  },
+  "open_in": {
+    "message": "左クリック"
+  },
+  "open_in_middle": {
+    "message": "中クリック"
+  },
+  "middle_click_bookmarks": {
+    "message": "ブックマーク"
+  },
+  "middle_click_folders": {
+    "message": "フォルダ"
+  },
+  "middle_click_folder_off": {
+    "message": "オフ"
+  },
+  "middle_click_folder_tabs": {
+    "message": "すべて開く"
+  },
+  "middle_click_folder_window": {
+    "message": "新ウィンドウ"
+  },
+  "open_in_new": {
+    "message": "新規タブ"
+  },
+  "open_in_current": {
+    "message": "現在タブ"
+  },
+  "open_in_background": {
+    "message": "背景"
+  },
+  "do_not_close": {
+    "message": "閉じない"
+  },
+  "do_not_close_none": {
+    "message": "オフ"
+  },
+  "do_not_close_current": {
+    "message": "現在タブ"
+  },
+  "do_not_close_background": {
+    "message": "背景"
+  },
+  "do_not_close_both": {
+    "message": "両方"
+  },
+  "keyboard_shortcuts": {
+    "message": "ショートカット"
+  },
+  "keyboard_shortcuts_hint": {
+    "message": "ポップアップを開くブラウザのショートカットを設定"
+  },
+  "hover_enter": {
+    "message": "ホバーで開く"
+  },
+  "hover_enter_off": {
+    "message": "オフ"
+  },
+  "hover_enter_slow": {
+    "message": "遅い"
+  },
+  "hover_enter_medium": {
+    "message": "普通"
+  },
+  "hover_enter_fast": {
+    "message": "速い"
+  },
+  "root_folder": {
+    "message": "ルートフォルダ"
+  },
+  "startup_folder": {
+    "message": "起動フォルダ"
+  },
+  "startup_folder_hint": {
+    "message": "上部の現在のフォルダ名をクリックして変更"
+  },
+  "sort_order": {
+    "message": "並び順"
+  },
+  "sort_default": {
+    "message": "デフォルト"
+  },
+  "sort_recent": {
+    "message": "追加日時順"
+  },
+  "sort_name": {
+    "message": "名前順"
+  },
+  "sort_reverse": {
+    "message": "逆順"
+  },
+  "color_theme": {
+    "message": "テーマ"
+  },
+  "auto": {
+    "message": "自動"
+  },
+  "light": {
+    "message": "ライト"
+  },
+  "dark": {
+    "message": "ダーク"
+  },
+  "scroll_layout": {
+    "message": "レイアウト"
+  },
+  "scroll_layout_y": {
+    "message": "縦"
+  },
+  "scroll_layout_x": {
+    "message": "横"
+  },
+  "font_size": {
+    "message": "文字サイズ"
+  },
+  "font_size_s": {
+    "message": "小"
+  },
+  "font_size_m": {
+    "message": "中"
+  },
+  "font_size_l": {
+    "message": "大"
+  },
+  "font_size_xl": {
+    "message": "特大"
+  },
+  "font_family": {
+    "message": "フォント"
+  },
+  "font_preset_default": {
+    "message": "デフォルト"
+  },
+  "font_preset_yahei": {
+    "message": "Microsoft YaHei"
+  },
+  "font_preset_segoe": {
+    "message": "Segoe UI"
+  },
+  "font_preset_noto": {
+    "message": "Noto Sans"
+  },
+  "font_preset_serif": {
+    "message": "明朝体"
+  },
+  "font_preset_mono": {
+    "message": "等幅"
+  },
+  "font_preset_custom": {
+    "message": "カスタム…"
+  },
+  "font_custom_placeholder": {
+    "message": "フォント名 (例: Yu Gothic)"
+  },
+  "font_preview_sample": {
+    "message": "AaBbCc ブックマーク 123"
+  },
+  "show_hidden": {
+    "message": "非表示項目を表示"
+  },
+  "manage_hidden_items": {
+    "message": "非表示項目を管理"
+  },
+  "hidden_list": {
+    "message": "非表示項目"
+  },
+  "set_hidden": {
+    "message": "を非表示にしました"
+  },
+  "set_hidden_off": {
+    "message": "を再表示しました"
+  },
+  "menu_open_in_new": {
+    "message": "新しいタブで開く"
+  },
+  "menu_open_in_current": {
+    "message": "現在のタブで開く"
+  },
+  "menu_open_in_background": {
+    "message": "バックグラウンドで開く"
+  },
+  "menu_open_all": {
+    "message": "すべて開く"
+  },
+  "menu_open_all_window": {
+    "message": "新しいウィンドウですべて開く"
+  },
+  "menu_edit": {
+    "message": "編集…"
+  },
+  "edit_bookmark_title": {
+    "message": "ブックマークを編集"
+  },
+  "edit_folder_title": {
+    "message": "フォルダ名を変更"
+  },
+  "edit_name_label": {
+    "message": "名前"
+  },
+  "edit_url_label": {
+    "message": "URL"
+  },
+  "edit_save": {
+    "message": "保存"
+  },
+  "edit_cancel": {
+    "message": "キャンセル"
+  },
+  "edit_saved": {
+    "message": "を保存しました"
+  },
+  "edit_undone": {
+    "message": "を元に戻しました"
+  },
+  "undo": {
+    "message": "元に戻す"
+  },
+  "edit_folder_name_required": {
+    "message": "フォルダ名を入力してください"
+  },
+  "edit_url_invalid": {
+    "message": "有効な完全な URL を入力してください (例: https://…)"
+  },
+  "edit_save_failed": {
+    "message": "保存に失敗しました"
+  },
+  "edit_unavailable": {
+    "message": "この項目は編集できないか削除されました"
+  },
+  "folder_empty_openable": {
+    "message": "開けるブックマークがありません"
+  },
+  "folder_open_failed": {
+    "message": "ブックマークを開けませんでした"
+  },
+  "confirm_open_all": {
+    "message": "$COUNT$ 件を開きますか？",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "confirm_open_all_window": {
+    "message": "新ウィンドウで $COUNT$ 件開く？",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "confirm_open_action": {
+    "message": "開く"
+  },
+  "confirm_cancel_action": {
+    "message": "キャンセル"
+  },
+  "menu_hide": {
+    "message": "非表示"
+  },
+  "menu_show": {
+    "message": "再表示"
+  },
+  "search_placeholder": {
+    "message": "ブックマークを検索…"
+  },
+  "esc_hint": {
+    "message": "Esc"
+  },
+  "back": {
+    "message": "戻る"
+  },
+  "clear_search": {
+    "message": "検索をクリア"
+  },
+  "dismiss": {
+    "message": "閉じる"
+  },
+  "toggle_search": {
+    "message": "ブックマークを検索"
+  },
+  "breadcrumb_label": {
+    "message": "パンくずリスト"
+  },
+  "empty_folder": {
+    "message": "このフォルダは空です"
+  },
+  "empty_search_prompt": {
+    "message": "2文字以上、または日本語・中韓1文字以上を入力"
+  },
+  "empty_search": {
+    "message": "一致するブックマークがありません"
+  },
+  "empty_hidden": {
+    "message": "非表示項目はありません"
+  }
+}

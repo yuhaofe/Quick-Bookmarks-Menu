@@ -1,0 +1,350 @@
+{
+  "extname": {
+    "message": "Quick書籤選單"
+  },
+  "extdesc": {
+    "message": "快速存取書籤或我的最愛。"
+  },
+  "tooltip": {
+    "message": "Quick書籤選單"
+  },
+  "home": {
+    "message": "根目錄"
+  },
+  "manage": {
+    "message": "書籤管理員"
+  },
+  "set_startup": {
+    "message": "設為起始資料夾"
+  },
+  "set_startup_done": {
+    "message": "已設為起始資料夾"
+  },
+  "options": {
+    "message": "選項"
+  },
+  "options_group_opening": {
+    "message": "開啟方式"
+  },
+  "options_group_navigation": {
+    "message": "導覽"
+  },
+  "options_group_appearance": {
+    "message": "外觀"
+  },
+  "options_group_visibility": {
+    "message": "隱藏項目"
+  },
+  "options_group_about": {
+    "message": "關於"
+  },
+  "about_version": {
+    "message": "版本"
+  },
+  "about_homepage": {
+    "message": "首頁"
+  },
+  "about_github": {
+    "message": "GitHub"
+  },
+  "about_feedback": {
+    "message": "問題回報"
+  },
+  "open_in": {
+    "message": "左鍵開啟"
+  },
+  "open_in_middle": {
+    "message": "中鍵開啟"
+  },
+  "middle_click_bookmarks": {
+    "message": "書籤"
+  },
+  "middle_click_folders": {
+    "message": "資料夾"
+  },
+  "middle_click_folder_off": {
+    "message": "關閉"
+  },
+  "middle_click_folder_tabs": {
+    "message": "開啟全部"
+  },
+  "middle_click_folder_window": {
+    "message": "新視窗開啟"
+  },
+  "open_in_new": {
+    "message": "新分頁"
+  },
+  "open_in_current": {
+    "message": "目前分頁"
+  },
+  "open_in_background": {
+    "message": "背景"
+  },
+  "do_not_close": {
+    "message": "保持開啟"
+  },
+  "do_not_close_none": {
+    "message": "關閉"
+  },
+  "do_not_close_current": {
+    "message": "目前分頁"
+  },
+  "do_not_close_background": {
+    "message": "背景"
+  },
+  "do_not_close_both": {
+    "message": "全部"
+  },
+  "keyboard_shortcuts": {
+    "message": "快速鍵"
+  },
+  "keyboard_shortcuts_hint": {
+    "message": "設定開啟彈出視窗的瀏覽器快速鍵"
+  },
+  "hover_enter": {
+    "message": "懸停展開"
+  },
+  "hover_enter_off": {
+    "message": "關閉"
+  },
+  "hover_enter_slow": {
+    "message": "慢"
+  },
+  "hover_enter_medium": {
+    "message": "中"
+  },
+  "hover_enter_fast": {
+    "message": "快"
+  },
+  "root_folder": {
+    "message": "根目錄"
+  },
+  "startup_folder": {
+    "message": "起始資料夾"
+  },
+  "startup_folder_hint": {
+    "message": "點選頂端的目前資料夾名稱即可變更"
+  },
+  "sort_order": {
+    "message": "排序方式"
+  },
+  "sort_default": {
+    "message": "預設"
+  },
+  "sort_recent": {
+    "message": "最近新增"
+  },
+  "sort_name": {
+    "message": "名稱"
+  },
+  "sort_reverse": {
+    "message": "反序"
+  },
+  "color_theme": {
+    "message": "主題"
+  },
+  "auto": {
+    "message": "自動"
+  },
+  "light": {
+    "message": "淺色"
+  },
+  "dark": {
+    "message": "深色"
+  },
+  "scroll_layout": {
+    "message": "版面配置"
+  },
+  "scroll_layout_y": {
+    "message": "縱向"
+  },
+  "scroll_layout_x": {
+    "message": "橫向"
+  },
+  "font_size": {
+    "message": "字級"
+  },
+  "font_size_s": {
+    "message": "小"
+  },
+  "font_size_m": {
+    "message": "中"
+  },
+  "font_size_l": {
+    "message": "大"
+  },
+  "font_size_xl": {
+    "message": "特大"
+  },
+  "font_family": {
+    "message": "字型"
+  },
+  "font_preset_default": {
+    "message": "預設"
+  },
+  "font_preset_yahei": {
+    "message": "微軟雅黑"
+  },
+  "font_preset_segoe": {
+    "message": "Segoe UI"
+  },
+  "font_preset_noto": {
+    "message": "思源黑體"
+  },
+  "font_preset_serif": {
+    "message": "襯線"
+  },
+  "font_preset_mono": {
+    "message": "等寬"
+  },
+  "font_preset_custom": {
+    "message": "自訂…"
+  },
+  "font_custom_placeholder": {
+    "message": "輸入字型名稱，如 Microsoft JhengHei"
+  },
+  "font_preview_sample": {
+    "message": "AaBbCc 書籤預覽 123"
+  },
+  "show_hidden": {
+    "message": "顯示隱藏項目"
+  },
+  "manage_hidden_items": {
+    "message": "管理隱藏項目"
+  },
+  "hidden_list": {
+    "message": "隱藏項目"
+  },
+  "set_hidden": {
+    "message": "已隱藏"
+  },
+  "set_hidden_off": {
+    "message": "已取消隱藏"
+  },
+  "menu_open_in_new": {
+    "message": "在新分頁中開啟"
+  },
+  "menu_open_in_current": {
+    "message": "在目前分頁中開啟"
+  },
+  "menu_open_in_background": {
+    "message": "在背景分頁中開啟"
+  },
+  "menu_open_all": {
+    "message": "開啟全部書籤"
+  },
+  "menu_open_all_window": {
+    "message": "在新視窗開啟全部"
+  },
+  "menu_edit": {
+    "message": "編輯…"
+  },
+  "edit_bookmark_title": {
+    "message": "編輯書籤"
+  },
+  "edit_folder_title": {
+    "message": "重新命名資料夾"
+  },
+  "edit_name_label": {
+    "message": "名稱"
+  },
+  "edit_url_label": {
+    "message": "網址"
+  },
+  "edit_save": {
+    "message": "儲存"
+  },
+  "edit_cancel": {
+    "message": "取消"
+  },
+  "edit_saved": {
+    "message": "已儲存"
+  },
+  "edit_undone": {
+    "message": "已復原"
+  },
+  "undo": {
+    "message": "復原"
+  },
+  "edit_folder_name_required": {
+    "message": "資料夾名稱不能為空"
+  },
+  "edit_url_invalid": {
+    "message": "請輸入有效的完整網址（如 https://…）"
+  },
+  "edit_save_failed": {
+    "message": "儲存失敗，請重試"
+  },
+  "edit_unavailable": {
+    "message": "此項目無法編輯或已刪除"
+  },
+  "folder_empty_openable": {
+    "message": "沒有可開啟的書籤"
+  },
+  "folder_open_failed": {
+    "message": "開啟失敗，請重試"
+  },
+  "confirm_open_all": {
+    "message": "開啟 $COUNT$ 個書籤？",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "confirm_open_all_window": {
+    "message": "在新視窗開啟 $COUNT$ 個書籤？",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "confirm_open_action": {
+    "message": "開啟"
+  },
+  "confirm_cancel_action": {
+    "message": "取消"
+  },
+  "menu_hide": {
+    "message": "隱藏"
+  },
+  "menu_show": {
+    "message": "取消隱藏"
+  },
+  "search_placeholder": {
+    "message": "搜尋書籤…"
+  },
+  "esc_hint": {
+    "message": "Esc"
+  },
+  "back": {
+    "message": "返回"
+  },
+  "clear_search": {
+    "message": "清除搜尋"
+  },
+  "dismiss": {
+    "message": "關閉"
+  },
+  "toggle_search": {
+    "message": "搜尋書籤"
+  },
+  "breadcrumb_label": {
+    "message": "路徑導覽"
+  },
+  "empty_folder": {
+    "message": "此資料夾為空"
+  },
+  "empty_search_prompt": {
+    "message": "輸入至少 2 個字元或 1 個中日韓字元"
+  },
+  "empty_search": {
+    "message": "沒有符合的書籤"
+  },
+  "empty_hidden": {
+    "message": "尚無隱藏項目"
+  }
+}
